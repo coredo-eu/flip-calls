@@ -1,0 +1,1 @@
+First public release: flip open to answer and snap shut to hang up WhatsApp, Telegram and Signal calls; caller screen with photo on the cover display; nine languages; no internet permission.

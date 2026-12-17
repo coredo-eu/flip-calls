@@ -1,0 +1,21 @@
+<p>Your Motorola razr answers phone calls when you flip it open. <b>Flip Calls does the same for WhatsApp, Telegram and Signal.</b></p>
+
+<ul>
+<li><b>Flip open → answered.</b> A ringing messenger call is picked up as you open the phone.</li>
+<li><b>Snap shut → hung up.</b> Close the phone during the call and it ends; close it while it rings and the call is declined.</li>
+<li><b>See who's calling on the cover screen.</b> Name, photo and messenger, with Answer and Decline, without unlocking. Regular phone calls get the same screen.</li>
+</ul>
+
+<p><b>Smart about real life</b></p>
+<ul>
+<li>On speaker, Bluetooth, a headset, USB audio, Android Auto or a video call? Closing the phone doesn't hang up.</li>
+<li>Answered on the cover screen? The speaker turns on, because the earpiece is inside the flip.</li>
+<li>Phone open? Flip Calls stays invisible and your messengers work as usual.</li>
+<li>A half-open or wobbling flip is ignored.</li>
+</ul>
+
+<p><b>Private by design:</b> no internet permission, no root, no accessibility service, no ads, no account. Flip Calls presses the buttons in the messenger's own call notification, exactly as if you had tapped them yourself.</p>
+
+<p>Setup takes two minutes: allow notification access, and allow Flip Calls on the external display (Settings → External display → App settings).</p>
+
+<p>Made for and tested on the Motorola razr 60 ultra (Android 16); other razr models with a cover screen should work too. Available in English, Czech, German, Spanish, French, Italian, Polish, Russian and Ukrainian.</p>
