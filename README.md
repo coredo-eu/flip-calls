@@ -84,17 +84,23 @@ messenger's language is not a problem. The app itself speaks **English, Češtin
 Русский and Українська**.
 
 Made for and tested on the **Motorola razr 60 ultra** (Android 16). Other razr models with a cover screen should
-work as well.
+work as well, but they haven't been tested yet, and neither has Android 17. Have one?
+[Tell us how it goes](https://www.reddit.com/r/razr/comments/1yn57ji/i_made_a_free_app_so_the_razr_answers_whatsapp/).
 
 ## Up and running in 2 minutes
 
 1. **[Download the APK](../../releases/latest)** and install it.
 2. Open Flip Calls and tap **Notification access** → allow it.
-   <sub>This is how Flip Calls sees a call ringing and presses its buttons.</sub>
+   <sub>This is how Flip Calls sees a call ringing and presses its buttons.</sub><br>
+   <sub>**Android says “Restricted setting”?** That's its standard block for apps installed outside an app store. Close the
+   message, open **Settings → Apps → Flip Calls → ⋮ → Allow restricted settings**, then try again.
+   ([Google's explanation](https://support.google.com/android/answer/12623953))</sub>
 3. Let it use the cover screen: **Settings → External display → App settings → Flip Calls → Allow on external display**.
    <sub>The wording varies a little by model and language.</sub>
 
 That's it. Tap **Show an example call** to see the cover screen right away.
+
+Questions, bugs, ideas? Join the [discussion on r/razr](https://www.reddit.com/r/razr/comments/1yn57ji/i_made_a_free_app_so_the_razr_answers_whatsapp/) or [open an issue](../../issues).
 
 <details>
 <summary><b>Optional: a perfectly clean cover screen</b></summary>
@@ -142,7 +148,8 @@ that the call was really picked up.
 <details>
 <summary><b>Will it work on my phone?</b></summary>
 <br>
-It's built and tested on the razr 60 ultra. Other Motorola razr models with a cover screen should work. Other flip
+It's built and tested on the razr 60 ultra with Android 16. Other Motorola razr models with a cover screen should work,
+but haven't been tested yet; the same goes for Android 17. Other flip
 phones with a hinge sensor will probably get answer-on-open and hang-up-on-close, but the cover-screen caller view
 relies on Motorola's cover-screen settings. Open an issue and tell us how it goes.
 </details>
