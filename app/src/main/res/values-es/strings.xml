@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- main screen -->
+    <string name="btn_notification_access">Acceso a notificaciones</string>
+    <string name="sw_answer">Abrir para contestar</string>
+    <string name="sw_hang_up">Cerrar para colgar</string>
+    <string name="sw_keep_on_speaker">No colgar con altavoz ni auriculares</string>
+    <string name="sw_card">Mostrar quién llama</string>
+    <string name="sw_speaker_when_closed">Altavoz al contestar con la tapa cerrada</string>
+    <string name="btn_demo">Mostrar una llamada de ejemplo</string>
+    <string name="btn_overlay">Superponer sobre otras apps</string>
+    <string name="btn_refresh">Actualizar</string>
+    <string name="btn_clear_log">Borrar registro</string>
+    <string name="demo_name">Álex Moreno</string>
+    <string name="status_now">Ahora: %1$s</string>
+    <string name="now_not_connected">el servicio aún no está conectado</string>
+    <string name="now_no_call">sin llamada</string>
+    <string name="now_call">%1$s: %2$s, tapa %3$s</string>
+
+    <!-- words -->
+    <string name="word_yes">sí</string>
+    <string name="word_no">no</string>
+    <string name="word_present">sí</string>
+    <string name="word_absent">no</string>
+    <string name="word_none">ninguno</string>
+    <string name="word_none_caps">NINGUNO</string>
+    <string name="phase_incoming">entrante</string>
+    <string name="phase_in_call">en llamada</string>
+    <string name="app_phone">Teléfono</string>
+    <string name="app_test">Prueba</string>
+    <string name="quoted">«%1$s»</string>
+
+    <!-- caller card (cover screen and notification) -->
+    <string name="card_incoming">Llamada entrante</string>
+    <string name="card_video">Videollamada</string>
+    <string name="card_decline">Rechazar</string>
+    <string name="card_answer">Contestar</string>
+    <string name="card_open_phone">Abre el teléfono</string>
+    <string name="notif_incoming">llamada entrante</string>
+    <string name="notif_video">videollamada</string>
+    <string name="notif_text">%1$s · %2$s</string>
+    <string name="note_account">Llamada a la cuenta %1$s</string>
+    <string name="note_other_account">Llamada a otra cuenta</string>
+    <string name="unknown_caller">Desconocido</string>
+    <string name="unknown_number">Número desconocido</string>
+    <string name="channel_alert">Quién llama</string>
+    <string name="channel_alert_desc">Tarjeta del llamante con el teléfono cerrado, si no se abrió la pantalla de llamada</string>
+    <string name="channel_quiet">Quién llama (silencioso)</string>
+    <string name="channel_quiet_desc">Tarjeta del llamante mientras la pantalla de llamada está abierta</string>
+
+    <!-- audio routes (after "audio on …") -->
+    <string name="route_speaker">altavoz</string>
+    <string name="route_bluetooth">Bluetooth</string>
+    <string name="route_headset">auriculares</string>
+    <string name="route_car">coche</string>
+    <string name="route_android_auto">Android Auto</string>
+    <string name="route_earpiece_call">auricular</string>
+    <string name="route_earpiece_near">auricular</string>
+
+    <!-- event journal -->
+    <string name="log_error">error: %1$s: %2$s</string>
+    <string name="log_service_on">servicio activo; sensor de la bisagra: %1$s; último ángulo %2$s</string>
+    <string name="log_unrecognized">%1$s: parece una llamada, pero no se reconoce; canal «%2$s», botones: %3$s%4$s</string>
+    <string name="log_call_state">%1$s: %2$s%3$s, tapa %4$s, botones: %5$s%6$s</string>
+    <string name="log_other_account_suffix"> (otra cuenta)</string>
+    <string name="log_call_ended">%1$s: llamada terminada</string>
+    <string name="log_card_shown">%1$s: tarjeta del llamante mostrada</string>
+    <string name="log_card_shown_inner">%1$s: tarjeta del llamante mostrada (en la pantalla interior)</string>
+    <string name="log_channels_failed">canales %1$s: %2$s: %3$s</string>
+    <string name="log_channel">canal %1$s/%2$s «%3$s» importancia %4$s pantalla de bloqueo %5$s</string>
+    <string name="log_motorola_answered">%1$s: Motorola contestó por sí misma</string>
+    <string name="log_kept">%1$s: tapa cerrada, audio: %2$s — no cuelgo</string>
+    <string name="log_app_msg">%1$s: %2$s</string>
+    <string name="log_inner_off">la pantalla interior no se encendió — no contesto</string>
+    <string name="log_retry">%1$s: llamada sin contestar — vuelvo a pulsar</string>
+    <string name="log_never_accepted">la app nunca aceptó la llamada</string>
+    <string name="log_card_answer_failed">no se pudo contestar desde la tarjeta — abre la tapa</string>
+    <string name="log_opened_call_screen">%1$s: tapa abierta — pantalla de llamada abierta</string>
+    <string name="log_call_screen_failed">%1$s: la pantalla de llamada no se abrió: %2$s</string>
+    <string name="log_card_call_gone">tarjeta: esta llamada ya no existe</string>
+    <string name="log_other_account">%1$s: llamada a otra cuenta — solo se puede contestar en la app</string>
+    <string name="log_no_answer_button">%1$s: no hay botón «Contestar» (botones: %2$s)</string>
+    <string name="log_no_decline_button">%1$s: no hay botón «Rechazar» (botones: %2$s)</string>
+    <string name="log_no_hang_up_button">%1$s: no hay botón «Colgar» (botones: %2$s)</string>
+    <string name="log_did_switch_account">cambiado a la cuenta correcta</string>
+    <string name="log_did_answer_open">contestada al abrir</string>
+    <string name="log_did_answer_card">contestada desde la tarjeta</string>
+    <string name="log_did_decline_card">rechazada desde la tarjeta</string>
+    <string name="log_did_decline_close">rechazada al cerrar</string>
+    <string name="log_did_hang_up_close">colgada al cerrar</string>
+    <string name="log_did_hang_up_orphan">colgada al cerrar (sin notificación de llamada)</string>
+    <string name="log_how_decline_incoming">«Rechazar» de la llamada entrante</string>
+    <string name="log_how_button">botón %1$s</string>
+    <string name="log_button_gone">%1$s: el botón desapareció (%2$s)</string>
+    <string name="log_pressed">%1$s: %2$s (%3$s)</string>
+    <string name="log_press_failed">%1$s: error (%2$s): %3$s</string>
+    <string name="log_call_audio">audio de la llamada: %1$s</string>
+    <string name="log_speaker_on">%1$s: tapa cerrada — altavoz activado, audio ahora: %2$s</string>
+    <string name="log_speaker_failed">%1$s: tapa cerrada — el altavoz no se activó, audio ahora: %2$s</string>
+    <string name="log_sensor_failed">no se pudo iniciar el sensor de la bisagra</string>
+    <string name="log_test_on">prueba: activada</string>
+    <string name="log_test_off">prueba: desactivada</string>
+    <string name="log_test_no_service">prueba: el servicio no está en marcha</string>
+    <string name="log_demo_photo">ejemplo: foto %1$s</string>
+    <string name="log_card_failed">tarjeta no mostrada: %1$s: %2$s</string>
+    <string name="log_screen_failed">la pantalla de llamada no se abrió: %1$s</string>
+    <string name="log_photo">%1$s: foto — persona: %2$s%3$s, largeIcon: %4$s, enlace al contacto: %5$s, acceso directo: %6$s, de contactos: %7$s, resultado: %8$s</string>
+    <string name="log_photo_not_opened"> (no se pudo abrir)</string>
+    <string name="log_photo_none">sin foto</string>
+    <string name="log_icon_type">tipo %1$d</string>
+    <string name="log_lockscreen_failed">no se pueden ocultar las llamadas de la pantalla de bloqueo (%1$s): hace falta vincular un «dispositivo complementario» — adb shell cmd companiondevice associate 0 eu.coredo.flipcalls 02:00:00:00:F1:1C</string>
+    <string name="app_tagline">Abre para contestar · cierra para colgar</string>
+    <string name="status_ready">Listo</string>
+    <string name="status_ready_sub">Vigila las llamadas de WhatsApp, Telegram y Signal</string>
+    <string name="status_setup">Solo falta un paso</string>
+    <string name="status_setup_sub">Permite el acceso a notificaciones: Flip Calls pulsa los botones de llamada en las notificaciones de las apps de mensajería.</string>
+    <string name="status_no_hinge">Este teléfono no tiene sensor de bisagra: Flip Calls necesita un móvil plegable.</string>
+    <string name="section_flip">Tapa</string>
+    <string name="section_closed">Teléfono cerrado</string>
+    <string name="section_more">Más</string>
+    <string name="section_log">Registro</string>
+    <string name="desc_answer">Una llamada de WhatsApp, Telegram o Signal se contesta al abrir el teléfono.</string>
+    <string name="desc_hang_up">Al cerrar el teléfono termina la llamada. Si lo cierras mientras suena, se rechaza.</string>
+    <string name="desc_keep">No con altavoz, Bluetooth, auriculares, audio USB ni Android Auto, y no en videollamadas.</string>
+    <string name="desc_card">Nombre, foto y Contestar / Rechazar en la pantalla externa, sin desbloquear.</string>
+    <string name="desc_speaker">El auricular está dentro de la tapa, así que al contestar en la pantalla externa se activa el altavoz.</string>
+    <string name="desc_overlay">Solo hace falta si el botón Contestar de una app de mensajería abre la app en lugar de contestar.</string>
+    <string name="btn_show_log">Mostrar registro</string>
+    <string name="btn_hide_log">Ocultar registro</string>
+    <string name="log_note">Se guarda solo en este teléfono: app, ángulo de la tapa y botón pulsado. Sin nombres ni texto de mensajes.</string>
+</resources>

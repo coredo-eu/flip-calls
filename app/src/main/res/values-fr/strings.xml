@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- main screen -->
+    <string name="btn_notification_access">Accès aux notifications</string>
+    <string name="sw_answer">Ouvrir pour répondre</string>
+    <string name="sw_hang_up">Fermer pour raccrocher</string>
+    <string name="sw_keep_on_speaker">Ne pas raccrocher sur haut-parleur ou casque</string>
+    <string name="sw_card">Afficher qui appelle</string>
+    <string name="sw_speaker_when_closed">Haut-parleur si réponse clapet fermé</string>
+    <string name="btn_demo">Afficher un appel d\'exemple</string>
+    <string name="btn_overlay">Affichage par-dessus les autres applis</string>
+    <string name="btn_refresh">Actualiser</string>
+    <string name="btn_clear_log">Effacer le journal</string>
+    <string name="demo_name">Camille Martin</string>
+    <string name="status_now">Maintenant&#160;: %1$s</string>
+    <string name="now_not_connected">service pas encore connecté</string>
+    <string name="now_no_call">aucun appel</string>
+    <string name="now_call">%1$s&#160;: %2$s, clapet %3$s</string>
+
+    <!-- words -->
+    <string name="word_yes">oui</string>
+    <string name="word_no">non</string>
+    <string name="word_present">oui</string>
+    <string name="word_absent">non</string>
+    <string name="word_none">aucun</string>
+    <string name="word_none_caps">AUCUN</string>
+    <string name="phase_incoming">entrant</string>
+    <string name="phase_in_call">en cours</string>
+    <string name="app_phone">Téléphone</string>
+    <string name="app_test">Test</string>
+    <string name="quoted">«&#160;%1$s&#160;»</string>
+
+    <!-- caller card (cover screen and notification) -->
+    <string name="card_incoming">Appel entrant</string>
+    <string name="card_video">Appel vidéo</string>
+    <string name="card_decline">Refuser</string>
+    <string name="card_answer">Répondre</string>
+    <string name="card_open_phone">Ouvrez le téléphone</string>
+    <string name="notif_incoming">appel entrant</string>
+    <string name="notif_video">appel vidéo</string>
+    <string name="notif_text">%1$s · %2$s</string>
+    <string name="note_account">Appel sur le compte %1$s</string>
+    <string name="note_other_account">Appel sur un autre compte</string>
+    <string name="unknown_caller">Inconnu</string>
+    <string name="unknown_number">Numéro inconnu</string>
+    <string name="channel_alert">Qui appelle</string>
+    <string name="channel_alert_desc">Fiche de l\'appelant sur le téléphone fermé, si l\'écran d\'appel ne s\'est pas ouvert</string>
+    <string name="channel_quiet">Qui appelle (discret)</string>
+    <string name="channel_quiet_desc">Fiche de l\'appelant pendant que l\'écran d\'appel est ouvert</string>
+
+    <!-- audio routes (after "audio on …") -->
+    <string name="route_speaker">haut-parleur</string>
+    <string name="route_bluetooth">Bluetooth</string>
+    <string name="route_headset">casque</string>
+    <string name="route_car">voiture</string>
+    <string name="route_android_auto">Android Auto</string>
+    <string name="route_earpiece_call">écouteur</string>
+    <string name="route_earpiece_near">écouteur</string>
+
+    <!-- event journal -->
+    <string name="log_error">erreur&#160;: %1$s&#160;: %2$s</string>
+    <string name="log_service_on">service actif ; capteur de charnière&#160;: %1$s ; dernier angle %2$s</string>
+    <string name="log_unrecognized">%1$s&#160;: ressemble à un appel mais non reconnu ; canal «&#160;%2$s&#160;», boutons&#160;: %3$s%4$s</string>
+    <string name="log_call_state">%1$s&#160;: %2$s%3$s, clapet %4$s, boutons&#160;: %5$s%6$s</string>
+    <string name="log_other_account_suffix"> (autre compte)</string>
+    <string name="log_call_ended">%1$s&#160;: appel terminé</string>
+    <string name="log_card_shown">%1$s&#160;: fiche de l\'appelant affichée</string>
+    <string name="log_card_shown_inner">%1$s&#160;: fiche de l\'appelant affichée (sur l\'écran intérieur)</string>
+    <string name="log_channels_failed">canaux %1$s&#160;: %2$s&#160;: %3$s</string>
+    <string name="log_channel">canal %1$s/%2$s «&#160;%3$s&#160;» importance %4$s écran de verrouillage %5$s</string>
+    <string name="log_motorola_answered">%1$s&#160;: Motorola a répondu toute seule</string>
+    <string name="log_kept">%1$s&#160;: clapet fermé, audio&#160;: %2$s — je ne raccroche pas</string>
+    <string name="log_app_msg">%1$s&#160;: %2$s</string>
+    <string name="log_inner_off">l\'écran intérieur ne s\'est pas allumé — je ne réponds pas</string>
+    <string name="log_retry">%1$s&#160;: appel non décroché — j\'appuie de nouveau</string>
+    <string name="log_never_accepted">l\'appli n\'a jamais accepté l\'appel</string>
+    <string name="log_card_answer_failed">réponse depuis la fiche impossible — ouvrez le clapet</string>
+    <string name="log_opened_call_screen">%1$s&#160;: clapet ouvert — écran d\'appel ouvert</string>
+    <string name="log_call_screen_failed">%1$s&#160;: l\'écran d\'appel ne s\'est pas ouvert&#160;: %2$s</string>
+    <string name="log_card_call_gone">fiche&#160;: cet appel n\'existe plus</string>
+    <string name="log_other_account">%1$s&#160;: appel sur un autre compte — réponse possible uniquement dans l\'appli</string>
+    <string name="log_no_answer_button">%1$s&#160;: pas de bouton «&#160;Répondre&#160;» (boutons&#160;: %2$s)</string>
+    <string name="log_no_decline_button">%1$s&#160;: pas de bouton «&#160;Refuser&#160;» (boutons&#160;: %2$s)</string>
+    <string name="log_no_hang_up_button">%1$s&#160;: pas de bouton «&#160;Raccrocher&#160;» (boutons&#160;: %2$s)</string>
+    <string name="log_did_switch_account">passé sur le bon compte</string>
+    <string name="log_did_answer_open">répondu à l\'ouverture</string>
+    <string name="log_did_answer_card">répondu depuis la fiche</string>
+    <string name="log_did_decline_card">refusé depuis la fiche</string>
+    <string name="log_did_decline_close">refusé à la fermeture</string>
+    <string name="log_did_hang_up_close">raccroché à la fermeture</string>
+    <string name="log_did_hang_up_orphan">raccroché à la fermeture (aucune notification d\'appel)</string>
+    <string name="log_how_decline_incoming">«&#160;Refuser&#160;» de l\'appel entrant</string>
+    <string name="log_how_button">bouton %1$s</string>
+    <string name="log_button_gone">%1$s&#160;: bouton disparu (%2$s)</string>
+    <string name="log_pressed">%1$s&#160;: %2$s (%3$s)</string>
+    <string name="log_press_failed">%1$s&#160;: échec (%2$s)&#160;: %3$s</string>
+    <string name="log_call_audio">audio de l\'appel&#160;: %1$s</string>
+    <string name="log_speaker_on">%1$s&#160;: clapet fermé — haut-parleur activé, audio actuel&#160;: %2$s</string>
+    <string name="log_speaker_failed">%1$s&#160;: clapet fermé — haut-parleur non activé, audio actuel&#160;: %2$s</string>
+    <string name="log_sensor_failed">impossible de démarrer le capteur de charnière</string>
+    <string name="log_test_on">test&#160;: activé</string>
+    <string name="log_test_off">test&#160;: désactivé</string>
+    <string name="log_test_no_service">test&#160;: le service ne tourne pas</string>
+    <string name="log_demo_photo">exemple&#160;: photo %1$s</string>
+    <string name="log_card_failed">fiche non affichée&#160;: %1$s&#160;: %2$s</string>
+    <string name="log_screen_failed">l\'écran d\'appel ne s\'est pas ouvert&#160;: %1$s</string>
+    <string name="log_photo">%1$s&#160;: photo — personne&#160;: %2$s%3$s, largeIcon&#160;: %4$s, lien du contact&#160;: %5$s, raccourci&#160;: %6$s, depuis les contacts&#160;: %7$s, résultat&#160;: %8$s</string>
+    <string name="log_photo_not_opened"> (ouverture impossible)</string>
+    <string name="log_photo_none">pas de photo</string>
+    <string name="log_icon_type">type %1$d</string>
+    <string name="log_lockscreen_failed">impossible de masquer les appels sur l\'écran de verrouillage (%1$s)&#160;: une association «&#160;appareil compagnon&#160;» est nécessaire — adb shell cmd companiondevice associate 0 eu.coredo.flipcalls 02:00:00:00:F1:1C</string>
+    <string name="app_tagline">Ouvrez pour répondre · fermez pour raccrocher</string>
+    <string name="status_ready">Prêt</string>
+    <string name="status_ready_sub">Surveille les appels WhatsApp, Telegram et Signal</string>
+    <string name="status_setup">Plus qu\'une étape</string>
+    <string name="status_setup_sub">Autorisez l\'accès aux notifications&#160;: Flip Calls appuie sur les boutons d\'appel dans les notifications des messageries.</string>
+    <string name="status_no_hinge">Ce téléphone n\'a pas de capteur de charnière&#160;: Flip Calls nécessite un téléphone à clapet.</string>
+    <string name="section_flip">Clapet</string>
+    <string name="section_closed">Téléphone fermé</string>
+    <string name="section_more">Autres</string>
+    <string name="section_log">Journal</string>
+    <string name="desc_answer">Un appel WhatsApp, Telegram ou Signal est décroché dès que vous ouvrez le téléphone.</string>
+    <string name="desc_hang_up">Fermer le téléphone met fin à l\'appel. Le fermer pendant la sonnerie refuse l\'appel.</string>
+    <string name="desc_keep">Pas sur haut-parleur, Bluetooth, casque, audio USB ou Android Auto, ni en appel vidéo.</string>
+    <string name="desc_card">Nom, photo et Répondre / Refuser sur l\'écran externe, sans déverrouiller.</string>
+    <string name="desc_speaker">L\'écouteur est dans le clapet&#160;: répondre sur l\'écran externe active donc le haut-parleur.</string>
+    <string name="desc_overlay">Utile seulement si le bouton Répondre d\'une messagerie ouvre l\'appli au lieu de répondre.</string>
+    <string name="btn_show_log">Afficher le journal</string>
+    <string name="btn_hide_log">Masquer le journal</string>
+    <string name="log_note">Stocké uniquement sur ce téléphone&#160;: appli, angle du clapet et bouton pressé. Aucun nom, aucun texte de message.</string>
+</resources>

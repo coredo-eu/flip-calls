@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Flip Calls</string>
+
+    <!-- main screen -->
+    <string name="btn_notification_access">Notification access</string>
+    <string name="sw_answer">Open to answer</string>
+    <string name="sw_hang_up">Close to hang up</string>
+    <string name="sw_keep_on_speaker">Keep speaker and headset calls</string>
+    <string name="sw_card">Show who\'s calling</string>
+    <string name="sw_speaker_when_closed">Speaker when answered closed</string>
+    <string name="btn_demo">Show an example call</string>
+    <string name="btn_overlay">Display over other apps</string>
+    <string name="btn_refresh">Refresh</string>
+    <string name="btn_clear_log">Clear log</string>
+    <string name="demo_name">Alex Morgan</string>
+    <string name="status_now">Now: %1$s</string>
+    <string name="now_not_connected">service not connected yet</string>
+    <string name="now_no_call">no call</string>
+    <string name="now_call">%1$s: %2$s, flip %3$s</string>
+
+    <!-- words -->
+    <string name="word_yes">yes</string>
+    <string name="word_no">no</string>
+    <string name="word_present">yes</string>
+    <string name="word_absent">no</string>
+    <string name="word_none">none</string>
+    <string name="word_none_caps">NONE</string>
+    <string name="phase_incoming">incoming</string>
+    <string name="phase_in_call">in call</string>
+    <string name="app_phone">Phone</string>
+    <string name="app_test">Test</string>
+    <string name="quoted">\"%1$s\"</string>
+
+    <!-- caller card (cover screen and notification) -->
+    <string name="card_incoming">Incoming call</string>
+    <string name="card_video">Video call</string>
+    <string name="card_decline">Decline</string>
+    <string name="card_answer">Answer</string>
+    <string name="card_open_phone">Open the phone</string>
+    <string name="notif_incoming">incoming call</string>
+    <string name="notif_video">video call</string>
+    <string name="notif_text">%1$s · %2$s</string>
+    <string name="note_account">Call to account %1$s</string>
+    <string name="note_other_account">Call to another account</string>
+    <string name="unknown_caller">Unknown</string>
+    <string name="unknown_number">Unknown number</string>
+    <string name="channel_alert">Who\'s calling</string>
+    <string name="channel_alert_desc">Caller card on the closed phone, if the call screen did not open</string>
+    <string name="channel_quiet">Who\'s calling (quiet)</string>
+    <string name="channel_quiet_desc">Caller card while the call screen is open</string>
+
+    <!-- audio routes (after "audio on …") -->
+    <string name="route_speaker">speaker</string>
+    <string name="route_bluetooth">Bluetooth</string>
+    <string name="route_headset">headset</string>
+    <string name="route_car">car</string>
+    <string name="route_android_auto">Android Auto</string>
+    <string name="route_earpiece_call">earpiece</string>
+    <string name="route_earpiece_near">earpiece</string>
+
+    <!-- event journal -->
+    <string name="log_error">error: %1$s: %2$s</string>
+    <string name="log_service_on">service on; hinge sensor: %1$s; last angle %2$s</string>
+    <string name="log_unrecognized">%1$s: looks like a call but not recognised; channel \"%2$s\", buttons: %3$s%4$s</string>
+    <string name="log_call_state">%1$s: %2$s%3$s, flip %4$s, buttons: %5$s%6$s</string>
+    <string name="log_other_account_suffix"> (other account)</string>
+    <string name="log_call_ended">%1$s: call ended</string>
+    <string name="log_card_shown">%1$s: showed the caller card</string>
+    <string name="log_card_shown_inner">%1$s: showed the caller card (on the inner screen)</string>
+    <string name="log_channels_failed">channels %1$s: %2$s: %3$s</string>
+    <string name="log_channel">channel %1$s/%2$s \"%3$s\" importance %4$s lock screen %5$s</string>
+    <string name="log_motorola_answered">%1$s: Motorola answered by itself</string>
+    <string name="log_kept">%1$s: flip closed, audio on %2$s — not hanging up</string>
+    <string name="log_app_msg">%1$s: %2$s</string>
+    <string name="log_inner_off">inner screen did not turn on — not answering</string>
+    <string name="log_retry">%1$s: call not picked up — pressing again</string>
+    <string name="log_never_accepted">the app never accepted the call</string>
+    <string name="log_card_answer_failed">answer from the card failed — open the flip</string>
+    <string name="log_opened_call_screen">%1$s: flip open — opened the call screen</string>
+    <string name="log_call_screen_failed">%1$s: call screen did not open: %2$s</string>
+    <string name="log_card_call_gone">card: this call is already gone</string>
+    <string name="log_other_account">%1$s: call to another account — can only be answered in the app</string>
+    <string name="log_no_answer_button">%1$s: no \"Answer\" button (buttons: %2$s)</string>
+    <string name="log_no_decline_button">%1$s: no \"Decline\" button (buttons: %2$s)</string>
+    <string name="log_no_hang_up_button">%1$s: no \"End call\" button (buttons: %2$s)</string>
+    <string name="log_did_switch_account">switched to the right account</string>
+    <string name="log_did_answer_open">answered on opening</string>
+    <string name="log_did_answer_card">answered from the card</string>
+    <string name="log_did_decline_card">declined from the card</string>
+    <string name="log_did_decline_close">declined on closing</string>
+    <string name="log_did_hang_up_close">hung up on closing</string>
+    <string name="log_did_hang_up_orphan">hung up on closing (no call notification)</string>
+    <string name="log_how_decline_incoming">\"Decline\" of the incoming call</string>
+    <string name="log_how_button">button %1$s</string>
+    <string name="log_button_gone">%1$s: button gone (%2$s)</string>
+    <string name="log_pressed">%1$s: %2$s (%3$s)</string>
+    <string name="log_press_failed">%1$s: failed (%2$s): %3$s</string>
+    <string name="log_call_audio">call audio: %1$s</string>
+    <string name="log_speaker_on">%1$s: flip closed — speaker turned on, audio now: %2$s</string>
+    <string name="log_speaker_failed">%1$s: flip closed — speaker did not turn on, audio now: %2$s</string>
+    <string name="log_sensor_failed">could not start the hinge sensor</string>
+    <string name="log_test_on">test: on</string>
+    <string name="log_test_off">test: off</string>
+    <string name="log_test_no_service">test: service not running</string>
+    <string name="log_demo_photo">example: photo %1$s</string>
+    <string name="log_card_failed">card not shown: %1$s: %2$s</string>
+    <string name="log_screen_failed">call screen did not open: %1$s</string>
+    <string name="log_photo">%1$s: photo — person: %2$s%3$s, largeIcon: %4$s, contact link: %5$s, shortcut: %6$s, from contacts: %7$s, result: %8$s</string>
+    <string name="log_photo_not_opened"> (could not open)</string>
+    <string name="log_photo_none">no photo</string>
+    <string name="log_icon_type">type %1$d</string>
+    <string name="log_lockscreen_failed">cannot hide calls from the lock screen (%1$s): a \"companion device\" association is needed — adb shell cmd companiondevice associate 0 eu.coredo.flipcalls 02:00:00:00:F1:1C</string>
+    <string name="app_tagline">Open to answer · close to hang up</string>
+    <string name="status_ready">Ready</string>
+    <string name="status_ready_sub">Watching calls from WhatsApp, Telegram and Signal</string>
+    <string name="status_setup">One step left</string>
+    <string name="status_setup_sub">Allow notification access: Flip Calls presses the call buttons in the messengers\' notifications.</string>
+    <string name="status_no_hinge">No hinge sensor on this phone: Flip Calls needs a flip phone.</string>
+    <string name="section_flip">Flip</string>
+    <string name="section_closed">Closed phone</string>
+    <string name="section_more">More</string>
+    <string name="section_log">Log</string>
+    <string name="desc_answer">A ringing WhatsApp, Telegram or Signal call is answered as you open the phone.</string>
+    <string name="desc_hang_up">Closing the phone ends the call. Closing it while it rings declines the call.</string>
+    <string name="desc_keep">Not on speaker, Bluetooth, a headset, USB audio or Android Auto, and not in video calls.</string>
+    <string name="desc_card">Name, photo and Answer / Decline on the cover screen, without unlocking.</string>
+    <string name="desc_speaker">The earpiece is inside the flip, so answering on the cover screen turns on the speaker.</string>
+    <string name="desc_overlay">Only needed if a messenger\'s Answer button opens the app instead of answering.</string>
+    <string name="btn_show_log">Show log</string>
+    <string name="btn_hide_log">Hide log</string>
+    <string name="log_note">Kept on this phone only: app, flip angle and button pressed. No names, no message text.</string>
+</resources>

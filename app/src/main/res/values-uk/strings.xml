@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- main screen -->
+    <string name="btn_notification_access">Доступ до сповіщень</string>
+    <string name="sw_answer">Відкрив — відповісти</string>
+    <string name="sw_hang_up">Закрив — завершити</string>
+    <string name="sw_keep_on_speaker">Не скидати на гучному й гарнітурі</string>
+    <string name="sw_card">Показувати, хто дзвонить</string>
+    <string name="sw_speaker_when_closed">Гучний зв\'язок при відповіді на закритому</string>
+    <string name="btn_demo">Показати приклад дзвінка</string>
+    <string name="btn_overlay">Поверх інших застосунків</string>
+    <string name="btn_refresh">Оновити</string>
+    <string name="btn_clear_log">Очистити журнал</string>
+    <string name="demo_name">Іван Петренко</string>
+    <string name="status_now">Зараз: %1$s</string>
+    <string name="now_not_connected">служба ще не підключилася</string>
+    <string name="now_no_call">дзвінка немає</string>
+    <string name="now_call">%1$s: %2$s, кришка %3$s</string>
+
+    <!-- words -->
+    <string name="word_yes">так</string>
+    <string name="word_no">ні</string>
+    <string name="word_present">є</string>
+    <string name="word_absent">немає</string>
+    <string name="word_none">немає</string>
+    <string name="word_none_caps">НЕМАЄ</string>
+    <string name="phase_incoming">вхідний</string>
+    <string name="phase_in_call">розмова</string>
+    <string name="app_phone">Телефон</string>
+    <string name="app_test">Тест</string>
+    <string name="quoted">«%1$s»</string>
+
+    <!-- caller card (cover screen and notification) -->
+    <string name="card_incoming">Вхідний дзвінок</string>
+    <string name="card_video">Відеодзвінок</string>
+    <string name="card_decline">Відхилити</string>
+    <string name="card_answer">Відповісти</string>
+    <string name="card_open_phone">Відкрийте телефон</string>
+    <string name="notif_incoming">вхідний дзвінок</string>
+    <string name="notif_video">відеодзвінок</string>
+    <string name="notif_text">%1$s · %2$s</string>
+    <string name="note_account">Дзвінок на акаунт %1$s</string>
+    <string name="note_other_account">Дзвінок на інший акаунт</string>
+    <string name="unknown_caller">Невідомий</string>
+    <string name="unknown_number">Невідомий номер</string>
+    <string name="channel_alert">Хто дзвонить</string>
+    <string name="channel_alert_desc">Картка абонента на закритому телефоні, якщо екран дзвінка не відкрився</string>
+    <string name="channel_quiet">Хто дзвонить (тихо)</string>
+    <string name="channel_quiet_desc">Картка абонента, поки відкритий екран дзвінка</string>
+
+    <!-- audio routes (after "audio on …") -->
+    <string name="route_speaker">гучний зв\'язок</string>
+    <string name="route_bluetooth">Bluetooth</string>
+    <string name="route_headset">гарнітура</string>
+    <string name="route_car">авто</string>
+    <string name="route_android_auto">Android Auto</string>
+    <string name="route_earpiece_call">розмовний динамік</string>
+    <string name="route_earpiece_near">розмовний динамік</string>
+
+    <!-- event journal -->
+    <string name="log_error">помилка: %1$s: %2$s</string>
+    <string name="log_service_on">службу ввімкнено; датчик кришки: %1$s; останній кут %2$s</string>
+    <string name="log_unrecognized">%1$s: схоже на дзвінок, але не розпізнано; канал «%2$s», кнопки: %3$s%4$s</string>
+    <string name="log_call_state">%1$s: %2$s%3$s, кришка %4$s, кнопки: %5$s%6$s</string>
+    <string name="log_other_account_suffix"> (на інший акаунт)</string>
+    <string name="log_call_ended">%1$s: дзвінок завершився</string>
+    <string name="log_card_shown">%1$s: показано картку «хто дзвонить»</string>
+    <string name="log_card_shown_inner">%1$s: показано картку «хто дзвонить» (на внутрішньому екрані)</string>
+    <string name="log_channels_failed">канали %1$s: %2$s: %3$s</string>
+    <string name="log_channel">канал %1$s/%2$s «%3$s» важливість %4$s екран блокування %5$s</string>
+    <string name="log_motorola_answered">%1$s: Motorola відповіла сама</string>
+    <string name="log_kept">%1$s: кришку закрито, звук: %2$s — розмову не скидаю</string>
+    <string name="log_app_msg">%1$s: %2$s</string>
+    <string name="log_inner_off">внутрішній екран не ввімкнувся — не відповідаю</string>
+    <string name="log_retry">%1$s: дзвінок не прийнято — натискаю ще раз</string>
+    <string name="log_never_accepted">застосунок так і не прийняв дзвінок</string>
+    <string name="log_card_answer_failed">відповідь з картки не вдалася — відкрийте кришку</string>
+    <string name="log_opened_call_screen">%1$s: кришку відкрито — відкрито екран дзвінка</string>
+    <string name="log_call_screen_failed">%1$s: екран дзвінка не відкрився: %2$s</string>
+    <string name="log_card_call_gone">картка: цього дзвінка вже немає</string>
+    <string name="log_other_account">%1$s: дзвінок на інший акаунт — відповісти можна лише в застосунку</string>
+    <string name="log_no_answer_button">%1$s: немає кнопки «Відповісти» (кнопки: %2$s)</string>
+    <string name="log_no_decline_button">%1$s: немає кнопки «Відхилити» (кнопки: %2$s)</string>
+    <string name="log_no_hang_up_button">%1$s: немає кнопки «Завершити» (кнопки: %2$s)</string>
+    <string name="log_did_switch_account">відкрито потрібний акаунт</string>
+    <string name="log_did_answer_open">відповів при відкритті</string>
+    <string name="log_did_answer_card">відповів з картки</string>
+    <string name="log_did_decline_card">відхилив з картки</string>
+    <string name="log_did_decline_close">відхилив при закритті</string>
+    <string name="log_did_hang_up_close">скинув при закритті</string>
+    <string name="log_did_hang_up_orphan">скинув при закритті (сповіщення про розмову немає)</string>
+    <string name="log_how_decline_incoming">«Відхилити» вхідного</string>
+    <string name="log_how_button">кнопка %1$s</string>
+    <string name="log_button_gone">%1$s: кнопка зникла (%2$s)</string>
+    <string name="log_pressed">%1$s: %2$s (%3$s)</string>
+    <string name="log_press_failed">%1$s: не вдалося (%2$s): %3$s</string>
+    <string name="log_call_audio">звук розмови: %1$s</string>
+    <string name="log_speaker_on">%1$s: кришку закрито — гучний зв\'язок увімкнено, звук зараз: %2$s</string>
+    <string name="log_speaker_failed">%1$s: кришку закрито — гучний зв\'язок не ввімкнувся, звук зараз: %2$s</string>
+    <string name="log_sensor_failed">не вдалося запустити датчик кришки</string>
+    <string name="log_test_on">тест: увімкнено</string>
+    <string name="log_test_off">тест: вимкнено</string>
+    <string name="log_test_no_service">тест: службу не запущено</string>
+    <string name="log_demo_photo">приклад: фото %1$s</string>
+    <string name="log_card_failed">картку не показано: %1$s: %2$s</string>
+    <string name="log_screen_failed">екран дзвінка не відкрився: %1$s</string>
+    <string name="log_photo">%1$s: фото — особа: %2$s%3$s, largeIcon: %4$s, посилання на контакт: %5$s, ярлик: %6$s, з контактів: %7$s, підсумок: %8$s</string>
+    <string name="log_photo_not_opened"> (не вдалося відкрити)</string>
+    <string name="log_photo_none">без фото</string>
+    <string name="log_icon_type">тип %1$d</string>
+    <string name="log_lockscreen_failed">не можу приховати дзвінки з екрана блокування (%1$s): потрібне прив\'язування «супутнього пристрою» — adb shell cmd companiondevice associate 0 eu.coredo.flipcalls 02:00:00:00:F1:1C</string>
+    <string name="app_tagline">Відкрив — відповів · закрив — завершив</string>
+    <string name="status_ready">Працює</string>
+    <string name="status_ready_sub">Стежить за дзвінками WhatsApp, Telegram і Signal</string>
+    <string name="status_setup">Лишився один крок</string>
+    <string name="status_setup_sub">Дайте доступ до сповіщень: Flip Calls натискає кнопки дзвінка в сповіщеннях месенджерів.</string>
+    <string name="status_no_hinge">На цьому телефоні немає датчика кришки: Flip Calls потрібна розкладачка.</string>
+    <string name="section_flip">Кришка</string>
+    <string name="section_closed">Закритий телефон</string>
+    <string name="section_more">Ще</string>
+    <string name="section_log">Журнал</string>
+    <string name="desc_answer">Дзвінок WhatsApp, Telegram або Signal приймається, коли відкриваєш телефон.</string>
+    <string name="desc_hang_up">Закрив під час розмови — дзвінок завершено. Закрив, поки дзвонить, — відхилено.</string>
+    <string name="desc_keep">Не на гучному зв\'язку, Bluetooth, гарнітурі, USB і в Android Auto, та не у відеодзвінках.</string>
+    <string name="desc_card">Ім\'я, фото та кнопки «Відповісти» / «Відхилити» на зовнішньому екрані, без розблокування.</string>
+    <string name="desc_speaker">Динамік усередині кришки, тому при відповіді на зовнішньому екрані вмикається гучний зв\'язок.</string>
+    <string name="desc_overlay">Потрібно лише тоді, коли «Відповісти» в месенджері відкриває застосунок замість відповіді.</string>
+    <string name="btn_show_log">Показати журнал</string>
+    <string name="btn_hide_log">Сховати журнал</string>
+    <string name="log_note">Зберігається лише на телефоні: застосунок, кут кришки та натиснута кнопка. Без імен і тексту повідомлень.</string>
+</resources>

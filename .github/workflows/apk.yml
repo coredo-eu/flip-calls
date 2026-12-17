@@ -1,0 +1,46 @@
+# Builds the signed APK. Secrets: FLIP_KEYSTORE_B64 (PKCS12, base64), FLIP_KEYSTORE_PASSWORD.
+name: APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build signed APK
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.FLIP_KEYSTORE_B64 }}
+          FLIP_KEYSTORE_PASSWORD: ${{ secrets.FLIP_KEYSTORE_PASSWORD }}
+        run: |
+          umask 077
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/flip.p12"
+          export FLIP_KEYSTORE="$RUNNER_TEMP/flip.p12"
+          export JAVA_HOME=$JAVA_HOME_25_X64
+          chmod +x ./gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Remove key from runner
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/flip.p12"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: flip-calls-apk
+          path: app/build/outputs/apk/release/app-release.apk
+          retention-days: 14
+          if-no-files-found: error

@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- main screen -->
+    <string name="btn_notification_access">Zugriff auf Benachrichtigungen</string>
+    <string name="sw_answer">Öffnen – annehmen</string>
+    <string name="sw_hang_up">Schließen – auflegen</string>
+    <string name="sw_keep_on_speaker">Nicht auflegen bei Lautsprecher und Headset</string>
+    <string name="sw_card">Anzeigen, wer anruft</string>
+    <string name="sw_speaker_when_closed">Lautsprecher bei Annahme im geschlossenen Zustand</string>
+    <string name="btn_demo">Beispielanruf anzeigen</string>
+    <string name="btn_overlay">Über anderen Apps anzeigen</string>
+    <string name="btn_refresh">Aktualisieren</string>
+    <string name="btn_clear_log">Protokoll leeren</string>
+    <string name="demo_name">Max Mustermann</string>
+    <string name="status_now">Jetzt: %1$s</string>
+    <string name="now_not_connected">Dienst noch nicht verbunden</string>
+    <string name="now_no_call">kein Anruf</string>
+    <string name="now_call">%1$s: %2$s, Klappe %3$s</string>
+
+    <!-- words -->
+    <string name="word_yes">ja</string>
+    <string name="word_no">nein</string>
+    <string name="word_present">ja</string>
+    <string name="word_absent">nein</string>
+    <string name="word_none">keine</string>
+    <string name="word_none_caps">KEINE</string>
+    <string name="phase_incoming">eingehend</string>
+    <string name="phase_in_call">im Gespräch</string>
+    <string name="app_phone">Telefon</string>
+    <string name="app_test">Test</string>
+    <string name="quoted">„%1$s“</string>
+
+    <!-- caller card (cover screen and notification) -->
+    <string name="card_incoming">Eingehender Anruf</string>
+    <string name="card_video">Videoanruf</string>
+    <string name="card_decline">Ablehnen</string>
+    <string name="card_answer">Annehmen</string>
+    <string name="card_open_phone">Telefon öffnen</string>
+    <string name="notif_incoming">eingehender Anruf</string>
+    <string name="notif_video">Videoanruf</string>
+    <string name="notif_text">%1$s · %2$s</string>
+    <string name="note_account">Anruf an Konto %1$s</string>
+    <string name="note_other_account">Anruf an ein anderes Konto</string>
+    <string name="unknown_caller">Unbekannt</string>
+    <string name="unknown_number">Unbekannte Nummer</string>
+    <string name="channel_alert">Wer ruft an</string>
+    <string name="channel_alert_desc">Anruferkarte auf dem geschlossenen Telefon, falls der Anrufbildschirm nicht geöffnet wurde</string>
+    <string name="channel_quiet">Wer ruft an (leise)</string>
+    <string name="channel_quiet_desc">Anruferkarte, solange der Anrufbildschirm geöffnet ist</string>
+
+    <!-- audio routes (after "audio on …") -->
+    <string name="route_speaker">Lautsprecher</string>
+    <string name="route_bluetooth">Bluetooth</string>
+    <string name="route_headset">Headset</string>
+    <string name="route_car">Auto</string>
+    <string name="route_android_auto">Android Auto</string>
+    <string name="route_earpiece_call">Hörmuschel</string>
+    <string name="route_earpiece_near">Hörmuschel</string>
+
+    <!-- event journal -->
+    <string name="log_error">Fehler: %1$s: %2$s</string>
+    <string name="log_service_on">Dienst aktiv; Scharniersensor: %1$s; letzter Winkel %2$s</string>
+    <string name="log_unrecognized">%1$s: sieht nach einem Anruf aus, wurde aber nicht erkannt; Kanal „%2$s“, Tasten: %3$s%4$s</string>
+    <string name="log_call_state">%1$s: %2$s%3$s, Klappe %4$s, Tasten: %5$s%6$s</string>
+    <string name="log_other_account_suffix"> (anderes Konto)</string>
+    <string name="log_call_ended">%1$s: Anruf beendet</string>
+    <string name="log_card_shown">%1$s: Anruferkarte angezeigt</string>
+    <string name="log_card_shown_inner">%1$s: Anruferkarte angezeigt (auf dem Innendisplay)</string>
+    <string name="log_channels_failed">Kanäle %1$s: %2$s: %3$s</string>
+    <string name="log_channel">Kanal %1$s/%2$s „%3$s“ Wichtigkeit %4$s Sperrbildschirm %5$s</string>
+    <string name="log_motorola_answered">%1$s: Motorola hat von selbst angenommen</string>
+    <string name="log_kept">%1$s: Klappe geschlossen, Audio: %2$s — lege nicht auf</string>
+    <string name="log_app_msg">%1$s: %2$s</string>
+    <string name="log_inner_off">Innendisplay hat sich nicht eingeschaltet — nehme nicht an</string>
+    <string name="log_retry">%1$s: Anruf nicht angenommen — drücke erneut</string>
+    <string name="log_never_accepted">die App hat den Anruf nie angenommen</string>
+    <string name="log_card_answer_failed">Annahme über die Karte fehlgeschlagen — Klappe öffnen</string>
+    <string name="log_opened_call_screen">%1$s: Klappe offen — Anrufbildschirm geöffnet</string>
+    <string name="log_call_screen_failed">%1$s: Anrufbildschirm hat sich nicht geöffnet: %2$s</string>
+    <string name="log_card_call_gone">Karte: dieser Anruf existiert nicht mehr</string>
+    <string name="log_other_account">%1$s: Anruf an ein anderes Konto — nur in der App annehmbar</string>
+    <string name="log_no_answer_button">%1$s: keine Taste „Annehmen“ (Tasten: %2$s)</string>
+    <string name="log_no_decline_button">%1$s: keine Taste „Ablehnen“ (Tasten: %2$s)</string>
+    <string name="log_no_hang_up_button">%1$s: keine Taste „Auflegen“ (Tasten: %2$s)</string>
+    <string name="log_did_switch_account">zum richtigen Konto gewechselt</string>
+    <string name="log_did_answer_open">beim Öffnen angenommen</string>
+    <string name="log_did_answer_card">über die Karte angenommen</string>
+    <string name="log_did_decline_card">über die Karte abgelehnt</string>
+    <string name="log_did_decline_close">beim Schließen abgelehnt</string>
+    <string name="log_did_hang_up_close">beim Schließen aufgelegt</string>
+    <string name="log_did_hang_up_orphan">beim Schließen aufgelegt (keine Anrufbenachrichtigung)</string>
+    <string name="log_how_decline_incoming">„Ablehnen“ des eingehenden Anrufs</string>
+    <string name="log_how_button">Taste %1$s</string>
+    <string name="log_button_gone">%1$s: Taste verschwunden (%2$s)</string>
+    <string name="log_pressed">%1$s: %2$s (%3$s)</string>
+    <string name="log_press_failed">%1$s: fehlgeschlagen (%2$s): %3$s</string>
+    <string name="log_call_audio">Gesprächsaudio: %1$s</string>
+    <string name="log_speaker_on">%1$s: Klappe geschlossen — Lautsprecher eingeschaltet, Audio jetzt: %2$s</string>
+    <string name="log_speaker_failed">%1$s: Klappe geschlossen — Lautsprecher nicht eingeschaltet, Audio jetzt: %2$s</string>
+    <string name="log_sensor_failed">Scharniersensor konnte nicht gestartet werden</string>
+    <string name="log_test_on">Test: an</string>
+    <string name="log_test_off">Test: aus</string>
+    <string name="log_test_no_service">Test: Dienst läuft nicht</string>
+    <string name="log_demo_photo">Beispiel: Foto %1$s</string>
+    <string name="log_card_failed">Karte nicht angezeigt: %1$s: %2$s</string>
+    <string name="log_screen_failed">Anrufbildschirm hat sich nicht geöffnet: %1$s</string>
+    <string name="log_photo">%1$s: Foto — Person: %2$s%3$s, largeIcon: %4$s, Kontaktverknüpfung: %5$s, Verknüpfung: %6$s, aus Kontakten: %7$s, Ergebnis: %8$s</string>
+    <string name="log_photo_not_opened"> (konnte nicht geöffnet werden)</string>
+    <string name="log_photo_none">kein Foto</string>
+    <string name="log_icon_type">Typ %1$d</string>
+    <string name="log_lockscreen_failed">Anrufe können nicht vom Sperrbildschirm ausgeblendet werden (%1$s): Es ist eine Zuordnung als „Begleitgerät“ nötig — adb shell cmd companiondevice associate 0 eu.coredo.flipcalls 02:00:00:00:F1:1C</string>
+    <string name="app_tagline">Öffnen – annehmen · schließen – auflegen</string>
+    <string name="status_ready">Bereit</string>
+    <string name="status_ready_sub">Überwacht Anrufe von WhatsApp, Telegram und Signal</string>
+    <string name="status_setup">Noch ein Schritt</string>
+    <string name="status_setup_sub">Zugriff auf Benachrichtigungen erlauben: Flip Calls drückt die Anruftasten in den Benachrichtigungen der Messenger.</string>
+    <string name="status_no_hinge">Dieses Telefon hat keinen Scharniersensor: Flip Calls braucht ein Klapphandy.</string>
+    <string name="section_flip">Klappe</string>
+    <string name="section_closed">Geschlossenes Telefon</string>
+    <string name="section_more">Mehr</string>
+    <string name="section_log">Protokoll</string>
+    <string name="desc_answer">Ein klingelnder Anruf von WhatsApp, Telegram oder Signal wird beim Öffnen des Telefons angenommen.</string>
+    <string name="desc_hang_up">Beim Schließen wird das Gespräch beendet. Beim Schließen während des Klingelns wird der Anruf abgelehnt.</string>
+    <string name="desc_keep">Nicht bei Lautsprecher, Bluetooth, Headset, USB-Audio oder Android Auto und nicht bei Videoanrufen.</string>
+    <string name="desc_card">Name, Foto und Annehmen / Ablehnen auf dem Außendisplay, ohne Entsperren.</string>
+    <string name="desc_speaker">Die Hörmuschel sitzt in der Klappe, daher wird bei Annahme auf dem Außendisplay der Lautsprecher eingeschaltet.</string>
+    <string name="desc_overlay">Nur nötig, wenn „Annehmen“ im Messenger die App öffnet, statt den Anruf anzunehmen.</string>
+    <string name="btn_show_log">Protokoll anzeigen</string>
+    <string name="btn_hide_log">Protokoll ausblenden</string>
+    <string name="log_note">Nur auf diesem Telefon gespeichert: App, Klappenwinkel und gedrückte Taste. Keine Namen, keine Nachrichtentexte.</string>
+</resources>

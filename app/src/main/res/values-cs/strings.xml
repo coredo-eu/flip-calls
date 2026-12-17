@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- main screen -->
+    <string name="btn_notification_access">Přístup k oznámením</string>
+    <string name="sw_answer">Otevřít – přijmout</string>
+    <string name="sw_hang_up">Zavřít – zavěsit</string>
+    <string name="sw_keep_on_speaker">Nezavěšovat při hlasitém odposlechu a sluchátkách</string>
+    <string name="sw_card">Zobrazit, kdo volá</string>
+    <string name="sw_speaker_when_closed">Hlasitý odposlech při příjmu na zavřeném</string>
+    <string name="btn_demo">Zobrazit ukázkový hovor</string>
+    <string name="btn_overlay">Zobrazení přes jiné aplikace</string>
+    <string name="btn_refresh">Obnovit</string>
+    <string name="btn_clear_log">Vymazat protokol</string>
+    <string name="demo_name">Jan Novák</string>
+    <string name="status_now">Teď: %1$s</string>
+    <string name="now_not_connected">služba se ještě nepřipojila</string>
+    <string name="now_no_call">žádný hovor</string>
+    <string name="now_call">%1$s: %2$s, víko %3$s</string>
+
+    <!-- words -->
+    <string name="word_yes">ano</string>
+    <string name="word_no">ne</string>
+    <string name="word_present">ano</string>
+    <string name="word_absent">ne</string>
+    <string name="word_none">žádný</string>
+    <string name="word_none_caps">ŽÁDNÝ</string>
+    <string name="phase_incoming">příchozí</string>
+    <string name="phase_in_call">hovor</string>
+    <string name="app_phone">Telefon</string>
+    <string name="app_test">Test</string>
+    <string name="quoted">„%1$s“</string>
+
+    <!-- caller card (cover screen and notification) -->
+    <string name="card_incoming">Příchozí hovor</string>
+    <string name="card_video">Videohovor</string>
+    <string name="card_decline">Odmítnout</string>
+    <string name="card_answer">Přijmout</string>
+    <string name="card_open_phone">Otevřete telefon</string>
+    <string name="notif_incoming">příchozí hovor</string>
+    <string name="notif_video">videohovor</string>
+    <string name="notif_text">%1$s · %2$s</string>
+    <string name="note_account">Hovor na účet %1$s</string>
+    <string name="note_other_account">Hovor na jiný účet</string>
+    <string name="unknown_caller">Neznámý</string>
+    <string name="unknown_number">Neznámé číslo</string>
+    <string name="channel_alert">Kdo volá</string>
+    <string name="channel_alert_desc">Karta volajícího na zavřeném telefonu, pokud se nezobrazila obrazovka hovoru</string>
+    <string name="channel_quiet">Kdo volá (tiše)</string>
+    <string name="channel_quiet_desc">Karta volajícího, když je otevřená obrazovka hovoru</string>
+
+    <!-- audio routes (after "audio on …") -->
+    <string name="route_speaker">reproduktor</string>
+    <string name="route_bluetooth">Bluetooth</string>
+    <string name="route_headset">sluchátka</string>
+    <string name="route_car">auto</string>
+    <string name="route_android_auto">Android Auto</string>
+    <string name="route_earpiece_call">sluchátko u ucha</string>
+    <string name="route_earpiece_near">sluchátko u ucha</string>
+
+    <!-- event journal -->
+    <string name="log_error">chyba: %1$s: %2$s</string>
+    <string name="log_service_on">služba zapnuta; senzor víka: %1$s; poslední úhel %2$s</string>
+    <string name="log_unrecognized">%1$s: vypadá jako hovor, ale nerozpoznáno; kanál „%2$s“, tlačítka: %3$s%4$s</string>
+    <string name="log_call_state">%1$s: %2$s%3$s, víko %4$s, tlačítka: %5$s%6$s</string>
+    <string name="log_other_account_suffix"> (jiný účet)</string>
+    <string name="log_call_ended">%1$s: hovor skončil</string>
+    <string name="log_card_shown">%1$s: zobrazena karta volajícího</string>
+    <string name="log_card_shown_inner">%1$s: zobrazena karta volajícího (na vnitřním displeji)</string>
+    <string name="log_channels_failed">kanály %1$s: %2$s: %3$s</string>
+    <string name="log_channel">kanál %1$s/%2$s „%3$s“ důležitost %4$s zamčená obrazovka %5$s</string>
+    <string name="log_motorola_answered">%1$s: Motorola přijala hovor sama</string>
+    <string name="log_kept">%1$s: víko zavřeno, zvuk: %2$s — nezavěšuji</string>
+    <string name="log_app_msg">%1$s: %2$s</string>
+    <string name="log_inner_off">vnitřní displej se nezapnul — nepřijímám</string>
+    <string name="log_retry">%1$s: hovor nebyl přijat — zkouším znovu</string>
+    <string name="log_never_accepted">aplikace hovor nikdy nepřijala</string>
+    <string name="log_card_answer_failed">příjem z karty selhal — otevřete víko</string>
+    <string name="log_opened_call_screen">%1$s: víko otevřeno — otevřena obrazovka hovoru</string>
+    <string name="log_call_screen_failed">%1$s: obrazovka hovoru se neotevřela: %2$s</string>
+    <string name="log_card_call_gone">karta: tento hovor už neexistuje</string>
+    <string name="log_other_account">%1$s: hovor na jiný účet — přijmout lze jen v aplikaci</string>
+    <string name="log_no_answer_button">%1$s: chybí tlačítko „Přijmout“ (tlačítka: %2$s)</string>
+    <string name="log_no_decline_button">%1$s: chybí tlačítko „Odmítnout“ (tlačítka: %2$s)</string>
+    <string name="log_no_hang_up_button">%1$s: chybí tlačítko „Zavěsit“ (tlačítka: %2$s)</string>
+    <string name="log_did_switch_account">přepnuto na správný účet</string>
+    <string name="log_did_answer_open">přijato při otevření</string>
+    <string name="log_did_answer_card">přijato z karty</string>
+    <string name="log_did_decline_card">odmítnuto z karty</string>
+    <string name="log_did_decline_close">odmítnuto při zavření</string>
+    <string name="log_did_hang_up_close">zavěšeno při zavření</string>
+    <string name="log_did_hang_up_orphan">zavěšeno při zavření (bez oznámení o hovoru)</string>
+    <string name="log_how_decline_incoming">„Odmítnout“ příchozí hovor</string>
+    <string name="log_how_button">tlačítko %1$s</string>
+    <string name="log_button_gone">%1$s: tlačítko zmizelo (%2$s)</string>
+    <string name="log_pressed">%1$s: %2$s (%3$s)</string>
+    <string name="log_press_failed">%1$s: nepodařilo se (%2$s): %3$s</string>
+    <string name="log_call_audio">zvuk hovoru: %1$s</string>
+    <string name="log_speaker_on">%1$s: víko zavřeno — hlasitý odposlech zapnut, zvuk teď: %2$s</string>
+    <string name="log_speaker_failed">%1$s: víko zavřeno — hlasitý odposlech se nezapnul, zvuk teď: %2$s</string>
+    <string name="log_sensor_failed">senzor víka se nepodařilo spustit</string>
+    <string name="log_test_on">test: zapnut</string>
+    <string name="log_test_off">test: vypnut</string>
+    <string name="log_test_no_service">test: služba neběží</string>
+    <string name="log_demo_photo">ukázka: fotka %1$s</string>
+    <string name="log_card_failed">karta se nezobrazila: %1$s: %2$s</string>
+    <string name="log_screen_failed">obrazovka hovoru se neotevřela: %1$s</string>
+    <string name="log_photo">%1$s: fotka — osoba: %2$s%3$s, largeIcon: %4$s, odkaz na kontakt: %5$s, zkratka: %6$s, z kontaktů: %7$s, výsledek: %8$s</string>
+    <string name="log_photo_not_opened"> (nepodařilo se otevřít)</string>
+    <string name="log_photo_none">bez fotky</string>
+    <string name="log_icon_type">typ %1$d</string>
+    <string name="log_lockscreen_failed">nelze skrýt hovory na zamčené obrazovce (%1$s): je potřeba spárování „doprovodného zařízení“ — adb shell cmd companiondevice associate 0 eu.coredo.flipcalls 02:00:00:00:F1:1C</string>
+    <string name="app_tagline">Otevřít – přijmout · zavřít – zavěsit</string>
+    <string name="status_ready">Připraveno</string>
+    <string name="status_ready_sub">Sleduje hovory z WhatsAppu, Telegramu a Signalu</string>
+    <string name="status_setup">Zbývá jeden krok</string>
+    <string name="status_setup_sub">Povolte přístup k oznámením: Flip Calls mačká tlačítka hovorů v oznámeních aplikací.</string>
+    <string name="status_no_hinge">Tento telefon nemá senzor víka: Flip Calls potřebuje véčko.</string>
+    <string name="section_flip">Víko</string>
+    <string name="section_closed">Zavřený telefon</string>
+    <string name="section_more">Další</string>
+    <string name="section_log">Protokol</string>
+    <string name="desc_answer">Hovor z WhatsAppu, Telegramu nebo Signalu se přijme po otevření telefonu.</string>
+    <string name="desc_hang_up">Zavřením telefonu se hovor ukončí. Zavřením při vyzvánění se hovor odmítne.</string>
+    <string name="desc_keep">Ne při hlasitém odposlechu, na Bluetooth, sluchátkách, USB audiu ani v Android Auto, a ne při videohovorech.</string>
+    <string name="desc_card">Jméno, fotka a Přijmout / Odmítnout na vnějším displeji, bez odemykání.</string>
+    <string name="desc_speaker">Sluchátko je uvnitř víka, proto se při příjmu na vnějším displeji zapne hlasitý odposlech.</string>
+    <string name="desc_overlay">Potřeba jen tehdy, když tlačítko Přijmout v komunikátoru místo příjmu otevře aplikaci.</string>
+    <string name="btn_show_log">Zobrazit protokol</string>
+    <string name="btn_hide_log">Skrýt protokol</string>
+    <string name="log_note">Uloženo jen v tomto telefonu: aplikace, úhel víka a stisknuté tlačítko. Žádná jména ani texty zpráv.</string>
+</resources>

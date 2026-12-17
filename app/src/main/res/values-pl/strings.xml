@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- main screen -->
+    <string name="btn_notification_access">Dostęp do powiadomień</string>
+    <string name="sw_answer">Otwórz – odbierz</string>
+    <string name="sw_hang_up">Zamknij – rozłącz</string>
+    <string name="sw_keep_on_speaker">Nie rozłączaj na głośniku i słuchawkach</string>
+    <string name="sw_card">Pokazuj, kto dzwoni</string>
+    <string name="sw_speaker_when_closed">Głośnik po odebraniu przy zamkniętej klapce</string>
+    <string name="btn_demo">Pokaż przykładowe połączenie</string>
+    <string name="btn_overlay">Wyświetlanie nad innymi aplikacjami</string>
+    <string name="btn_refresh">Odśwież</string>
+    <string name="btn_clear_log">Wyczyść dziennik</string>
+    <string name="demo_name">Jan Kowalski</string>
+    <string name="status_now">Teraz: %1$s</string>
+    <string name="now_not_connected">usługa jeszcze nie połączona</string>
+    <string name="now_no_call">brak połączenia</string>
+    <string name="now_call">%1$s: %2$s, klapka %3$s</string>
+
+    <!-- words -->
+    <string name="word_yes">tak</string>
+    <string name="word_no">nie</string>
+    <string name="word_present">jest</string>
+    <string name="word_absent">brak</string>
+    <string name="word_none">brak</string>
+    <string name="word_none_caps">BRAK</string>
+    <string name="phase_incoming">przychodzące</string>
+    <string name="phase_in_call">rozmowa</string>
+    <string name="app_phone">Telefon</string>
+    <string name="app_test">Test</string>
+    <string name="quoted">„%1$s”</string>
+
+    <!-- caller card (cover screen and notification) -->
+    <string name="card_incoming">Połączenie przychodzące</string>
+    <string name="card_video">Połączenie wideo</string>
+    <string name="card_decline">Odrzuć</string>
+    <string name="card_answer">Odbierz</string>
+    <string name="card_open_phone">Otwórz telefon</string>
+    <string name="notif_incoming">połączenie przychodzące</string>
+    <string name="notif_video">połączenie wideo</string>
+    <string name="notif_text">%1$s · %2$s</string>
+    <string name="note_account">Połączenie na konto %1$s</string>
+    <string name="note_other_account">Połączenie na inne konto</string>
+    <string name="unknown_caller">Nieznany</string>
+    <string name="unknown_number">Nieznany numer</string>
+    <string name="channel_alert">Kto dzwoni</string>
+    <string name="channel_alert_desc">Karta dzwoniącego na zamkniętym telefonie, jeśli ekran połączenia się nie otworzył</string>
+    <string name="channel_quiet">Kto dzwoni (cicho)</string>
+    <string name="channel_quiet_desc">Karta dzwoniącego, gdy ekran połączenia jest otwarty</string>
+
+    <!-- audio routes (after "audio on …") -->
+    <string name="route_speaker">głośnik</string>
+    <string name="route_bluetooth">Bluetooth</string>
+    <string name="route_headset">słuchawki</string>
+    <string name="route_car">samochód</string>
+    <string name="route_android_auto">Android Auto</string>
+    <string name="route_earpiece_call">słuchawka przy uchu</string>
+    <string name="route_earpiece_near">słuchawka przy uchu</string>
+
+    <!-- event journal -->
+    <string name="log_error">błąd: %1$s: %2$s</string>
+    <string name="log_service_on">usługa włączona; czujnik zawiasu: %1$s; ostatni kąt %2$s</string>
+    <string name="log_unrecognized">%1$s: wygląda na połączenie, ale nie rozpoznano; kanał „%2$s”, przyciski: %3$s%4$s</string>
+    <string name="log_call_state">%1$s: %2$s%3$s, klapka %4$s, przyciski: %5$s%6$s</string>
+    <string name="log_other_account_suffix"> (inne konto)</string>
+    <string name="log_call_ended">%1$s: połączenie zakończone</string>
+    <string name="log_card_shown">%1$s: pokazano kartę dzwoniącego</string>
+    <string name="log_card_shown_inner">%1$s: pokazano kartę dzwoniącego (na ekranie wewnętrznym)</string>
+    <string name="log_channels_failed">kanały %1$s: %2$s: %3$s</string>
+    <string name="log_channel">kanał %1$s/%2$s „%3$s” ważność %4$s ekran blokady %5$s</string>
+    <string name="log_motorola_answered">%1$s: Motorola odebrała sama</string>
+    <string name="log_kept">%1$s: klapka zamknięta, dźwięk: %2$s — nie rozłączam</string>
+    <string name="log_app_msg">%1$s: %2$s</string>
+    <string name="log_inner_off">ekran wewnętrzny się nie włączył — nie odbieram</string>
+    <string name="log_retry">%1$s: połączenie nie zostało odebrane — naciskam ponownie</string>
+    <string name="log_never_accepted">aplikacja nigdy nie przyjęła połączenia</string>
+    <string name="log_card_answer_failed">odebranie z karty się nie udało — otwórz klapkę</string>
+    <string name="log_opened_call_screen">%1$s: klapka otwarta — otwarto ekran połączenia</string>
+    <string name="log_call_screen_failed">%1$s: ekran połączenia się nie otworzył: %2$s</string>
+    <string name="log_card_call_gone">karta: to połączenie już nie istnieje</string>
+    <string name="log_other_account">%1$s: połączenie na inne konto — można odebrać tylko w aplikacji</string>
+    <string name="log_no_answer_button">%1$s: brak przycisku „Odbierz” (przyciski: %2$s)</string>
+    <string name="log_no_decline_button">%1$s: brak przycisku „Odrzuć” (przyciski: %2$s)</string>
+    <string name="log_no_hang_up_button">%1$s: brak przycisku „Zakończ” (przyciski: %2$s)</string>
+    <string name="log_did_switch_account">przełączono na właściwe konto</string>
+    <string name="log_did_answer_open">odebrano przy otwarciu</string>
+    <string name="log_did_answer_card">odebrano z karty</string>
+    <string name="log_did_decline_card">odrzucono z karty</string>
+    <string name="log_did_decline_close">odrzucono przy zamknięciu</string>
+    <string name="log_did_hang_up_close">rozłączono przy zamknięciu</string>
+    <string name="log_did_hang_up_orphan">rozłączono przy zamknięciu (brak powiadomienia o połączeniu)</string>
+    <string name="log_how_decline_incoming">„Odrzuć” połączenia przychodzącego</string>
+    <string name="log_how_button">przycisk %1$s</string>
+    <string name="log_button_gone">%1$s: przycisk zniknął (%2$s)</string>
+    <string name="log_pressed">%1$s: %2$s (%3$s)</string>
+    <string name="log_press_failed">%1$s: nie udało się (%2$s): %3$s</string>
+    <string name="log_call_audio">dźwięk rozmowy: %1$s</string>
+    <string name="log_speaker_on">%1$s: klapka zamknięta — głośnik włączony, dźwięk teraz: %2$s</string>
+    <string name="log_speaker_failed">%1$s: klapka zamknięta — głośnik się nie włączył, dźwięk teraz: %2$s</string>
+    <string name="log_sensor_failed">nie udało się uruchomić czujnika zawiasu</string>
+    <string name="log_test_on">test: włączony</string>
+    <string name="log_test_off">test: wyłączony</string>
+    <string name="log_test_no_service">test: usługa nie działa</string>
+    <string name="log_demo_photo">przykład: zdjęcie %1$s</string>
+    <string name="log_card_failed">karta nie została pokazana: %1$s: %2$s</string>
+    <string name="log_screen_failed">ekran połączenia się nie otworzył: %1$s</string>
+    <string name="log_photo">%1$s: zdjęcie — osoba: %2$s%3$s, largeIcon: %4$s, link do kontaktu: %5$s, skrót: %6$s, z kontaktów: %7$s, wynik: %8$s</string>
+    <string name="log_photo_not_opened"> (nie udało się otworzyć)</string>
+    <string name="log_photo_none">bez zdjęcia</string>
+    <string name="log_icon_type">typ %1$d</string>
+    <string name="log_lockscreen_failed">nie można ukryć połączeń na ekranie blokady (%1$s): potrzebne jest powiązanie jako „urządzenie towarzyszące” — adb shell cmd companiondevice associate 0 eu.coredo.flipcalls 02:00:00:00:F1:1C</string>
+    <string name="app_tagline">Otwórz – odbierz · zamknij – rozłącz</string>
+    <string name="status_ready">Gotowe</string>
+    <string name="status_ready_sub">Obsługuje połączenia: WhatsApp, Telegram, Signal</string>
+    <string name="status_setup">Został jeden krok</string>
+    <string name="status_setup_sub">Zezwól na dostęp do powiadomień: Flip Calls naciska przyciski połączeń w powiadomieniach komunikatorów.</string>
+    <string name="status_no_hinge">Ten telefon nie ma czujnika zawiasu: Flip Calls wymaga telefonu z klapką.</string>
+    <string name="section_flip">Klapka</string>
+    <string name="section_closed">Zamknięty telefon</string>
+    <string name="section_more">Więcej</string>
+    <string name="section_log">Dziennik</string>
+    <string name="desc_answer">Dzwoniące połączenie z WhatsApp, Telegram lub Signal zostaje odebrane po otwarciu telefonu.</string>
+    <string name="desc_hang_up">Zamknięcie telefonu kończy rozmowę. Zamknięcie podczas dzwonienia odrzuca połączenie.</string>
+    <string name="desc_keep">Nie na głośniku, Bluetooth, słuchawkach, audio USB ani Android Auto i nie w rozmowach wideo.</string>
+    <string name="desc_card">Imię, zdjęcie i Odbierz / Odrzuć na ekranie zewnętrznym, bez odblokowywania.</string>
+    <string name="desc_speaker">Słuchawka jest w klapce, więc odebranie na ekranie zewnętrznym włącza głośnik.</string>
+    <string name="desc_overlay">Potrzebne tylko wtedy, gdy przycisk Odbierz w komunikatorze otwiera aplikację zamiast odbierać.</string>
+    <string name="btn_show_log">Pokaż dziennik</string>
+    <string name="btn_hide_log">Ukryj dziennik</string>
+    <string name="log_note">Zapisane tylko na tym telefonie: aplikacja, kąt klapki i naciśnięty przycisk. Bez imion i treści wiadomości.</string>
+</resources>
