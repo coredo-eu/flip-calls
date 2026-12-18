@@ -10,6 +10,7 @@
     <string name="sw_speaker_when_closed">Гучний зв\'язок при відповіді на закритому</string>
     <string name="btn_demo">Показати приклад дзвінка</string>
     <string name="btn_overlay">Поверх інших застосунків</string>
+    <string name="btn_usage">Доступ до даних про використання</string>
     <string name="btn_refresh">Оновити</string>
     <string name="btn_clear_log">Очистити журнал</string>
     <string name="demo_name">Іван Петренко</string>
@@ -78,6 +79,10 @@
     <string name="log_card_answer_failed">відповідь з картки не вдалася — відкрийте кришку</string>
     <string name="log_opened_call_screen">%1$s: кришку відкрито — відкрито екран дзвінка</string>
     <string name="log_call_screen_failed">%1$s: екран дзвінка не відкрився: %2$s</string>
+    <string name="log_screen_guess">%1$s: телефон заблоковано, немає доступу до даних про використання — відкрито екран дзвінка, відповім через %2$d мс</string>
+    <string name="log_screen_not_shown">екран дзвінка не з\'явився — відповідайте в ньому</string>
+    <string name="log_screen_shown">%1$s: екран дзвінка з\'явився через %2$d мс — відповідаю</string>
+    <string name="log_screen_first">%1$s: телефон заблоковано — спершу відкрито його екран дзвінка, відповім, коли він з\'явиться</string>
     <string name="log_card_call_gone">картка: цього дзвінка вже немає</string>
     <string name="log_other_account">%1$s: дзвінок на інший акаунт — відповісти можна лише в застосунку</string>
     <string name="log_no_answer_button">%1$s: немає кнопки «Відповісти» (кнопки: %2$s)</string>
@@ -113,9 +118,15 @@
     <string name="app_tagline">Відкрив — відповів · закрив — завершив</string>
     <string name="status_ready">Працює</string>
     <string name="status_ready_sub">Стежить за дзвінками WhatsApp, Telegram і Signal</string>
-    <string name="status_setup">Лишився один крок</string>
+    <string name="status_setup">Майже готово</string>
     <string name="status_setup_sub">Дайте доступ до сповіщень: Flip Calls натискає кнопки дзвінка в сповіщеннях месенджерів.</string>
     <string name="status_no_hinge">На цьому телефоні немає датчика кришки: Flip Calls потрібна розкладачка.</string>
+    <string name="status_notifications_sub">Дозвольте сповіщення: без них картка дзвінка може не з\'явитися на закритому телефоні.</string>
+    <string name="btn_notifications">Дозволити сповіщення</string>
+    <string name="status_overlay_sub">Дозвольте показ поверх інших застосунків: так картка дзвінка відкриється на закритому телефоні.</string>
+    <string name="status_usage_sub">Дозвольте доступ до даних про використання: на заблокованому телефоні Telegram приймає дзвінок, лише коли видно його власний екран дзвінка, і Flip Calls дізнається це з них.</string>
+    <string name="btn_contacts">Фото з контактів</string>
+    <string name="desc_contacts">Необов\'язково: фото того, хто дзвонить, з ваших контактів. Читається лише на телефоні.</string>
     <string name="section_flip">Кришка</string>
     <string name="section_closed">Закритий телефон</string>
     <string name="section_more">Ще</string>
@@ -125,7 +136,7 @@
     <string name="desc_keep">Не на гучному зв\'язку, Bluetooth, гарнітурі, USB і в Android Auto, та не у відеодзвінках.</string>
     <string name="desc_card">Ім\'я, фото та кнопки «Відповісти» / «Відхилити» на зовнішньому екрані, без розблокування.</string>
     <string name="desc_speaker">Динамік усередині кришки, тому при відповіді на зовнішньому екрані вмикається гучний зв\'язок.</string>
-    <string name="desc_overlay">Потрібно лише тоді, коли «Відповісти» в месенджері відкриває застосунок замість відповіді.</string>
+    <string name="desc_overlay">Відкриває картку дзвінка на закритому телефоні. Потрібно й тоді, коли «Відповісти» в месенджері відкриває застосунок замість відповіді.</string>
     <string name="btn_show_log">Показати журнал</string>
     <string name="btn_hide_log">Сховати журнал</string>
     <string name="log_note">Зберігається лише на телефоні: застосунок, кут кришки та натиснута кнопка. Без імен і тексту повідомлень.</string>

@@ -23,7 +23,7 @@ class TestReceiver : BroadcastReceiver() {
         if (i.hasExtra("pref")) Prefs.set(c, i.getStringExtra("pref") ?: return, i.getBooleanExtra("value", true))
         if (i.getBooleanExtra("sensor", false)) CallListener.instance?.simulate(null)
         if (i.hasExtra("channels")) CallListener.instance?.logChannels(i.getStringExtra("channels")!!)
-        if (i.hasExtra("angle")) {
+        if (i.hasExtra("angle") && Prefs.test(c)) {   // only in test mode: it can answer and end calls
             val l = CallListener.instance ?: run { EventLog.add(c, R.string.log_test_no_service); return }
             l.simulate(i.getFloatExtra("angle", 0f))
         }

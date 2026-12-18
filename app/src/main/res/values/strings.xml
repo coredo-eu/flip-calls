@@ -11,6 +11,7 @@
     <string name="sw_speaker_when_closed">Speaker when answered closed</string>
     <string name="btn_demo">Show an example call</string>
     <string name="btn_overlay">Display over other apps</string>
+    <string name="btn_usage">Usage access</string>
     <string name="btn_refresh">Refresh</string>
     <string name="btn_clear_log">Clear log</string>
     <string name="demo_name">Alex Morgan</string>
@@ -79,6 +80,10 @@
     <string name="log_card_answer_failed">answer from the card failed — open the flip</string>
     <string name="log_opened_call_screen">%1$s: flip open — opened the call screen</string>
     <string name="log_call_screen_failed">%1$s: call screen did not open: %2$s</string>
+    <string name="log_screen_guess">%1$s: phone locked, no usage access — opened its call screen, Answer in %2$d ms</string>
+    <string name="log_screen_not_shown">its call screen did not come up — answer it there</string>
+    <string name="log_screen_shown">%1$s: its call screen is up after %2$d ms — answering</string>
+    <string name="log_screen_first">%1$s: phone locked — opened its call screen first, Answer once it is up</string>
     <string name="log_card_call_gone">card: this call is already gone</string>
     <string name="log_other_account">%1$s: call to another account — can only be answered in the app</string>
     <string name="log_no_answer_button">%1$s: no \"Answer\" button (buttons: %2$s)</string>
@@ -114,9 +119,15 @@
     <string name="app_tagline">Open to answer · close to hang up</string>
     <string name="status_ready">Ready</string>
     <string name="status_ready_sub">Watching calls from WhatsApp, Telegram and Signal</string>
-    <string name="status_setup">One step left</string>
+    <string name="status_setup">Almost ready</string>
     <string name="status_setup_sub">Allow notification access: Flip Calls presses the call buttons in the messengers\' notifications.</string>
     <string name="status_no_hinge">No hinge sensor on this phone: Flip Calls needs a flip phone.</string>
+    <string name="status_notifications_sub">Allow notifications: without them the caller card may not appear on the closed phone.</string>
+    <string name="btn_notifications">Allow notifications</string>
+    <string name="status_overlay_sub">Allow display over other apps: it lets the caller card open on the closed phone.</string>
+    <string name="status_usage_sub">Allow usage access: on a locked phone Telegram can take a call only once its own call screen is up, and Flip Calls sees that from it.</string>
+    <string name="btn_contacts">Contact photos</string>
+    <string name="desc_contacts">Optional: the caller\'s photo from your contacts. Read on the phone only.</string>
     <string name="section_flip">Flip</string>
     <string name="section_closed">Closed phone</string>
     <string name="section_more">More</string>
@@ -126,7 +137,7 @@
     <string name="desc_keep">Not on speaker, Bluetooth, a headset, USB audio or Android Auto, and not in video calls.</string>
     <string name="desc_card">Name, photo and Answer / Decline on the cover screen, without unlocking.</string>
     <string name="desc_speaker">The earpiece is inside the flip, so answering on the cover screen turns on the speaker.</string>
-    <string name="desc_overlay">Only needed if a messenger\'s Answer button opens the app instead of answering.</string>
+    <string name="desc_overlay">Opens the caller card on the closed phone. Also needed if a messenger\'s Answer button opens the app instead of answering.</string>
     <string name="btn_show_log">Show log</string>
     <string name="btn_hide_log">Hide log</string>
     <string name="log_note">Kept on this phone only: app, flip angle and button pressed. No names, no message text.</string>

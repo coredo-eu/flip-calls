@@ -10,6 +10,7 @@
     <string name="sw_speaker_when_closed">Głośnik po odebraniu przy zamkniętej klapce</string>
     <string name="btn_demo">Pokaż przykładowe połączenie</string>
     <string name="btn_overlay">Wyświetlanie nad innymi aplikacjami</string>
+    <string name="btn_usage">Dostęp do danych o użyciu</string>
     <string name="btn_refresh">Odśwież</string>
     <string name="btn_clear_log">Wyczyść dziennik</string>
     <string name="demo_name">Jan Kowalski</string>
@@ -78,6 +79,10 @@
     <string name="log_card_answer_failed">odebranie z karty się nie udało — otwórz klapkę</string>
     <string name="log_opened_call_screen">%1$s: klapka otwarta — otwarto ekran połączenia</string>
     <string name="log_call_screen_failed">%1$s: ekran połączenia się nie otworzył: %2$s</string>
+    <string name="log_screen_guess">%1$s: telefon zablokowany, bez dostępu do danych o użyciu — otwarto ekran połączenia, odbiorę za %2$d ms</string>
+    <string name="log_screen_not_shown">ekran połączenia się nie pokazał — odbierz tam</string>
+    <string name="log_screen_shown">%1$s: ekran połączenia widoczny po %2$d ms — odbieram</string>
+    <string name="log_screen_first">%1$s: telefon zablokowany — najpierw otwarto jego ekran połączenia, odbiorę, gdy się pokaże</string>
     <string name="log_card_call_gone">karta: to połączenie już nie istnieje</string>
     <string name="log_other_account">%1$s: połączenie na inne konto — można odebrać tylko w aplikacji</string>
     <string name="log_no_answer_button">%1$s: brak przycisku „Odbierz” (przyciski: %2$s)</string>
@@ -113,9 +118,15 @@
     <string name="app_tagline">Otwórz – odbierz · zamknij – rozłącz</string>
     <string name="status_ready">Gotowe</string>
     <string name="status_ready_sub">Obsługuje połączenia: WhatsApp, Telegram, Signal</string>
-    <string name="status_setup">Został jeden krok</string>
+    <string name="status_setup">Prawie gotowe</string>
     <string name="status_setup_sub">Zezwól na dostęp do powiadomień: Flip Calls naciska przyciski połączeń w powiadomieniach komunikatorów.</string>
     <string name="status_no_hinge">Ten telefon nie ma czujnika zawiasu: Flip Calls wymaga telefonu z klapką.</string>
+    <string name="status_notifications_sub">Zezwól na powiadomienia: bez nich karta dzwoniącego może się nie pojawić na zamkniętym telefonie.</string>
+    <string name="btn_notifications">Zezwól na powiadomienia</string>
+    <string name="status_overlay_sub">Zezwól na wyświetlanie nad innymi aplikacjami: dzięki temu karta dzwoniącego otworzy się na zamkniętym telefonie.</string>
+    <string name="status_usage_sub">Zezwól na dostęp do danych o użyciu: na zablokowanym telefonie Telegram odbiera połączenie dopiero, gdy widać jego własny ekran połączenia, a Flip Calls rozpoznaje to właśnie po nich.</string>
+    <string name="btn_contacts">Zdjęcia z kontaktów</string>
+    <string name="desc_contacts">Opcjonalnie: zdjęcie dzwoniącego z Twoich kontaktów. Odczytywane tylko w telefonie.</string>
     <string name="section_flip">Klapka</string>
     <string name="section_closed">Zamknięty telefon</string>
     <string name="section_more">Więcej</string>
@@ -125,7 +136,7 @@
     <string name="desc_keep">Nie na głośniku, Bluetooth, słuchawkach, audio USB ani Android Auto i nie w rozmowach wideo.</string>
     <string name="desc_card">Imię, zdjęcie i Odbierz / Odrzuć na ekranie zewnętrznym, bez odblokowywania.</string>
     <string name="desc_speaker">Słuchawka jest w klapce, więc odebranie na ekranie zewnętrznym włącza głośnik.</string>
-    <string name="desc_overlay">Potrzebne tylko wtedy, gdy przycisk Odbierz w komunikatorze otwiera aplikację zamiast odbierać.</string>
+    <string name="desc_overlay">Otwiera kartę dzwoniącego na zamkniętym telefonie. Potrzebne też wtedy, gdy przycisk Odbierz w komunikatorze otwiera aplikację zamiast odbierać.</string>
     <string name="btn_show_log">Pokaż dziennik</string>
     <string name="btn_hide_log">Ukryj dziennik</string>
     <string name="log_note">Zapisane tylko na tym telefonie: aplikacja, kąt klapki i naciśnięty przycisk. Bez imion i treści wiadomości.</string>

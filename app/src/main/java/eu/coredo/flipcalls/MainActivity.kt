@@ -1,9 +1,11 @@
 package eu.coredo.flipcalls
 
+import android.Manifest
 import android.app.Activity
 import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Typeface
@@ -11,6 +13,7 @@ import android.graphics.drawable.GradientDrawable
 import android.hardware.Sensor
 import android.hardware.SensorManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.Gravity
@@ -29,11 +32,14 @@ import android.widget.TextView
  * call for the cover screen, and the local event log folded away at the bottom. Built in code, no support libraries.
  */
 class MainActivity : Activity() {
+    private companion object { const val ASK_NOTIFICATIONS = 1; const val ASK_CONTACTS = 2 }
+
     private lateinit var statusCard: LinearLayout
     private lateinit var log: TextView
     private lateinit var logBox: LinearLayout
     private lateinit var logToggle: TextView
     private lateinit var overlayState: TextView
+    private lateinit var contactsState: TextView
 
     private val night get() = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
     private val bg get() = if (night) 0xFF0F1115.toInt() else 0xFFF6F7F9.toInt()
@@ -69,9 +75,14 @@ class MainActivity : Activity() {
 
         root.addView(section(R.string.section_more))
         overlayState = TextView(this).apply { textSize = 14f; setTextColor(text2) }
-        root.addView(group(linkRow(R.string.btn_overlay, R.string.desc_overlay, overlayState) {
-            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
-        }))
+        contactsState = TextView(this).apply { textSize = 14f; setTextColor(text2) }
+        root.addView(group(
+            linkRow(R.string.btn_overlay, R.string.desc_overlay, overlayState) { openOverlaySettings() },
+            linkRow(R.string.btn_contacts, R.string.desc_contacts, contactsState) {
+                if (granted(Manifest.permission.READ_CONTACTS)) openAppSettings()
+                else requestPermissions(arrayOf(Manifest.permission.READ_CONTACTS), ASK_CONTACTS)
+            },
+        ))
 
         logToggle = textButton(getString(R.string.btn_show_log)) {
             logBox.visibility = if (logBox.visibility == View.VISIBLE) View.GONE else View.VISIBLE
@@ -100,16 +111,6 @@ class MainActivity : Activity() {
         setContentView(scroll)
     }
 
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        if (intent.getBooleanExtra("demo", false)) demo()
-    }
-
-    override fun onPostCreate(savedInstanceState: Bundle?) {
-        super.onPostCreate(savedInstanceState)
-        if (intent.getBooleanExtra("demo", false)) demo()
-    }
-
     /** Example card (no real call): checks how it looks on the cover screen; its buttons only close it. */
     private fun demo() {
         CallerCard.show(this, CallerCard.Info("org.thoughtcrime.securesms", "Signal", getString(R.string.demo_name), null, demo = true))
@@ -125,7 +126,17 @@ class MainActivity : Activity() {
         val access = getSystemService(NotificationManager::class.java)
             .isNotificationListenerAccessGranted(ComponentName(this, CallListener::class.java))
         val hinge = getSystemService(SensorManager::class.java).getDefaultSensor(Sensor.TYPE_HINGE_ANGLE)
-        val ready = access && hinge != null
+        // The next thing missing: text, button, what it does. A fresh install has none of these (2026-12-18); without
+        // the last two the caller card depends on what Android lets an app in the background show.
+        val card = Prefs.get(this, Prefs.CARD)
+        val step: Triple<Int, Int, () -> Unit>? = when {
+            !access -> Triple(R.string.status_setup_sub, R.string.btn_notification_access, ::openListenerSettings)
+            card && !notificationsOn() -> Triple(R.string.status_notifications_sub, R.string.btn_notifications, ::askNotifications)
+            card && !Settings.canDrawOverlays(this) -> Triple(R.string.status_overlay_sub, R.string.btn_overlay, ::openOverlaySettings)
+            !InFront.allowed(this) -> Triple(R.string.status_usage_sub, R.string.btn_usage, ::openUsageSettings)
+            else -> null
+        }
+        val ready = step == null && hinge != null
         statusCard.removeAllViews()
         statusCard.background = rounded(if (ready) tint(green) else tint(amber), 20)
         statusCard.addView(LinearLayout(this).apply {
@@ -137,16 +148,46 @@ class MainActivity : Activity() {
             })
         })
         statusCard.addView(TextView(this).apply {
-            text = getString(when { hinge == null -> R.string.status_no_hinge; access -> R.string.status_ready_sub; else -> R.string.status_setup_sub })
+            text = getString(if (hinge == null) R.string.status_no_hinge else step?.first ?: R.string.status_ready_sub)
             textSize = 14f; setTextColor(text2); setPadding(0, dp(4), 0, 0)
         })
-        if (!access) statusCard.addView(primaryButton(getString(R.string.btn_notification_access)) { openListenerSettings() }, margins(top = 12))
-        else statusCard.addView(TextView(this).apply {
+        if (step != null) statusCard.addView(primaryButton(getString(step.second)) { step.third() }, margins(top = 12))
+        if (access) statusCard.addView(TextView(this).apply {
             text = getString(R.string.status_now, CallListener.instance?.statusLine() ?: getString(R.string.now_not_connected))
             textSize = 12f; setTextColor(text2); setPadding(0, dp(6), 0, 0)
         })
         overlayState.text = getString(if (Settings.canDrawOverlays(this)) R.string.word_yes else R.string.word_no)
+        contactsState.text = getString(if (granted(Manifest.permission.READ_CONTACTS)) R.string.word_yes else R.string.word_no)
         log.text = EventLog.read(this).lines().reversed().joinToString("\n")
+    }
+
+    private fun granted(p: String) = checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
+    private fun notificationsOn() = getSystemService(NotificationManager::class.java).areNotificationsEnabled()
+
+    private fun askNotifications() {
+        if (Build.VERSION.SDK_INT >= 33 && !granted(Manifest.permission.POST_NOTIFICATIONS))
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), ASK_NOTIFICATIONS)
+        else openNotificationSettings()
+    }
+
+    override fun onRequestPermissionsResult(code: Int, permissions: Array<String>, results: IntArray) {
+        super.onRequestPermissionsResult(code, permissions, results)
+        val p = permissions.firstOrNull() ?: return   // cancelled
+        // Refused for good: Android shows no dialog any more, only its settings can change it.
+        if (!granted(p) && !shouldShowRequestPermissionRationale(p))
+            if (code == ASK_NOTIFICATIONS) openNotificationSettings() else openAppSettings()
+        render()
+    }
+
+    private fun openNotificationSettings() =
+        startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+    private fun openAppSettings() =
+        startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+    private fun openOverlaySettings() =
+        startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+    private fun openUsageSettings() {
+        try { startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, Uri.parse("package:$packageName"))) }
+        catch (_: Exception) { try { startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) } catch (_: Exception) {} }
     }
 
     private fun openListenerSettings() {
@@ -207,7 +248,7 @@ class MainActivity : Activity() {
             isChecked = Prefs.get(this@MainActivity, key)
             setOnCheckedChangeListener { _, on ->
                 Prefs.set(this@MainActivity, key, on)
-                if (key == Prefs.CARD) CallListener.instance?.syncLockscreen()
+                if (key == Prefs.CARD) { CallListener.instance?.syncLockscreen(); render() }
             }
         }
         return LinearLayout(this).apply {

@@ -43,6 +43,8 @@ object CallModel {
         val text: String? = null,
         val personName: String? = null,
         val postTime: Long = 0,
+        /** The notification itself says it is a video call (CallStyle). */
+        val video: Boolean = false,
     )
 
     /** Which button does what: [STYLE] = the CallStyle intent, a number = index of the notification button, null = none. */
@@ -200,21 +202,31 @@ object CallModel {
     /** The account the call is for, from a title like "[+420 …]". */
     fun accountOf(s: Snapshot) = s.title?.takeIf(::isAccountTitle)?.trim()?.trim('[', ']')?.trim()
 
-    fun isVideo(s: Snapshot) = listOf("video", "видео", "відео").any { it in norm(s.text) || it in norm(s.channel) }
+    fun isVideo(s: Snapshot) = s.video || listOf("video", "vidéo", "vídeo", "wideo", "видео", "відео").any { it in norm(s.text) || it in norm(s.channel) }
 
     /**
      * Which call to follow. A call in progress always wins over a ringing one (after answering, Telegram shows the
      * call in a separate notification while the ringing one may still linger). Within the same phase [currentKey]
      * is kept while it is there, so the screen and its buttons never jump to another call; else the newest.
+     * [acting]: the call the flip is being applied to right now — still the one to follow, though already handled
+     * (2026-12-18: with two calls ringing, opening switched to the other one and answered neither).
      */
-    fun pick(calls: List<Call>, currentKey: String?, handled: Set<String> = emptySet()): Call? {
+    fun pick(calls: List<Call>, currentKey: String?, handled: Set<String> = emptySet(), acting: String? = null): Call? {
         for (phase in listOf(Phase.ONGOING, Phase.INCOMING)) {
             var same = calls.filter { it.phase == phase }
             // A ringing call we already answered / declined / ended yields to any other ringing call (13:41: a hung-up
             // Telegram call still lingering hid a new WhatsApp call for 2 s).
-            if (phase == Phase.INCOMING) same = same.filter { it.key !in handled }.ifEmpty { same }
+            if (phase == Phase.INCOMING) same = same.filter { it.key !in handled || it.key == acting }.ifEmpty { same }
             if (same.isNotEmpty()) return same.firstOrNull { it.key == currentKey } ?: same.maxByOrNull { it.snapshot.postTime }
         }
         return null
     }
+
+    /**
+     * A new call ringing in another app while [current] is in progress (kept on Bluetooth with the flip closed, say).
+     * Only another app: the same app's ringing notification may be a leftover of the very call that was answered.
+     */
+    fun waiting(calls: List<Call>, current: Call?, handled: Set<String>): Call? =
+        if (current?.phase != Phase.ONGOING) null
+        else calls.filter { it.phase == Phase.INCOMING && it.pkg != current.pkg && it.key !in handled }.maxByOrNull { it.snapshot.postTime }
 }

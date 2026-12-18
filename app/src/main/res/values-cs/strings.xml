@@ -10,6 +10,7 @@
     <string name="sw_speaker_when_closed">Hlasitý odposlech při příjmu na zavřeném</string>
     <string name="btn_demo">Zobrazit ukázkový hovor</string>
     <string name="btn_overlay">Zobrazení přes jiné aplikace</string>
+    <string name="btn_usage">Přístup k údajům o využití</string>
     <string name="btn_refresh">Obnovit</string>
     <string name="btn_clear_log">Vymazat protokol</string>
     <string name="demo_name">Jan Novák</string>
@@ -78,6 +79,10 @@
     <string name="log_card_answer_failed">příjem z karty selhal — otevřete víko</string>
     <string name="log_opened_call_screen">%1$s: víko otevřeno — otevřena obrazovka hovoru</string>
     <string name="log_call_screen_failed">%1$s: obrazovka hovoru se neotevřela: %2$s</string>
+    <string name="log_screen_guess">%1$s: telefon zamčený, bez přístupu k údajům o využití — otevřena obrazovka hovoru, přijmu za %2$d ms</string>
+    <string name="log_screen_not_shown">obrazovka hovoru se neukázala — přijměte hovor v ní</string>
+    <string name="log_screen_shown">%1$s: obrazovka hovoru je vidět po %2$d ms — přijímám</string>
+    <string name="log_screen_first">%1$s: telefon zamčený — nejdřív otevřena obrazovka hovoru, přijmu, až se ukáže</string>
     <string name="log_card_call_gone">karta: tento hovor už neexistuje</string>
     <string name="log_other_account">%1$s: hovor na jiný účet — přijmout lze jen v aplikaci</string>
     <string name="log_no_answer_button">%1$s: chybí tlačítko „Přijmout“ (tlačítka: %2$s)</string>
@@ -113,9 +118,15 @@
     <string name="app_tagline">Otevřít – přijmout · zavřít – zavěsit</string>
     <string name="status_ready">Připraveno</string>
     <string name="status_ready_sub">Sleduje hovory z WhatsAppu, Telegramu a Signalu</string>
-    <string name="status_setup">Zbývá jeden krok</string>
+    <string name="status_setup">Skoro hotovo</string>
     <string name="status_setup_sub">Povolte přístup k oznámením: Flip Calls mačká tlačítka hovorů v oznámeních aplikací.</string>
     <string name="status_no_hinge">Tento telefon nemá senzor víka: Flip Calls potřebuje véčko.</string>
+    <string name="status_notifications_sub">Povolte oznámení: bez nich se karta volajícího na zavřeném telefonu nemusí zobrazit.</string>
+    <string name="btn_notifications">Povolit oznámení</string>
+    <string name="status_overlay_sub">Povolte zobrazení přes ostatní aplikace: karta volajícího se tak otevře i na zavřeném telefonu.</string>
+    <string name="status_usage_sub">Povolte přístup k údajům o využití: na zamčeném telefonu Telegram přijme hovor, až když je vidět jeho vlastní obrazovka hovoru, a Flip Calls to pozná právě z nich.</string>
+    <string name="btn_contacts">Fotky z kontaktů</string>
+    <string name="desc_contacts">Volitelné: fotka volajícího z vašich kontaktů. Čte se jen v telefonu.</string>
     <string name="section_flip">Víko</string>
     <string name="section_closed">Zavřený telefon</string>
     <string name="section_more">Další</string>
@@ -125,7 +136,7 @@
     <string name="desc_keep">Ne při hlasitém odposlechu, na Bluetooth, sluchátkách, USB audiu ani v Android Auto, a ne při videohovorech.</string>
     <string name="desc_card">Jméno, fotka a Přijmout / Odmítnout na vnějším displeji, bez odemykání.</string>
     <string name="desc_speaker">Sluchátko je uvnitř víka, proto se při příjmu na vnějším displeji zapne hlasitý odposlech.</string>
-    <string name="desc_overlay">Potřeba jen tehdy, když tlačítko Přijmout v komunikátoru místo příjmu otevře aplikaci.</string>
+    <string name="desc_overlay">Otevírá kartu volajícího na zavřeném telefonu. Potřeba i tehdy, když tlačítko Přijmout v komunikátoru místo příjmu otevře aplikaci.</string>
     <string name="btn_show_log">Zobrazit protokol</string>
     <string name="btn_hide_log">Skrýt protokol</string>
     <string name="log_note">Uloženo jen v tomto telefonu: aplikace, úhel víka a stisknuté tlačítko. Žádná jména ani texty zpráv.</string>

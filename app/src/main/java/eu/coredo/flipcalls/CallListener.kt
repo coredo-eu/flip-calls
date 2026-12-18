@@ -1,10 +1,12 @@
 package eu.coredo.flipcalls
 
 import android.app.ActivityOptions
+import android.app.KeyguardManager
 import android.app.Notification
 import android.app.PendingIntent
 import android.app.Person
 import android.content.Context
+import android.content.Intent
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -42,7 +44,7 @@ class CallListener : NotificationListenerService(), SensorEventListener {
     /** Where call audio goes, if not the earpiece; [label] is how the journal names it. */
     private enum class Route(val label: Int) {
         SPEAKER(R.string.route_speaker), BLUETOOTH(R.string.route_bluetooth), HEADSET(R.string.route_headset),
-        CAR(R.string.route_car), ANDROID_AUTO(R.string.route_android_auto)
+        CAR(R.string.route_car), ANDROID_AUTO(R.string.route_android_auto), VIDEO(R.string.notif_video)
     }
 
     private data class Call(val model: CallModel.Call, val sbn: StatusBarNotification) {
@@ -52,7 +54,7 @@ class CallListener : NotificationListenerService(), SensorEventListener {
     }
 
     companion object {
-        /** Regular phone calls: only the caller screen; answering on open / ending on close is Motorola's own setting. */
+        /** Regular phone calls: Motorola's own flip handling goes first, we act only if it has not ([PHONE_GRACE_MS]). */
         val PHONE = setOf("com.google.android.dialer", "com.android.dialer", "com.motorola.dialer")
         private val BRANDS = mapOf(
             "com.whatsapp" to "WhatsApp",
@@ -80,6 +82,10 @@ class CallListener : NotificationListenerService(), SensorEventListener {
         private const val ORPHAN_SETTLE_MS = 6_000L   // after answering: time for the call audio to start
         private const val PHONE_GRACE_MS = 1_200L   // regular calls: give Motorola's own flip handling this long
         private const val VERIFY_MS = 2_500L        // after Answer: the call must have become a call in progress
+        private const val SHOW_WAIT_MS = 3_000L     // locked phone: how long the app's call screen may take to come up
+        private const val SHOW_POLL_MS = 50L
+        private const val SHOWN_MARGIN_MS = 250L    // shown: a moment more before Answer, so the screen is surely visible
+        private const val SHOW_GUESS_MS = 1_500L    // no usage access: Answer this long after opening the call screen
         private const val ROUTE_SETTLE_MS = 800L    // route changes this close to the closing edge are Motorola's
         private const val SETTLE_MS = 2_000L        // sensor reports this soon after registering are the current state
         private const val ROUTE_POLL_MS = 2_000L   // during a call on the open flip: note the audio route
@@ -97,6 +103,7 @@ class CallListener : NotificationListenerService(), SensorEventListener {
         }
         fun appName(c: Context, pkg: String): String = Txt.of(c, appRef(pkg))
         /** The on-device test messenger (tools/testcaller), followed only while tests are switched on over adb. */
+        private const val KEYGUARD_SETTLE_MS = 7_000L
         const val TEST_PKG = "eu.coredo.flipcalls.testcaller"
     }
 
@@ -116,6 +123,11 @@ class CallListener : NotificationListenerService(), SensorEventListener {
     }
     private val poll = Runnable { safe { refresh() } }
     private val handled = mutableMapOf<String, Long>()  // key → postTime of calls answered / declined by us
+    /** The ringing call being answered / declined right now: followed until that is done ([CallModel.pick]). */
+    private var acting: String? = null
+    private fun acted(c: Call) { if (acting == c.key) { acting = null; refresh() } }
+    private var waiting: Call? = null   // rings in another app while [call] is in progress
+    private var video = false           // the followed call is a video call (as its notification said, ringing or later)
 
     /**
      * One record per app for a call we answered — the single source for "we picked this up":
@@ -157,6 +169,9 @@ class CallListener : NotificationListenerService(), SensorEventListener {
         CallerCard.hide(this)   // a card left from before a restart
         try { getSystemService(AudioManager::class.java)?.addOnCommunicationDeviceChangedListener(mainExecutor, deviceListener) } catch (_: Exception) {}
         startSensor()
+        try {
+            registerReceiver(keyguard, android.content.IntentFilter(Intent.ACTION_USER_PRESENT).apply { addAction(Intent.ACTION_SCREEN_OFF) })
+        } catch (e: Exception) { android.util.Log.w("FlipCalls", e) }
         syncLockscreen()
         safe { refresh() }
     }
@@ -172,15 +187,25 @@ class CallListener : NotificationListenerService(), SensorEventListener {
         // else a simulated "open" lays Motorola's redacted call banner over the cover (12-17 13:54).
         val closed = (if (simulated) litClosed() else lidClosed()) ?: return@safe
         LockscreenCalls.sync(this, watchedPkgs(), Prefs.get(this, Prefs.CARD) && closed)
+        followKeyguard(KEYGUARD_SETTLE_MS)   // just closed, the phone locks itself a few seconds later
+    }
+
+    private val onKeyguard = Runnable { safe { LockscreenCalls.onKeyguard(this, watchedPkgs()) } }
+    private fun followKeyguard(delay: Long) { main.removeCallbacks(onKeyguard); main.postDelayed(onKeyguard, delay) }
+    /** Unlocked (also closed, by fingerprint) / screen off, which locks after a moment: see [LockscreenCalls]. */
+    private val keyguard = object : android.content.BroadcastReceiver() {
+        override fun onReceive(c: android.content.Context, i: Intent) =
+            followKeyguard(if (i.action == Intent.ACTION_USER_PRESENT) 0 else KEYGUARD_SETTLE_MS)
     }
 
     override fun onNotificationChannelModified(pkg: String, user: android.os.UserHandle, channel: android.app.NotificationChannel, type: Int) {
-        if (type != NOTIFICATION_CHANNEL_OR_GROUP_DELETED && watched(pkg) && LockscreenCalls.hiding(this))
-            safe { LockscreenCalls.onChannel(this, pkg, channel) }
+        if (type != NOTIFICATION_CHANNEL_OR_GROUP_DELETED && watched(pkg))
+            safe { LockscreenCalls.onChannel(this, pkg, channel.id, type == NOTIFICATION_CHANNEL_OR_GROUP_ADDED) }
     }
 
     override fun onListenerDisconnected() {
-        main.removeCallbacks(poll)
+        main.removeCallbacks(poll); main.removeCallbacks(onKeyguard)
+        try { unregisterReceiver(keyguard) } catch (_: Exception) {}
         try { getSystemService(AudioManager::class.java)?.removeOnCommunicationDeviceChangedListener(deviceListener) } catch (_: Exception) {}
         stopSensor()
         CallerCard.hide(this)
@@ -260,6 +285,7 @@ class CallListener : NotificationListenerService(), SensorEventListener {
         }
     }
 
+    private var cardSays: List<Any?> = emptyList()   // what the card on screen was made from
     private var cardFrozen = false   // while a flip edge is being decided: no card changes, act first
 
     private fun refresh() {
@@ -271,6 +297,8 @@ class CallListener : NotificationListenerService(), SensorEventListener {
         val audio = inCallAudio()
         val calls = sbns.zip(snaps).mapNotNull { (sbn, s) -> CallModel.classify(s, snaps, now)?.let { Call(it, sbn) } }
             .map { c -> repostAsOngoing(c, audio) }
+        // A real call ends the test: a simulated flip must never answer or end it (12-18 10:54, a call during the bench).
+        if (simulated && calls.any { it.pkg != TEST_PKG }) { Prefs.setTest(this, false); simulate(null); EventLog.add(this, R.string.log_test_off) }
         handled.keys.retainAll(calls.map { it.key }.toSet())
         calls.filter { it.phase == Phase.INCOMING }.forEach { ringSince.getOrPut(it.key) { android.os.SystemClock.elapsedRealtime() } }
         ringSince.keys.retainAll(calls.filter { it.phase == Phase.INCOMING }.map { it.key }.toSet())
@@ -281,8 +309,16 @@ class CallListener : NotificationListenerService(), SensorEventListener {
             (audio || age(a) <= ORPHAN_SETTLE_MS) }?.toPair()
 
         val prev = call
-        val next = CallModel.pick(calls.map { it.model }, prev?.key, handled.keys)?.let { m -> calls.first { it.key == m.key } }
+        if (calls.none { it.key == acting && it.phase == Phase.INCOMING }) acting = null
+        val next = CallModel.pick(calls.map { it.model }, prev?.key, handled.keys, acting)?.let { m -> calls.first { it.key == m.key } }
         call = next
+        waiting = CallModel.waiting(calls.map { it.model }, next?.model, handled.keys)?.let { m -> calls.first { it.key == m.key } }
+            ?.takeIf { ringAge(it) < RING_MAX_MS }
+        video = when {   // once said, it holds for the whole call: the "in call" notification may not say it
+            next != null -> CallModel.isVideo(next.model.snapshot) ||
+                (video && next.phase == Phase.ONGOING && (prev == null || prev.pkg == next.pkg))
+            else -> video && orphan != null
+        }
         if (next?.key != prev?.key || next?.phase != prev?.phase) {
             if (next == null) EventLog.add(this, R.string.log_call_ended, appRef(prev!!.pkg))
             else {
@@ -301,7 +337,7 @@ class CallListener : NotificationListenerService(), SensorEventListener {
         if (talking) sampleRoute()
         if (!cardFrozen) updateCard(next, calls)
         val liveRing = next?.phase == Phase.INCOMING && next.key !in handled && ringAge(next) < RING_MAX_MS
-        if (liveRing || CallerCard.current != null) main.postDelayed(poll, POLL_MS)
+        if (liveRing || waiting != null || CallerCard.current != null) main.postDelayed(poll, POLL_MS)
         else if (talking || answered.isNotEmpty()) main.postDelayed(poll, ROUTE_POLL_MS)
     }
 
@@ -312,10 +348,10 @@ class CallListener : NotificationListenerService(), SensorEventListener {
      */
     private fun updateCard(next: Call?, calls: List<Call>) {
         val cur0 = CallerCard.current
-        if (cur0?.demo == true) return   // an example on screen: leave it alone
         val now = android.os.SystemClock.elapsedRealtime()
         // Not one we answered / declined (by key: the app may re-post it, 10:57), and not a leftover ringing forever.
-        val ringing = next?.takeIf { it.phase == Phase.INCOMING && it.key !in handled && ringAge(it) < RING_MAX_MS }
+        val ringing = next?.takeIf { it.phase == Phase.INCOMING && it.key !in handled && ringAge(it) < RING_MAX_MS } ?: waiting
+        if (cur0?.demo == true && ringing == null) return   // an example on screen: only a real call replaces it
         // A ringing notification that blinks out (withdrawn and posted again) is not the end of the call: keep the
         // screen a moment instead of closing and reopening it (the 10:57 flapping, on either display).
         if (ringing != null) goneAt = 0L
@@ -333,9 +369,15 @@ class CallListener : NotificationListenerService(), SensorEventListener {
         val cur = CallerCard.current
         if (ringing == null || !Prefs.get(this, Prefs.CARD) || closed != true || innerLit) { CallerCard.hide(this); return }
         val cover = true
-        if (cur?.key != ringing.key || cur.cover != cover) {
+        // Who and what the card says: an app may post the number first and the name a moment later, under the same key.
+        val s = ringing.model.snapshot
+        val says = listOf(s.personName, s.title, s.text.takeIf { CallModel.isAccountTitle(s.title) }, CallModel.isVideo(s),
+            ringing.model.kind, ringing.model.answer != null)
+        if (cur?.key != ringing.key || cur.cover != cover || says != cardSays) {
+            cardSays = says
             LockscreenCalls.learn(this, ringing.pkg, ringing.sbn.notification.channelId)
-            CallerCard.show(this, CallerCard.infoFrom(this, ringing.model, ringing.sbn.notification, true).copy(cover = cover))
+            val info = CallerCard.infoFrom(this, ringing.model, ringing.sbn.notification, true).copy(cover = cover)
+            CallerCard.show(this, if (cur?.key == ringing.key) info.copy(since = cur.since) else info)
             EventLog.add(this, if (cover) R.string.log_card_shown else R.string.log_card_shown_inner, appRef(ringing.pkg))
         }
     }
@@ -360,6 +402,7 @@ class CallListener : NotificationListenerService(), SensorEventListener {
             text = x.getCharSequence(Notification.EXTRA_TEXT)?.toString(),
             personName = person?.name?.toString(),
             postTime = sbn.postTime,
+            video = x.getBoolean("android.callIsVideo"),
         )
     }
 
@@ -387,7 +430,13 @@ class CallListener : NotificationListenerService(), SensorEventListener {
 
     /** Test hook (adb, DUMP): the flip at [a] degrees, or back to the real sensor when [a] is null. */
     fun simulate(a: Float?) {
-        if (a == null) { if (simulated) { simulated = false; angle = Float.NaN; settled = null }; return }   // real state: from the displays
+        if (a == null) {
+            if (!simulated) return
+            simulated = false; angle = Float.NaN; settled = null   // real state: from the displays, until
+            stopSensor(); startSensor()   // the sensor reports the real angle right after registering
+            // 12-18 10:47: left unknown after a test, the call channels stayed visible until the next call came.
+            return
+        }
         simulated = true
         safe { onAngle(a) }
     }
@@ -399,6 +448,7 @@ class CallListener : NotificationListenerService(), SensorEventListener {
             angle = a
             if (now != null) settled = now == FlipPolicy.Lid.CLOSED
             if (now != null) if (!simulated) Prefs.setLastAngle(this, a)
+            if (now != null) syncLockscreen()   // started with a stale saved angle: the channels follow the real one
             if (call != null) seen = FlipPolicy.start(now)
             refresh()
             return
@@ -416,6 +466,7 @@ class CallListener : NotificationListenerService(), SensorEventListener {
         syncLockscreen()   // closed: the apps' call banners off the lock screen; open: back
         val edgeAt = android.os.SystemClock.elapsedRealtime()
         val gen = ++edgeGen
+        acting = null   // a new movement: whatever the last one was doing is over
         if (now == FlipPolicy.Lid.OPEN) releaseSpeaker()   // our own speaker choice ends when the flip opens
         // Decide on the call as it is now, but act before any card changes.
         cardFrozen = true
@@ -431,13 +482,17 @@ class CallListener : NotificationListenerService(), SensorEventListener {
         when (act) {
             FlipPolicy.Act.ANSWER -> {
                 handled[c.key] = android.os.SystemClock.elapsedRealtime()   // no stand-in card for it
+                acting = c.key
                 main.postDelayed({ if (gen != edgeGen) return@postDelayed
                     if (stillThe(c, Phase.INCOMING)) answerVerified(c, 0, gen)
-                    else if (phone) EventLog.add(this, R.string.log_motorola_answered, appRef(c.pkg)) }, wait)
+                    else { if (phone) EventLog.add(this, R.string.log_motorola_answered, appRef(c.pkg)); acted(c) } }, wait)
             }
             FlipPolicy.Act.DECLINE -> {
                 handled[c.key] = android.os.SystemClock.elapsedRealtime()
-                main.postDelayed({ if (gen == edgeGen && stillThe(c, Phase.INCOMING)) decline(c, Msg(R.string.log_did_decline_close)) }, wait)
+                acting = c.key
+                main.postDelayed({ if (gen != edgeGen) return@postDelayed
+                    if (stillThe(c, Phase.INCOMING)) decline(c, Msg(R.string.log_did_decline_close))
+                    acted(c) }, wait)   // another call still ringing gets its card now
             }
             FlipPolicy.Act.HANG_UP -> main.postDelayed({ if (gen == edgeGen && stillThe(c, Phase.ONGOING)) hangUp(c) }, wait)
             FlipPolicy.Act.KEPT -> kept(c.pkg, keep)
@@ -473,7 +528,8 @@ class CallListener : NotificationListenerService(), SensorEventListener {
     /** The flip moved while the only call is one we answered that has no notification (see [Orphan]). */
     private fun orphanOnLid(now: FlipPolicy.Lid, edgeAt: Long) {
         val (pkg, a) = orphan ?: return
-        if (!inCallAudio()) { answered.remove(pkg); orphan = null; return }   // the call is over already
+        // Over already — unless just answered: the call audio needs a moment to start ([ORPHAN_SETTLE_MS]).
+        if (!inCallAudio() && age(a) > ORPHAN_SETTLE_MS) { answered.remove(pkg); orphan = null; return }
         val keep = if (now == FlipPolicy.Lid.CLOSED) keepReason(edgeAt) else null
         val (act, next) = FlipPolicy.onLid(Phase.ONGOING, now, seen,
             FlipPolicy.Ctx(Prefs.get(this, Prefs.ANSWER), Prefs.get(this, Prefs.HANG_UP), keep != null))
@@ -509,21 +565,23 @@ class CallListener : NotificationListenerService(), SensorEventListener {
         val start = android.os.SystemClock.elapsedRealtime()
         val go = object : Runnable {
             override fun run() {
-                if (!valid()) return
+                if (!valid()) { if (gen == edgeGen) acted(c); return }
                 if (!innerOn()) {
                     if (android.os.SystemClock.elapsedRealtime() - start < 3_000) main.postDelayed(this, 100)
                     else giveBack(c, Msg(R.string.log_inner_off))
                     return
                 }
                 val cur = call ?: return
-                if (!answer(cur, opened = true)) return
-                main.postDelayed({
-                    if (!valid()) return@postDelayed
-                    if (attempt < 2) {
-                        EventLog.add(this@CallListener, R.string.log_retry, appRef(cur.pkg))
-                        answerVerified(cur, attempt + 1, gen)
-                    } else giveBack(cur, Msg(R.string.log_never_accepted))
-                }, VERIFY_MS)
+                whenShown(cur, ::valid, gone = { if (gen == edgeGen) acted(c) }) {
+                    if (!answer(cur, opened = true)) { acted(c); return@whenShown }
+                    main.postDelayed({
+                        if (!valid()) { if (gen == edgeGen) acted(c); return@postDelayed }
+                        if (attempt < 2) {
+                            EventLog.add(this@CallListener, R.string.log_retry, appRef(cur.pkg))
+                            answerVerified(cur, attempt + 1, gen)
+                        } else giveBack(cur, Msg(R.string.log_never_accepted))
+                    }, VERIFY_MS)
+                }
             }
         }
         main.post(go)
@@ -533,6 +591,7 @@ class CallListener : NotificationListenerService(), SensorEventListener {
     private fun giveBack(c: Call, why: Msg) {
         EventLog.add(this, R.string.log_app_msg, appRef(c.pkg), why)
         handled.remove(c.key)
+        if (acting == c.key) acting = null
         answered.remove(c.pkg)   // it is ringing again: a card, the usual ringing rules
         refresh()
     }
@@ -544,30 +603,85 @@ class CallListener : NotificationListenerService(), SensorEventListener {
     /** Opens the calling app's own call screen (its notification's full-screen or tap action), over the lock screen. */
     private fun showCallScreen() {
         val c = call ?: return
-        val n = c.sbn.notification
-        val intent = n.fullScreenIntent ?: n.contentIntent ?: return
-        try {
-            val options = if (Build.VERSION.SDK_INT >= 34) ActivityOptions.makeBasic().setPendingIntentBackgroundActivityStartMode(
-                if (Build.VERSION.SDK_INT >= 36) ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOW_ALWAYS
-                else @Suppress("DEPRECATION") ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED).toBundle() else null
-            intent.send(this, 0, null, null, null, null, options)
-            EventLog.add(this, R.string.log_opened_call_screen, appRef(c.pkg))
-        } catch (e: Exception) {
-            EventLog.add(this, R.string.log_call_screen_failed, appRef(c.pkg), e.javaClass.simpleName)
+        val intent = screenIntent(c) ?: return
+        if (openScreen(c, intent)) EventLog.add(this, R.string.log_opened_call_screen, appRef(c.pkg))
+    }
+
+    /** The app's own call screen: its full-screen intent, else its tap action. */
+    private fun screenIntent(c: Call): PendingIntent? = c.sbn.notification.let { it.fullScreenIntent ?: it.contentIntent }
+
+    private fun openScreen(c: Call, intent: PendingIntent): Boolean = try {
+        val options = if (Build.VERSION.SDK_INT >= 34) ActivityOptions.makeBasic().setPendingIntentBackgroundActivityStartMode(
+            if (Build.VERSION.SDK_INT >= 36) ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOW_ALWAYS
+            else @Suppress("DEPRECATION") ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED).toBundle() else null
+        intent.send(this, 0, null, null, null, null, options)
+        true
+    } catch (e: Exception) {
+        EventLog.add(this, R.string.log_call_screen_failed, appRef(c.pkg), e.javaClass.simpleName)
+        false
+    }
+
+    private fun locked() = getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true
+
+    /** The call whose own screen we wait for before pressing Answer (one wait per call). */
+    private var showing: String? = null
+
+    /**
+     * Runs [then], which presses Answer, once the app can take the call. On a locked phone an Answer that goes to a
+     * screen of the app (Telegram's) must find that app on screen, see [InFront]: its call screen (shown over the lock
+     * screen) is opened first and Answer waits until it is in front, then [SHOWN_MARGIN_MS] more. Not in front within
+     * [SHOW_WAIT_MS]: the call screen stays for the user and nothing is pressed (pressing would crash Telegram and lose
+     * the call). No usage access: Answer [SHOW_GUESS_MS] after opening the screen. [valid] false (the flip moved, the
+     * call is gone): stop and run [gone].
+     */
+    private fun whenShown(c: Call, valid: () -> Boolean, gone: () -> Unit, then: () -> Unit) {
+        val answer = c.model.answer?.let { intentOf(c, it, decline = false) }
+        val screen = screenIntent(c)
+        if (!locked() || answer?.isActivity != true || screen == null) { then(); return }
+        showing = c.key
+        fun finish() { if (showing == c.key) showing = null; if (valid()) then() else gone() }
+        if (InFront.now(this, c.pkg)) { main.postDelayed({ finish() }, SHOWN_MARGIN_MS); return }
+        if (!openScreen(c, screen)) { showing = null; then(); return }   // cannot open it: answer as before
+        if (!InFront.allowed(this)) {
+            EventLog.add(this, R.string.log_screen_guess, appRef(c.pkg), SHOW_GUESS_MS)
+            main.postDelayed({ finish() }, SHOW_GUESS_MS)
+            return
         }
+        EventLog.add(this, R.string.log_screen_first, appRef(c.pkg))
+        val start = android.os.SystemClock.elapsedRealtime()
+        main.post(object : Runnable {
+            override fun run() {
+                if (!valid()) { if (showing == c.key) showing = null; gone(); return }
+                val took = android.os.SystemClock.elapsedRealtime() - start
+                if (InFront.now(this@CallListener, c.pkg)) {
+                    EventLog.add(this@CallListener, R.string.log_screen_shown, appRef(c.pkg), took)
+                    main.postDelayed({ finish() }, SHOWN_MARGIN_MS)
+                } else if (took < SHOW_WAIT_MS) main.postDelayed(this, SHOW_POLL_MS)
+                else { if (showing == c.key) showing = null; giveBack(c, Msg(R.string.log_screen_not_shown)) }
+            }
+        })
     }
 
     /** Answer / Decline pressed on our card, for the call with [key] (ignored if that call is gone or another one). */
     fun fromCard(key: String?, answer: Boolean) = safe {
-        val c = call?.takeIf { it.phase == Phase.INCOMING && (key == null || it.key == key) } ?: run {
+        val c = call?.takeIf { it.phase == Phase.INCOMING && (key == null || it.key == key) }
+            ?: waiting?.takeIf { key == null || it.key == key } ?: run {
             EventLog.add(this, R.string.log_card_call_gone); return@safe
         }
         val gen = edgeGen
         if (answer) {
-            if (answer(c, opened = false)) main.postDelayed({
-                // Still ringing: the app's answer did not take on the closed flip (Signal's opens a screen) — bring the card back.
-                if (gen == edgeGen && stillThe(c, Phase.INCOMING)) giveBack(c, Msg(R.string.log_card_answer_failed))
-            }, VERIFY_MS)
+            if (showing == c.key) return@safe   // already waiting for its own screen: one press is enough
+            acting = c.key   // no card for another ringing call until this one is picked up
+            handled[c.key] = android.os.SystemClock.elapsedRealtime()   // nor ours again for it while its screen comes up
+            whenShown(c, { gen == edgeGen && (stillThe(c, Phase.INCOMING) || waiting?.key == c.key) },
+                gone = { if (gen == edgeGen) acted(c) }) {
+                if (answer(c, opened = false)) main.postDelayed({
+                    // Still ringing: the app's answer did not take on the closed flip (Signal's opens a screen) — bring the card back.
+                    if (gen != edgeGen) return@postDelayed
+                    if (stillThe(c, Phase.INCOMING)) giveBack(c, Msg(R.string.log_card_answer_failed)) else acted(c)
+                }, VERIFY_MS)
+                else if (acting == c.key) acting = null
+            }
         } else decline(c)
         CallerCard.hide(this)
         main.postDelayed({ refresh() }, 500)
@@ -606,6 +720,7 @@ class CallListener : NotificationListenerService(), SensorEventListener {
     private fun keepReason(edgeAt: Long): Route? {
         if (!Prefs.get(this, Prefs.KEEP_ON_SPEAKER)) return null
         if (carMode()) return Route.ANDROID_AUTO
+        if (video) return Route.VIDEO   // wherever its sound goes
         audioRoute()?.takeIf { it != Route.SPEAKER }?.let { return it }
         // The route a moment before the flip started closing, not the speaker Motorola switches to while it closes.
         // Before the closing movement began — from wherever the flip stood still (fully open or in tent/flex mode).

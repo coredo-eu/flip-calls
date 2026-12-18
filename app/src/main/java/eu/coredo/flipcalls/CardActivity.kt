@@ -252,6 +252,7 @@ class CardActivity : Activity() {
         val buttons = LinearLayout(this).apply {
             tag = "buttons"
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.TOP; clipChildren = false; clipToPadding = false
+            forceHasOverlappingRendering(false)   // while fading in, a layer of its own size would cut the button too
         }
         val btn = dp(if (small) 60f else 76f)
         val decline = roundButton(R.drawable.ic_call_end, 0xFFE5484D.toInt(), getString(R.string.card_decline), btn) { press(it, false) }

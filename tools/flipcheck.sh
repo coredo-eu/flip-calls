@@ -24,10 +24,18 @@ nocard(){ sleep 1; if $A shell dumpsys notification | sed -n '/Notification List
 reset(){ fc cancel; [ -n "$OPEN" ] && sim_off || lid 0; sleep 1.5; }
 sim_off(){ $A shell "am broadcast -n eu.coredo.flipcalls/.TestReceiver --ez sensor true" >/dev/null; sleep 0.5; }
 physically_open(){ $A shell dumpsys window | grep -m1 -q 'mDeviceState=OPEN\|mDeviceState=HALF'; }
-run(){ local name="$1"; shift; echo "• $name"; mark "$name"; local pid0=$($A shell pidof eu.coredo.flipcalls)
+# A real call, or the owner opening / closing the phone: stop at once, the phone is theirs.
+real_call(){ $A shell dumpsys telecom | grep -qE 'state=(RINGING|DIALING|ANSWERED|ACTIVE|ON_HOLD)' ||
+  $A shell dumpsys notification | sed -n '/Notification List:/,/attention state:/p' | grep NotificationRecord | grep -v testcaller |
+    grep -qE 'channel=(voip_notification|incoming_call|calls_v[0-9]|phone_incoming_call|phone_ongoing_call)'; }
+guard(){ local why=""; real_call && why="a real call is going on"
+  if physically_open; then [ -n "$OPEN" ] || why="the phone was opened"; else [ -z "$OPEN" ] || why="the phone was closed"; fi
+  [ -z "$why" ] && return; echo "STOPPED: $why"; stop_test; echo "result: stopped after $pass passed, $fail failed"; exit 3; }
+stop_test(){ fc cancel; $A shell "am broadcast -n eu.coredo.flipcalls/.TestReceiver --ez sensor true --ez on false" >/dev/null; }
+run(){ local name="$1"; shift; guard; echo "• $name"; mark "$name"; RESTORE_OK=; local pid0=$($A shell pidof eu.coredo.flipcalls)
   # Physically closed: the apps' call banners must stay off the cover's lock screen, simulated opening or not (12-17 13:54).
   if "$@" && [ "$($A shell pidof eu.coredo.flipcalls)" = "$pid0" ] && ! since | grep -qE "error:|FATAL" &&
-     { [ -n "$OPEN" ] || ! since | grep -q "lock screen: restored" || { echo "    ✗ gave the calls back to the lock screen of the closed phone"; false; }; }; then echo "    ✓"; pass=$((pass+1))
+     { [ -n "$OPEN" ] || [ -n "$RESTORE_OK" ] || ! since | grep -q "lock screen: restored" || { echo "    ✗ gave the calls back to the lock screen of the closed phone"; false; }; }; then echo "    ✓"; pass=$((pass+1))
   else echo "    ✗ FAILED"; since | grep -E "FlipCalls|FakeCaller|FATAL|Exception" | tail -12 | sed 's/^/      /'; fail=$((fail+1)); failed+=("$name"); fi
   reset; }
 
@@ -97,6 +105,39 @@ o_locked_heads_up(){ # locked open phone, call without own screen: the app's (re
 o_locked_own_screen(){ # locked open phone, own call screen over the lock screen; nothing of ours
   sim_off; lockit; fc ring --es style callstyle --ez ownscreen true; expect "own call screen shown" && mine 3 &&
   shot "$INNER" o_locked_own_screen && nocard; }
+o_locked_mic(){ # (flip simulated) locked open phone; Answer goes to the app's own screen, which takes the microphone at
+  # once (Telegram 12-18 12:57: refused behind the lock screen, Telegram crashed). The full-screen intent is denied so that
+  # Android does not show the call screen by itself, as on the closed phone. Must end with the microphone allowed.
+  $A shell pm grant eu.coredo.flipcalls.testcaller android.permission.RECORD_AUDIO
+  $A shell appops set eu.coredo.flipcalls.testcaller USE_FULL_SCREEN_INTENT deny
+  sim_off; lockit; lid 0; sleep 1; fc ring --es style callstyle --es answer screen --ez mic true
+  expect "Test: incoming, flip 0" && lid 180 && expect "mic FGS (allowed|DENIED)" 8 &&
+    { ! since | grep -q "mic FGS DENIED" || { echo "    ✗ the app was refused the microphone (Telegram would crash)"; false; }; }
+  local r=$?; $A shell appops set eu.coredo.flipcalls.testcaller USE_FULL_SCREEN_INTENT allow; return $r; }
+o_wake_mic(){ # (flip simulated) the call rings with the screen off, the screen comes on and the flip "opens" at once, as
+  # when the flip is opened (Telegram 12-18 12:57: Answer 0.4 s after opening, Android still took the display as asleep,
+  # "top sleeping", and refused the microphone). Must end with the microphone allowed.
+  $A shell pm grant eu.coredo.flipcalls.testcaller android.permission.RECORD_AUDIO
+  $A shell appops set eu.coredo.flipcalls.testcaller USE_FULL_SCREEN_INTENT deny
+  sim_off; lid 0; $A shell input keyevent 223; sleep 2; fc ring --es style callstyle --es answer screen --ez mic true
+  expect "Test: incoming, flip 0" && $A shell "input keyevent 224; am broadcast -n eu.coredo.flipcalls/.TestReceiver --ef angle 180" >/dev/null &&
+    expect "mic FGS (allowed|DENIED)" 8 &&
+    { ! since | grep -q "mic FGS DENIED" || { echo "    ✗ the app was refused the microphone (Telegram would crash)"; false; }; }
+  local r=$?; $A shell appops set eu.coredo.flipcalls.testcaller USE_FULL_SCREEN_INTENT allow; return $r; }
+o_unfold_mic(){ # Android's device state says closed, then open again (cmd device_state), with the flip simulated alike: as
+  # opening the real flip (Telegram 12-18 12:57: Answer 0.4 s after opening, while Motorola was still switching to the inner
+  # display; Android took the app as "top sleeping" and refused the microphone). Must end with the microphone allowed.
+  $A shell pm grant eu.coredo.flipcalls.testcaller android.permission.RECORD_AUDIO
+  $A shell appops set eu.coredo.flipcalls.testcaller USE_FULL_SCREEN_INTENT deny
+  # Its screen alive in the background, untouched for over 10 s: Android lets an app that has just shown a screen take the
+  # microphone from the background for 10 s (ACTIVITY_STARTER); Telegram's had been idle for long.
+  sim_off; lockit; lid 0; $A shell am start -n eu.coredo.flipcalls.testcaller/.TgScreen -a idle >/dev/null; sleep 1
+  $A shell dumpsys activity activities | grep -q "testcaller/.TgScreen" || echo "    (its screen did not stay in the background)"
+  $A shell cmd device_state state 1; sleep 3; fc ring --es style callstyle --es answer screen --ez mic true
+  expect "Test: incoming, flip 0" && sleep 8 && $A shell "cmd device_state state reset; am broadcast -n eu.coredo.flipcalls/.TestReceiver --ef angle 180" >/dev/null &&
+    expect "mic FGS (allowed|DENIED)" 8 &&
+    { ! since | grep -q "mic FGS DENIED" || { echo "    ✗ the app was refused the microphone (Telegram would crash)"; false; }; }
+  local r=$?; $A shell cmd device_state state reset; $A shell appops set eu.coredo.flipcalls.testcaller USE_FULL_SCREEN_INTENT allow; return $r; }
 o_caller_hangs_up(){ # rings on the open phone, the caller gives up: nothing left behind
   sim_off; fc ring --es style callstyle --ez ownscreen true; expect "Test: incoming" && sleep 1 && fc cancel &&
   expect "Test: call ended" && mine 2 && nocard; }
@@ -134,6 +175,21 @@ s_card_buttons(){ # tap Answer on the cover screen, then open and close: hung up
   lid 0; fc ring --es style callstyle
   expect "Test: showed the caller card" && sleep 2.5 && $A shell input -d 1 tap 789 728 &&
   expect "FakeCaller.*ANSWER" && expect "Test: in call" && lid 180 && lid 0 && expect "FakeCaller.*HANGUP"; }
+s_card_mic(){ # (locked closed phone) Answer on our cover card for an app whose Answer goes to its own screen and takes the
+  # microphone at once (as Telegram): its call screen first, then Answer; never a refused microphone, no second card
+  $A shell pm grant eu.coredo.flipcalls.testcaller android.permission.RECORD_AUDIO
+  $A shell appops set eu.coredo.flipcalls.testcaller USE_FULL_SCREEN_INTENT deny
+  # Needs the test messenger allowed on the cover screen (Vnější displej → Nastavení aplikací), as Telegram is: else
+  # Motorola holds its screen and even the idle start below never reaches it.
+  lid 0; $A shell am start -n eu.coredo.flipcalls.testcaller/.TgScreen -a idle >/dev/null; sleep 2
+  if ! since | grep -q "tg screen idle"; then echo "    (skipped: Test messenger is not allowed on the cover screen)"
+    $A shell appops set eu.coredo.flipcalls.testcaller USE_FULL_SCREEN_INTENT allow; return 0; fi
+  sleep 9; fc ring --es style callstyle --es answer screen --ez mic true
+  expect "Test: showed the caller card" && sleep 2.5 && $A shell input -d 1 tap 789 728 &&
+    expect "mic FGS (allowed|DENIED)|did not come up" 8 &&
+    { ! since | grep -q "mic FGS DENIED" || { echo "    ✗ the app was refused the microphone (Telegram would crash)"; false; }; } &&
+    { [ "$(since | grep -c 'Test: showed the caller card')" = 1 ] || { echo "    ✗ our card came back while waiting"; false; }; }
+  local r=$?; $A shell appops set eu.coredo.flipcalls.testcaller USE_FULL_SCREEN_INTENT allow; return $r; }
 s_card_decline(){
   lid 0; fc ring --es style callstyle
   expect "Test: showed the caller card" && sleep 2.5 && $A shell input -d 1 tap 290 728 && expect "FakeCaller.*DECLINE" && nocard; }
@@ -141,15 +197,46 @@ s_two_calls(){ # a second call replaces the first; buttons act on the shown one
   lid 0; fc ring --es style callstyle --es name First; expect "Test: showed the caller card" &&
   fc ring --es style plain --es name Second && sleep 2 && lid 180 && expect "FakeCaller.*ANSWER" && expect "Test: in call" && lid 0 && expect "FakeCaller.*HANGUP"; }
 
-ALL="s_signal_like s_telegram_like s_whatsapp_plain s_close_declines s_open_fail_then_close s_retry s_gives_back s_answer_off s_caller_hangs_up s_answered_elsewhere s_card_buttons s_card_decline s_two_calls s_back_to_back s_no_ongoing s_repost_after_answer s_half_open s_wobble_answer s_speaker_call s_blink"
+s_two_ringing_open(){ # two calls ring at the same time: opening answers the one on the screen, not the other (12-18)
+  lid 0; fc ring --es style callstyle; expect "Test: showed the caller card" && fc ring2 && expect "FakeCaller.*ring2" && sleep 1.5 &&
+  lid 180 && expect "FakeCaller.*: ANSWER \(button\)" && expect "Test: in call" && never "SECOND ANSWER" 2 &&
+  lid 0 && expect "FakeCaller.*HANGUP"; }
+s_two_ringing_close(){ # two calls ring on the open phone: closing declines the first, the second gets the cover screen
+  lid 180; fc ring --es style callstyle; expect "Test: incoming" && fc ring2 && expect "FakeCaller.*ring2" && sleep 1.5 &&
+  lid 0 && expect "FakeCaller.*: DECLINE" && expect "Test: showed the caller card" && never "SECOND DECLINE" 2; }
+s_late_name(){ # the name arrives after the number, same notification: the card is made again
+  lid 0; fc ring --es style callstyle --es name 5550100; expect "Test: showed the caller card" && sleep 1.5 && mark late_name &&
+  fc rename --es name Jane && expect "Test: showed the caller card" && shot "$COVER_ID" late_name_card && lid 180 && expect "FakeCaller.*ANSWER" && lid 0; }
+s_video_earpiece(){ # a video call whose sound is on the earpiece: closing keeps it all the same
+  lid 0; fc ring --es style callstyle --ez video true; expect "Test: showed the caller card" && lid 180 && expect "FakeCaller.*ANSWER" &&
+  expect "Test: in call" && sleep 3 && lid 0 && expect "not hanging up" && never "FakeCaller.*HANGUP" 2 && fc cancel; }
+
+keyguard_on(){ $A shell dumpsys window policy | tr -d '\r' | grep -m1 -E '^ *showing=' | grep -q true; }
+s_unlocked_single(){ # closed but unlocked by fingerprint (12-18 10:47): only our screen, the app's own banner must not pop up
+  if keyguard_on; then echo "    (skipped: the closed phone is locked; touch the fingerprint sensor first)"; return 0; fi
+  lid 0; sleep 8; fc ring --es style callstyle; expect "Test: showed the caller card" && sleep 2 && shot "$COVER_ID" unlocked_single &&
+  if $A logcat -b events -d -v time -t 2000 | awk -v t="$($A shell date '+%H:%M:%S' -d @$(( $($A shell date +%s | tr -d '\r') - 6 )) | tr -d '\r')" '$2>=t' | grep 'sysui_heads_up_status' | grep testcaller | grep -q ',1\]'; then echo "    ✗ the messenger's own banner popped up"; return 1; fi; }
+
+vis(){ $A shell dumpsys notification | tr -d '\r' | grep -oE "mId='fake_calls'[^}]*mLockscreenVisibility=[-0-9]+" | grep -oE '[-0-9]+$' | sort -u | paste -sd, -; }
+resync(){ $A shell "am broadcast -n eu.coredo.flipcalls/.TestReceiver --ez on true" >/dev/null; sleep 1; }   # syncLockscreen again
+s_channel_returns(){ # WhatsApp 12-18 10:54: channel deleted while hidden, made again when nothing is hidden: must not stay hidden
+  # On the physically closed phone a simulated "open" keeps the channels hidden (the cover is lit, see syncLockscreen),
+  # so hiding is ended here the other way the app ends it — caller card off — through the same sync(on = false).
+  RESTORE_OK=1   # giving the channels back is this scenario's point (the run() guard forbids it otherwise)
+  fc channel; lid 0; sleep 1; local v; v=$(vis); [ "$v" = "-1" ] || { echo "    ✗ closed: visibility $v, not hidden"; return 1; }
+  fc nochannel; sleep 0.5; pref caller_card false; resync; fc channel; sleep 1.5; v=$(vis); pref caller_card true; resync
+  [ "$v" = "-1000" ] || { echo "    ✗ hiding over: visibility $v, still hidden"; return 1; }; }
+
+ALL="s_unlocked_single s_channel_returns s_signal_like s_telegram_like s_whatsapp_plain s_close_declines s_open_fail_then_close s_retry s_gives_back s_answer_off s_caller_hangs_up s_answered_elsewhere s_card_buttons s_card_decline s_two_calls s_back_to_back s_no_ongoing s_repost_after_answer s_half_open s_wobble_answer s_speaker_call s_blink s_two_ringing_open s_two_ringing_close s_late_name s_video_earpiece s_card_mic"
 # The scenarios move a simulated flip; on a physically open phone they would put the cover screen on the inner one.
-OPEN_ALL="s_open_nothing o_ring_heads_up o_ring_own_screen o_caller_hangs_up o_answered_elsewhere o_repost o_close_declines o_close_hangs_up o_simulated_closed o_locked_heads_up o_locked_own_screen"
+OPEN_ALL="s_open_nothing o_ring_heads_up o_ring_own_screen o_caller_hangs_up o_answered_elsewhere o_repost o_close_declines o_close_hangs_up o_simulated_closed o_locked_heads_up o_locked_own_screen o_locked_mic o_wake_mic o_unfold_mic"
 if physically_open; then OPEN=1; set -- ${@:-$OPEN_ALL}
   for s in "$@"; do case " $OPEN_ALL " in *" $s "*) ;; *) echo "phone is open: $s is a closed-flip scenario, close the phone"; exit 2;; esac; done
 else for s in "$@"; do case " $OPEN_ALL " in *" $s "*) echo "phone is closed: $s is for the open phone"; exit 2;; esac; done
 fi
 # Interrupted or not: the app goes back to the real hinge and test mode goes off.
-trap '$A shell "am broadcast -n eu.coredo.flipcalls/.TestReceiver --ez on false --ez sensor true" >/dev/null 2>&1; fc cancel >/dev/null 2>&1' EXIT INT TERM
+trap 'stop_test >/dev/null 2>&1' EXIT
+trap 'exit 130' INT TERM
 $A shell "am broadcast -n eu.coredo.flipcalls/.TestReceiver --ez on true" >/dev/null
 for p in answer_on_open hang_up_on_close caller_card keep_on_speaker; do pref $p true; done
 reset

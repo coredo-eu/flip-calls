@@ -150,6 +150,26 @@ class CallModelTest {
         assertEquals("o", CallModel.pick(listOf(a, o), "a")!!.key)         // even over the ringing one shown (Telegram after answering)
         assertEquals("b", CallModel.pick(listOf(a, b), "a", setOf("a"))!!.key)  // a call we already handled yields to a new one
         assertEquals("a", CallModel.pick(listOf(a), "a", setOf("a"))!!.key)     // but is still followed while alone
+        // Being answered / declined right now: followed until that is done, whoever else rings (2026-12-18).
+        assertEquals("a", CallModel.pick(listOf(a, b), "a", setOf("a"), acting = "a")!!.key)
+        assertEquals("o", CallModel.pick(listOf(a, b, o), "a", setOf("a"), acting = "a")!!.key)   // answered: the call in progress
+    }
+
+    @Test fun aCallWaitingInAnotherApp() {
+        val ring = classify(telegramRinging.copy(key = "t"))!!
+        val talk = classify(telegramRinging.copy(pkg = "com.whatsapp", key = "w", callStyleType = 2, hasHangUpIntent = true))!!
+        assertEquals("t", CallModel.waiting(listOf(ring, talk), talk, emptySet())!!.key)
+        assertNull(CallModel.waiting(listOf(ring, talk), talk, setOf("t")))     // already declined
+        assertNull(CallModel.waiting(listOf(ring), ring, emptySet()))           // nothing in progress: the ordinary card
+        val same = classify(telegramRinging.copy(key = "t2", callStyleType = 2, hasHangUpIntent = true))!!
+        assertNull(CallModel.waiting(listOf(ring, same), same, emptySet()))     // same app: may be the answered call's leftover
+    }
+
+    @Test fun videoCalls() {
+        assertEquals(true, CallModel.isVideo(telegramRinging.copy(video = true)))
+        for (t in listOf("Incoming video call", "Appel vidéo entrant", "Rozmowa wideo", "Видеозвонок", "Відеодзвінок", "Videollamada"))
+            assertEquals(t, true, CallModel.isVideo(telegramRinging.copy(text = t)))
+        assertEquals(false, CallModel.isVideo(waRinging))
     }
 
     @Test fun labels() {

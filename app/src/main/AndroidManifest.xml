@@ -1,13 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- No INTERNET permission: the app never sends anything anywhere. -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Optional, off until granted by hand: lets an answer button that opens the calling app's screen work from the background. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Granted by hand in Settings: opens the caller screen on the closed phone, and lets an answer button that opens the calling app's screen work from the background. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <!-- Caller card: its own notification and the full-screen incoming-call screen over the lock screen. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <!-- Optional: the caller's photo from Contacts when the messenger gives none or a small one. Read on the phone only. -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- Usage access (granted by the user in Settings): on a locked phone, whether the calling app's own call screen
+         is up before Answer is pressed (InFront). Asks for nothing else. -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
     <!-- The messengers' icons on the call screen. -->
     <queries>
         <package android:name="com.whatsapp" />

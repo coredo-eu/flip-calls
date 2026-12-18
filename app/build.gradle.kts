@@ -1,14 +1,16 @@
 plugins { id("com.android.application") }
 
 android {
+    // An encrypted list of dependencies in the signing block: different in every build, and F-Droid refuses it.
+    dependenciesInfo { includeInApk = false; includeInBundle = false }
     namespace = "eu.coredo.flipcalls"
     compileSdk = 36
     defaultConfig {
         applicationId = "eu.coredo.flipcalls"
         minSdk = 31          // Notification.CallStyle extras, AudioManager.getCommunicationDevice
         targetSdk = 36
-        versionCode = 25
-        versionName = "0.12"
+        versionCode = 26
+        versionName = "0.13"
     }
     // Signed only when the keystore is provided (GitHub Actions secrets); no key in the repository.
     val keystore = System.getenv("FLIP_KEYSTORE")
@@ -24,7 +26,12 @@ android {
         }
         buildTypes { getByName("release") { signingConfig = signingConfigs.getByName("own") } }
     }
-    buildTypes { getByName("release") { isMinifyEnabled = false } }
+    buildTypes {
+        getByName("release") {
+            isMinifyEnabled = false
+            vcsInfo { include = false }   // no commit hash in the APK: the same source gives the same APK (F-Droid)
+        }
+    }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
 }
 

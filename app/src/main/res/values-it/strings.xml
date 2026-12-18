@@ -10,6 +10,7 @@
     <string name="sw_speaker_when_closed">Vivavoce se rispondi a flip chiuso</string>
     <string name="btn_demo">Mostra una chiamata di esempio</string>
     <string name="btn_overlay">Mostra sopra altre app</string>
+    <string name="btn_usage">Accesso ai dati di utilizzo</string>
     <string name="btn_refresh">Aggiorna</string>
     <string name="btn_clear_log">Cancella registro</string>
     <string name="demo_name">Marco Rossi</string>
@@ -78,6 +79,10 @@
     <string name="log_card_answer_failed">risposta dalla scheda non riuscita — apri il flip</string>
     <string name="log_opened_call_screen">%1$s: flip aperto — schermata di chiamata aperta</string>
     <string name="log_call_screen_failed">%1$s: la schermata di chiamata non si è aperta: %2$s</string>
+    <string name="log_screen_guess">%1$s: telefono bloccato, senza accesso ai dati di utilizzo — aperta la sua schermata di chiamata, rispondo tra %2$d ms</string>
+    <string name="log_screen_not_shown">la sua schermata di chiamata non è comparsa — rispondi lì</string>
+    <string name="log_screen_shown">%1$s: la sua schermata di chiamata è comparsa dopo %2$d ms — rispondo</string>
+    <string name="log_screen_first">%1$s: telefono bloccato — aperta prima la sua schermata di chiamata, rispondo quando compare</string>
     <string name="log_card_call_gone">scheda: questa chiamata non esiste più</string>
     <string name="log_other_account">%1$s: chiamata a un altro account — si può rispondere solo nell\'app</string>
     <string name="log_no_answer_button">%1$s: nessun pulsante «Rispondi» (pulsanti: %2$s)</string>
@@ -113,9 +118,15 @@
     <string name="app_tagline">Apri per rispondere · chiudi per riagganciare</string>
     <string name="status_ready">Pronto</string>
     <string name="status_ready_sub">Controlla le chiamate di WhatsApp, Telegram e Signal</string>
-    <string name="status_setup">Manca un solo passaggio</string>
+    <string name="status_setup">Quasi pronto</string>
     <string name="status_setup_sub">Consenti l\'accesso alle notifiche: Flip Calls preme i pulsanti di chiamata nelle notifiche delle app di messaggistica.</string>
     <string name="status_no_hinge">Questo telefono non ha il sensore della cerniera: Flip Calls richiede un telefono a conchiglia.</string>
+    <string name="status_notifications_sub">Consenti le notifiche: senza, la scheda del chiamante potrebbe non apparire sul telefono chiuso.</string>
+    <string name="btn_notifications">Consenti notifiche</string>
+    <string name="status_overlay_sub">Consenti la visualizzazione sopra altre app: così la scheda del chiamante si apre sul telefono chiuso.</string>
+    <string name="status_usage_sub">Consenti l\'accesso ai dati di utilizzo: con il telefono bloccato Telegram risponde solo quando la sua schermata di chiamata è visibile, e Flip Calls lo vede da lì.</string>
+    <string name="btn_contacts">Foto dei contatti</string>
+    <string name="desc_contacts">Facoltativo: la foto di chi chiama dai tuoi contatti. Letta solo sul telefono.</string>
     <string name="section_flip">Flip</string>
     <string name="section_closed">Telefono chiuso</string>
     <string name="section_more">Altro</string>
@@ -125,7 +136,7 @@
     <string name="desc_keep">Non con vivavoce, Bluetooth, auricolari, audio USB o Android Auto, e non nelle videochiamate.</string>
     <string name="desc_card">Nome, foto e Rispondi / Rifiuta sul display esterno, senza sbloccare.</string>
     <string name="desc_speaker">L\'auricolare è dentro il flip, quindi rispondendo dal display esterno si attiva il vivavoce.</string>
-    <string name="desc_overlay">Serve solo se il pulsante Rispondi di un\'app di messaggistica apre l\'app invece di rispondere.</string>
+    <string name="desc_overlay">Apre la scheda del chiamante sul telefono chiuso. Serve anche se il pulsante Rispondi di un\'app di messaggistica apre l\'app invece di rispondere.</string>
     <string name="btn_show_log">Mostra registro</string>
     <string name="btn_hide_log">Nascondi registro</string>
     <string name="log_note">Salvato solo su questo telefono: app, angolo del flip e pulsante premuto. Nessun nome, nessun testo dei messaggi.</string>

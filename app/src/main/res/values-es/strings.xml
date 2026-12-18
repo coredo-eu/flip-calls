@@ -10,6 +10,7 @@
     <string name="sw_speaker_when_closed">Altavoz al contestar con la tapa cerrada</string>
     <string name="btn_demo">Mostrar una llamada de ejemplo</string>
     <string name="btn_overlay">Superponer sobre otras apps</string>
+    <string name="btn_usage">Acceso a datos de uso</string>
     <string name="btn_refresh">Actualizar</string>
     <string name="btn_clear_log">Borrar registro</string>
     <string name="demo_name">Álex Moreno</string>
@@ -78,6 +79,10 @@
     <string name="log_card_answer_failed">no se pudo contestar desde la tarjeta — abre la tapa</string>
     <string name="log_opened_call_screen">%1$s: tapa abierta — pantalla de llamada abierta</string>
     <string name="log_call_screen_failed">%1$s: la pantalla de llamada no se abrió: %2$s</string>
+    <string name="log_screen_guess">%1$s: teléfono bloqueado, sin acceso a datos de uso — abierta su pantalla de llamada, contesto en %2$d ms</string>
+    <string name="log_screen_not_shown">su pantalla de llamada no apareció — contesta allí</string>
+    <string name="log_screen_shown">%1$s: su pantalla de llamada apareció tras %2$d ms — contesto</string>
+    <string name="log_screen_first">%1$s: teléfono bloqueado — primero abierta su pantalla de llamada, contesto cuando aparezca</string>
     <string name="log_card_call_gone">tarjeta: esta llamada ya no existe</string>
     <string name="log_other_account">%1$s: llamada a otra cuenta — solo se puede contestar en la app</string>
     <string name="log_no_answer_button">%1$s: no hay botón «Contestar» (botones: %2$s)</string>
@@ -113,9 +118,15 @@
     <string name="app_tagline">Abre para contestar · cierra para colgar</string>
     <string name="status_ready">Listo</string>
     <string name="status_ready_sub">Vigila las llamadas de WhatsApp, Telegram y Signal</string>
-    <string name="status_setup">Solo falta un paso</string>
+    <string name="status_setup">Casi listo</string>
     <string name="status_setup_sub">Permite el acceso a notificaciones: Flip Calls pulsa los botones de llamada en las notificaciones de las apps de mensajería.</string>
     <string name="status_no_hinge">Este teléfono no tiene sensor de bisagra: Flip Calls necesita un móvil plegable.</string>
+    <string name="status_notifications_sub">Permite las notificaciones: sin ellas, la tarjeta de llamada puede no aparecer con el teléfono cerrado.</string>
+    <string name="btn_notifications">Permitir notificaciones</string>
+    <string name="status_overlay_sub">Permite mostrar sobre otras apps: así la tarjeta de llamada se abre con el teléfono cerrado.</string>
+    <string name="status_usage_sub">Permite el acceso a datos de uso: con el teléfono bloqueado, Telegram solo contesta cuando su propia pantalla de llamada está visible, y Flip Calls lo sabe gracias a ellos.</string>
+    <string name="btn_contacts">Fotos de contactos</string>
+    <string name="desc_contacts">Opcional: la foto de quien llama, tomada de tus contactos. Solo se lee en el teléfono.</string>
     <string name="section_flip">Tapa</string>
     <string name="section_closed">Teléfono cerrado</string>
     <string name="section_more">Más</string>
@@ -125,7 +136,7 @@
     <string name="desc_keep">No con altavoz, Bluetooth, auriculares, audio USB ni Android Auto, y no en videollamadas.</string>
     <string name="desc_card">Nombre, foto y Contestar / Rechazar en la pantalla externa, sin desbloquear.</string>
     <string name="desc_speaker">El auricular está dentro de la tapa, así que al contestar en la pantalla externa se activa el altavoz.</string>
-    <string name="desc_overlay">Solo hace falta si el botón Contestar de una app de mensajería abre la app en lugar de contestar.</string>
+    <string name="desc_overlay">Abre la tarjeta de llamada con el teléfono cerrado. También hace falta si el botón Contestar de una app de mensajería abre la app en lugar de contestar.</string>
     <string name="btn_show_log">Mostrar registro</string>
     <string name="btn_hide_log">Ocultar registro</string>
     <string name="log_note">Se guarda solo en este teléfono: app, ángulo de la tapa y botón pulsado. Sin nombres ni texto de mensajes.</string>

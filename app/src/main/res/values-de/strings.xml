@@ -10,6 +10,7 @@
     <string name="sw_speaker_when_closed">Lautsprecher bei Annahme im geschlossenen Zustand</string>
     <string name="btn_demo">Beispielanruf anzeigen</string>
     <string name="btn_overlay">Über anderen Apps anzeigen</string>
+    <string name="btn_usage">Zugriff auf Nutzungsdaten</string>
     <string name="btn_refresh">Aktualisieren</string>
     <string name="btn_clear_log">Protokoll leeren</string>
     <string name="demo_name">Max Mustermann</string>
@@ -78,6 +79,10 @@
     <string name="log_card_answer_failed">Annahme über die Karte fehlgeschlagen — Klappe öffnen</string>
     <string name="log_opened_call_screen">%1$s: Klappe offen — Anrufbildschirm geöffnet</string>
     <string name="log_call_screen_failed">%1$s: Anrufbildschirm hat sich nicht geöffnet: %2$s</string>
+    <string name="log_screen_guess">%1$s: Telefon gesperrt, kein Zugriff auf Nutzungsdaten — Anrufbildschirm geöffnet, Annehmen in %2$d ms</string>
+    <string name="log_screen_not_shown">der Anrufbildschirm kam nicht — dort annehmen</string>
+    <string name="log_screen_shown">%1$s: Anrufbildschirm nach %2$d ms zu sehen — nehme an</string>
+    <string name="log_screen_first">%1$s: Telefon gesperrt — zuerst den Anrufbildschirm geöffnet, Annehmen, sobald er zu sehen ist</string>
     <string name="log_card_call_gone">Karte: dieser Anruf existiert nicht mehr</string>
     <string name="log_other_account">%1$s: Anruf an ein anderes Konto — nur in der App annehmbar</string>
     <string name="log_no_answer_button">%1$s: keine Taste „Annehmen“ (Tasten: %2$s)</string>
@@ -113,9 +118,15 @@
     <string name="app_tagline">Öffnen – annehmen · schließen – auflegen</string>
     <string name="status_ready">Bereit</string>
     <string name="status_ready_sub">Überwacht Anrufe von WhatsApp, Telegram und Signal</string>
-    <string name="status_setup">Noch ein Schritt</string>
+    <string name="status_setup">Fast fertig</string>
     <string name="status_setup_sub">Zugriff auf Benachrichtigungen erlauben: Flip Calls drückt die Anruftasten in den Benachrichtigungen der Messenger.</string>
     <string name="status_no_hinge">Dieses Telefon hat keinen Scharniersensor: Flip Calls braucht ein Klapphandy.</string>
+    <string name="status_notifications_sub">Benachrichtigungen erlauben: Ohne sie erscheint die Anruferkarte auf dem geschlossenen Handy eventuell nicht.</string>
+    <string name="btn_notifications">Benachrichtigungen erlauben</string>
+    <string name="status_overlay_sub">Einblenden über anderen Apps erlauben: So kann sich die Anruferkarte auf dem geschlossenen Handy öffnen.</string>
+    <string name="status_usage_sub">Zugriff auf Nutzungsdaten erlauben: Auf dem gesperrten Telefon nimmt Telegram einen Anruf erst an, wenn sein eigener Anrufbildschirm zu sehen ist, und Flip Calls erkennt das daran.</string>
+    <string name="btn_contacts">Kontaktfotos</string>
+    <string name="desc_contacts">Optional: das Foto des Anrufers aus deinen Kontakten. Wird nur auf dem Handy gelesen.</string>
     <string name="section_flip">Klappe</string>
     <string name="section_closed">Geschlossenes Telefon</string>
     <string name="section_more">Mehr</string>
@@ -125,7 +136,7 @@
     <string name="desc_keep">Nicht bei Lautsprecher, Bluetooth, Headset, USB-Audio oder Android Auto und nicht bei Videoanrufen.</string>
     <string name="desc_card">Name, Foto und Annehmen / Ablehnen auf dem Außendisplay, ohne Entsperren.</string>
     <string name="desc_speaker">Die Hörmuschel sitzt in der Klappe, daher wird bei Annahme auf dem Außendisplay der Lautsprecher eingeschaltet.</string>
-    <string name="desc_overlay">Nur nötig, wenn „Annehmen“ im Messenger die App öffnet, statt den Anruf anzunehmen.</string>
+    <string name="desc_overlay">Öffnet die Anruferkarte auf dem geschlossenen Handy. Auch nötig, wenn „Annehmen“ im Messenger die App öffnet, statt den Anruf anzunehmen.</string>
     <string name="btn_show_log">Protokoll anzeigen</string>
     <string name="btn_hide_log">Protokoll ausblenden</string>
     <string name="log_note">Nur auf diesem Telefon gespeichert: App, Klappenwinkel und gedrückte Taste. Keine Namen, keine Nachrichtentexte.</string>

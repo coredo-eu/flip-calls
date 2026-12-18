@@ -1,0 +1,7 @@
+Telegram on a locked phone: Answer is pressed once Telegram's own call screen is up; on Android 17 it crashed before. For this, setup also asks for usage access.
+Setup asks step by step for everything the caller screen needs.
+Two calls at once: opening answers the one on the screen.
+Video calls are kept when you close the phone.
+The caller's name is updated when it comes later.
+No second call banner on the closed, unlocked phone.
+Tested on Android 17.

@@ -19,6 +19,10 @@ import android.util.Log
  *                     or, with newid=true, the call gets a new notification (Telegram)
  *  - style=plain      WhatsApp's older plain notification: tag …ringing_call…, buttons Odmítnout / Přijmout
  *  - answer=activity  Answer opens a screen (Signal), else a broadcast
+ *  - answer=screen    Telegram (12-18 12:57): Answer goes to the same screen as the call screen ([TgScreen]), which
+ *                     answers at once, shown or not; the call screen (full-screen and tap intent) is that screen too
+ *  - mic=true         answering starts a foreground service with the microphone (Telegram's VoIPService): the log
+ *                     says "mic FGS allowed" or "mic FGS DENIED" (Android refused it the microphone: Telegram crashes)
  *  - fail=N           ignore the first N Answer presses (an app that does not pick up)
  *  - noongoing=true   answered: no "in progress" notification, only call audio (Telegram 15:30); Decline ends it
  *  - repost=true      answered: also a second incoming-shaped notification for 2 s (WhatsApp 15:31)
@@ -38,6 +42,10 @@ object Caller {
     private var speaker = false
     private var ownScreen = false   // the full-screen intent opens our own call screen (as WhatsApp does)
     private var inCall = false
+    private var video = false
+    private var tg = false
+    private var mic = false
+    private const val RING2_ID = 7
     private const val REPOST_ID = 3
     private const val SILENT = "silent_notifications_9"
 
@@ -47,21 +55,45 @@ object Caller {
         style = x.getString("style") ?: "callstyle"
         newId = x.getBoolean("newid", false)
         answerActivity = x.getString("answer") == "activity"
+        tg = x.getString("answer") == "screen"
+        mic = x.getBoolean("mic", false)
         failLeft = x.getInt("fail", 0)
         name = x.getString("name") ?: "Test Caller"
         noOngoing = x.getBoolean("noongoing", false)
         repost = x.getBoolean("repost", false)
         speaker = x.getBoolean("speaker", false)
         ownScreen = x.getBoolean("ownscreen", false)
+        video = x.getBoolean("video", false)
         audio(c, false)
         nm(c).cancelAll()
         nm(c).notify(tag(true), RING_ID, incoming(c))
-        log("ring style=$style newid=$newId answer=${if (answerActivity) "activity" else "broadcast"} fail=$failLeft")
+        log("ring style=$style newid=$newId answer=${if (tg) "screen" else if (answerActivity) "activity" else "broadcast"} mic=$mic fail=$failLeft")
     }
+
+    /** Another caller rings at the same time, with buttons of its own. */
+    fun ring2(c: Context) {
+        nm(c).notify(RING2_ID, Notification.Builder(c, CH).setSmallIcon(android.R.drawable.sym_action_call)
+            .setCategory(Notification.CATEGORY_CALL).setOngoing(true).setFullScreenIntent(screen(c, "noop", 9), true)
+            .setStyle(Notification.CallStyle.forIncomingCall(Person.Builder().setName("Second Caller").setImportant(true).build(),
+                act(c, "decline2", 12), act(c, "answer2", 11))).build())
+        log("ring2")
+    }
+
+    fun second(c: Context, what: String) { log(what); nm(c).cancel(RING2_ID) }
+
+    /** Only the first call is declined; a second one goes on ringing. */
+    fun declineFirst(c: Context) {
+        if (nm(c).activeNotifications.none { it.id == RING2_ID }) { end(c, "DECLINE"); return }
+        log("DECLINE"); nm(c).cancel(tag(true), RING_ID); CallScreen.close()
+    }
+
+    /** The app learns the caller's name a moment later and updates the same notification. */
+    fun rename(c: Context, to: String) { name = to; nm(c).notify(tag(true), RING_ID, incoming(c)); log("renamed") }
 
     fun answer(c: Context, how: String) {
         if (failLeft > 0) { failLeft--; log("ANSWER ignored ($how)"); return }
         log("ANSWER ($how)")
+        if (mic) MicService.start(c)
         CallScreen.close()
         if (noOngoing) { nm(c).cancelAll(); audio(c, true); return }
         if (speaker) {   // a video call: audio on the speaker from the start and for good
@@ -83,7 +115,8 @@ object Caller {
     fun end(c: Context, what: String) {
         log(if (inCall) "$what (in call)" else what)
         if (speaker) try { c.getSystemService(android.media.AudioManager::class.java).clearCommunicationDevice() } catch (_: Exception) {}
-        audio(c, false); nm(c).cancelAll(); CallScreen.close()
+        audio(c, false); nm(c).cancelAll(); CallScreen.close(); TgScreen.close()
+        c.stopService(Intent(c, MicService::class.java))
     }
 
     /** The ringing notification is withdrawn and posted again a moment later (the dialer, 12-17 10:57). */
@@ -101,6 +134,9 @@ object Caller {
     }
 
     private fun tag(ringing: Boolean) = if (style == "plain") (if (ringing) "AB12ringing_callCD34" else "AB12ongoing_callCD34") else null
+
+    /** WhatsApp deletes its call channel between calls and makes the same one again. */
+    fun channel(c: Context, there: Boolean) { if (there) nm(c) else c.getSystemService(NotificationManager::class.java).deleteNotificationChannel(CH) }
 
     private fun nm(c: Context): NotificationManager {
         val nm = c.getSystemService(NotificationManager::class.java)
@@ -124,19 +160,24 @@ object Caller {
         .setSmallIcon(android.R.drawable.sym_action_call)
         .setCategory(Notification.CATEGORY_CALL)
         .setOngoing(true)
-        .setFullScreenIntent(if (ownScreen) own(c) else screen(c, "noop", 9), true)
+        .setFullScreenIntent(if (tg) tgScreen(c, "show", 14) else if (ownScreen) own(c) else screen(c, "noop", 9), true)
+        .apply { if (tg) setContentIntent(tgScreen(c, "show", 15)) }   // Telegram: both open its call screen ("voip")
+
+    private fun tgScreen(c: Context, a: String, req: Int) = PendingIntent.getActivity(c, req,
+        Intent(c, TgScreen::class.java).setAction(a).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
     private fun own(c: Context) = PendingIntent.getActivity(c, 10,
         Intent(c, CallScreen::class.java).putExtra("stay", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
     private fun incoming(c: Context): Notification {
-        val answer = if (answerActivity) screen(c, "answer", 1) else act(c, "answer", 1)
+        val answer = if (tg) tgScreen(c, "answer", 13) else if (answerActivity) screen(c, "answer", 1) else act(c, "answer", 1)
         val decline = act(c, "decline", 2)
         return if (style == "plain") base(c).setContentTitle(name).setContentText("Příchozí hlasový hovor")
             .addAction(Notification.Action.Builder(null, "Odmítnout", decline).build())
             .addAction(Notification.Action.Builder(null, "Přijmout", answer).build()).build()
-        else base(c).setStyle(Notification.CallStyle.forIncomingCall(person(), decline, answer)).build()
+        else base(c).setStyle(Notification.CallStyle.forIncomingCall(person(), decline, answer).setIsVideo(video)).build()
     }
 
     private fun ongoing(c: Context): Notification {
@@ -155,6 +196,10 @@ class Cmd : BroadcastReceiver() {
             "cancel" -> Caller.end(c, "caller hung up")
             "answered" -> Caller.answer(c, "elsewhere")
             "blink" -> Caller.blink(c)
+            "ring2" -> Caller.ring2(c)
+            "nochannel" -> Caller.channel(c, false)
+            "channel" -> Caller.channel(c, true)
+            "rename" -> Caller.rename(c, i.getStringExtra("name") ?: "Renamed")
         }
     }
 }
@@ -163,7 +208,9 @@ class Act : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         when (i.action) {
             "answer" -> Caller.answer(c, "button")
-            "decline" -> Caller.end(c, "DECLINE")
+            "decline" -> Caller.declineFirst(c)
+            "answer2" -> Caller.second(c, "SECOND ANSWER")
+            "decline2" -> Caller.second(c, "SECOND DECLINE")
             "hangup" -> Caller.end(c, "HANGUP")
         }
     }
@@ -193,5 +240,77 @@ class CallScreen : Activity() {
         android.util.Log.i("FakeCaller", "own call screen shown")
         open = java.lang.ref.WeakReference(this)
         if (!intent.getBooleanExtra("stay", false)) window.decorView.postDelayed({ finish() }, 6_000)
+    }
+}
+
+/**
+ * Stands for Telegram's LaunchActivity (12-18 12:57): one screen for the call screen ("show": its full-screen and tap
+ * intent; over the lock screen only then, as Telegram's call window) and for Answer ("answer": handled at once in
+ * onCreate / onNewIntent, shown or not, and starts the microphone service right away, as VoIPPreNotificationService
+ * .answer does).
+ */
+class TgScreen : Activity() {
+    companion object {
+        private var open: java.lang.ref.WeakReference<TgScreen>? = null
+        fun close() { open?.get()?.finish(); open = null }
+    }
+    private var shown = false
+    private var wasThere = false
+    override fun onCreate(savedInstanceState: Bundle?) { super.onCreate(savedInstanceState); open = java.lang.ref.WeakReference(this); handle(intent) }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); wasThere = true; handle(intent) }
+    private fun handle(i: Intent) {
+        when (i.action) {
+            "show" -> {
+                shown = true
+                setShowWhenLocked(true); setTurnScreenOn(true)
+                setContentView(android.widget.TextView(this).apply { text = "Test messenger: call screen (as Telegram)"; textSize = 28f })
+                Caller.log("tg call screen shown")
+            }
+            "answer" -> { Caller.answer(this, "tg screen, shown=$shown, new=${!wasThere}"); if (!shown) finish() }
+            // adb (am start -a idle, phone locked): the app was used before, its screen is alive and stopped — as
+            // Telegram's LaunchActivity was at 12:57, so Answer reaches it through onNewIntent
+            "idle" -> Caller.log("tg screen idle behind the lock screen")   // started on the locked phone: created, stopped
+        }
+    }
+}
+
+/** Stands for Telegram's VoIPService: a foreground service with the microphone, started as the call is answered. */
+class MicService : android.app.Service() {
+    companion object {
+        fun start(c: Context) = try { c.startForegroundService(Intent(c, MicService::class.java)) }
+            catch (e: Exception) { Caller.log("mic FGS start refused: ${e.javaClass.simpleName}") }
+    }
+    override fun onBind(intent: Intent?) = null
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val nm = getSystemService(NotificationManager::class.java)
+        if (nm.getNotificationChannel("mic") == null)
+            nm.createNotificationChannel(NotificationChannel("mic", "Test call microphone", NotificationManager.IMPORTANCE_LOW))
+        val n = Notification.Builder(this, "mic").setSmallIcon(android.R.drawable.ic_btn_speak_now).setContentTitle("Test call").build()
+        try {
+            startForeground(4, n, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
+            Caller.log("mic FGS allowed")
+        } catch (e: SecurityException) {
+            Caller.log("mic FGS DENIED: ${e.message?.substringBefore(" requires")?.take(90)}")
+            stopSelf()
+        }
+        return START_NOT_STICKY
+    }
+}
+
+/**
+ * adb: am start -n eu.coredo.flipcalls.testcaller/.ClipActivity --es text … [--ez sensitive true]. Copies from the app in
+ * front, as a person copying does (Android shows its copy panel only then; AirSync's clipboard service goes by that
+ * panel). sensitive: marked as a password manager or a "Copy code" button marks it.
+ */
+class ClipActivity : Activity() {
+    override fun onResume() {
+        super.onResume()
+        val clip = android.content.ClipData.newPlainText("test", intent.getStringExtra("text") ?: "test")
+        val secret = intent.getBooleanExtra("sensitive", false)
+        if (secret) clip.description.extras = android.os.PersistableBundle().apply {
+            putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE, true) }
+        getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(clip)
+        Caller.log("copied in front (sensitive=$secret)")
+        window.decorView.postDelayed({ finish() }, 400)
     }
 }

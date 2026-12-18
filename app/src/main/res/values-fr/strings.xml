@@ -10,6 +10,7 @@
     <string name="sw_speaker_when_closed">Haut-parleur si réponse clapet fermé</string>
     <string name="btn_demo">Afficher un appel d\'exemple</string>
     <string name="btn_overlay">Affichage par-dessus les autres applis</string>
+    <string name="btn_usage">Accès aux données d\'utilisation</string>
     <string name="btn_refresh">Actualiser</string>
     <string name="btn_clear_log">Effacer le journal</string>
     <string name="demo_name">Camille Martin</string>
@@ -78,6 +79,10 @@
     <string name="log_card_answer_failed">réponse depuis la fiche impossible — ouvrez le clapet</string>
     <string name="log_opened_call_screen">%1$s&#160;: clapet ouvert — écran d\'appel ouvert</string>
     <string name="log_call_screen_failed">%1$s&#160;: l\'écran d\'appel ne s\'est pas ouvert&#160;: %2$s</string>
+    <string name="log_screen_guess">%1$s : téléphone verrouillé, sans accès aux données d\'utilisation — son écran d\'appel ouvert, réponse dans %2$d ms</string>
+    <string name="log_screen_not_shown">son écran d\'appel ne s\'est pas affiché — répondez-y</string>
+    <string name="log_screen_shown">%1$s : son écran d\'appel s\'affiche après %2$d ms — je réponds</string>
+    <string name="log_screen_first">%1$s : téléphone verrouillé — son écran d\'appel ouvert d\'abord, réponse dès qu\'il s\'affiche</string>
     <string name="log_card_call_gone">fiche&#160;: cet appel n\'existe plus</string>
     <string name="log_other_account">%1$s&#160;: appel sur un autre compte — réponse possible uniquement dans l\'appli</string>
     <string name="log_no_answer_button">%1$s&#160;: pas de bouton «&#160;Répondre&#160;» (boutons&#160;: %2$s)</string>
@@ -113,9 +118,15 @@
     <string name="app_tagline">Ouvrez pour répondre · fermez pour raccrocher</string>
     <string name="status_ready">Prêt</string>
     <string name="status_ready_sub">Surveille les appels WhatsApp, Telegram et Signal</string>
-    <string name="status_setup">Plus qu\'une étape</string>
+    <string name="status_setup">Presque prêt</string>
     <string name="status_setup_sub">Autorisez l\'accès aux notifications&#160;: Flip Calls appuie sur les boutons d\'appel dans les notifications des messageries.</string>
     <string name="status_no_hinge">Ce téléphone n\'a pas de capteur de charnière&#160;: Flip Calls nécessite un téléphone à clapet.</string>
+    <string name="status_notifications_sub">Autorisez les notifications : sans elles, la carte d\'appel peut ne pas s\'afficher sur le téléphone fermé.</string>
+    <string name="btn_notifications">Autoriser les notifications</string>
+    <string name="status_overlay_sub">Autorisez l\'affichage par-dessus les autres applis : la carte d\'appel peut ainsi s\'ouvrir sur le téléphone fermé.</string>
+    <string name="status_usage_sub">Autorisez l\'accès aux données d\'utilisation : sur un téléphone verrouillé, Telegram ne prend un appel qu\'une fois son propre écran d\'appel affiché, et Flip Calls le voit grâce à elles.</string>
+    <string name="btn_contacts">Photos des contacts</string>
+    <string name="desc_contacts">Facultatif : la photo de l\'appelant depuis vos contacts. Lue uniquement sur le téléphone.</string>
     <string name="section_flip">Clapet</string>
     <string name="section_closed">Téléphone fermé</string>
     <string name="section_more">Autres</string>
@@ -125,7 +136,7 @@
     <string name="desc_keep">Pas sur haut-parleur, Bluetooth, casque, audio USB ou Android Auto, ni en appel vidéo.</string>
     <string name="desc_card">Nom, photo et Répondre / Refuser sur l\'écran externe, sans déverrouiller.</string>
     <string name="desc_speaker">L\'écouteur est dans le clapet&#160;: répondre sur l\'écran externe active donc le haut-parleur.</string>
-    <string name="desc_overlay">Utile seulement si le bouton Répondre d\'une messagerie ouvre l\'appli au lieu de répondre.</string>
+    <string name="desc_overlay">Ouvre la carte d\'appel sur le téléphone fermé. Utile aussi si le bouton Répondre d\'une messagerie ouvre l\'appli au lieu de répondre.</string>
     <string name="btn_show_log">Afficher le journal</string>
     <string name="btn_hide_log">Masquer le journal</string>
     <string name="log_note">Stocké uniquement sur ce téléphone&#160;: appli, angle du clapet et bouton pressé. Aucun nom, aucun texte de message.</string>

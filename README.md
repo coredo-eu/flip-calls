@@ -33,7 +33,7 @@ call with:**
 - 📕 **Snap shut → hung up.**
 - 👀 **Closed phone → you see who's calling**, with their photo and *Answer* / *Decline* right on the cover screen.
 
-No root, no accessibility service, no account. Install it, allow two permissions, done.
+No root, no accessibility service, no account. Install it, allow what the app asks for step by step, done.
 
 ## What you get
 
@@ -83,8 +83,8 @@ Multiple accounts are supported. Calls are recognised mainly by their structure 
 messenger's language is not a problem. The app itself speaks **English, Čeština, Deutsch, Español, Français, Italiano, Polski,
 Русский and Українська**.
 
-Made for and tested on the **Motorola razr 60 ultra** (Android 16). Other razr models with a cover screen should
-work as well, but they haven't been tested yet, and neither has Android 17. Have one?
+Made for and tested on the **Motorola razr 60 ultra** (Android 16 and 17). Other razr models with a cover screen
+should work as well, but they haven't been tested yet. Have one?
 [Tell us how it goes](https://www.reddit.com/r/razr/comments/1yn57ji/i_made_a_free_app_so_the_razr_answers_whatsapp/).
 
 ## Up and running in 2 minutes
@@ -95,7 +95,12 @@ work as well, but they haven't been tested yet, and neither has Android 17. Have
    <sub>**Android says “Restricted setting”?** That's its standard block for apps installed outside an app store. Close the
    message, open **Settings → Apps → Flip Calls → ⋮ → Allow restricted settings**, then try again.
    ([Google's explanation](https://support.google.com/android/answer/12623953))</sub>
-3. Let it use the cover screen: **Settings → External display → App settings → Flip Calls → Allow on external display**.
+3. The app then asks for three more things, one after the other: **notifications**, **display over other apps** and
+   **usage access**.
+   <sub>Android only lets the caller screen open on the closed phone with the second one. The third tells Flip Calls when
+   a messenger's own call screen is up: on a locked phone it presses Answer for Telegram only then, or Android 17
+   refuses Telegram the microphone and the call is lost.</sub>
+4. Let it use the cover screen: **Settings → External display → App settings → Flip Calls → Allow on external display**.
    <sub>The wording varies a little by model and language.</sub>
 
 That's it. Tap **Show an example call** to see the cover screen right away.
@@ -148,8 +153,8 @@ that the call was really picked up.
 <details>
 <summary><b>Will it work on my phone?</b></summary>
 <br>
-It's built and tested on the razr 60 ultra with Android 16. Other Motorola razr models with a cover screen should work,
-but haven't been tested yet; the same goes for Android 17. Other flip
+It's built and tested on the razr 60 ultra with Android 16 and 17. Other Motorola razr models with a cover screen
+should work, but haven't been tested yet. Other flip
 phones with a hinge sensor will probably get answer-on-open and hang-up-on-close, but the cover-screen caller view
 relies on Motorola's cover-screen settings. Open an issue and tell us how it goes.
 </details>
@@ -166,6 +171,7 @@ previous version.
 - **No internet permission.** Nothing leaves the phone, ever.
 - Notification access is used only for the supported apps.
 - Contacts access is optional and used only to find a caller's photo when the messenger doesn't provide one.
+- Usage access is used only to see whether the calling app's own screen is up, right before Answer is pressed.
 - No ads, no analytics, no account.
 
 <details>
@@ -213,8 +219,8 @@ a test hook that only adb can reach. The bench then checks the log for the right
 
 ```sh
 ./gradlew :testcaller:assembleDebug && adb install -r testcaller/build/outputs/apk/debug/testcaller-debug.apk
-tools/flipcheck.sh <adb-serial>                 # phone closed: 20 scenarios on the cover screen
-tools/flipcheck.sh <adb-serial>                 # phone open: 11 scenarios, nothing of ours may appear
+tools/flipcheck.sh <adb-serial>                 # phone closed: 27 scenarios on the cover screen
+tools/flipcheck.sh <adb-serial>                 # phone open: 14 scenarios, nothing of ours may appear
 SHOTS=/tmp/shots tools/flipcheck.sh <serial>    # also saves screenshots
 ```
 

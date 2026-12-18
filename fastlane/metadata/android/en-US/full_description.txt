@@ -18,4 +18,4 @@
 
 <p>Setup takes two minutes: allow notification access, and allow Flip Calls on the external display (Settings → External display → App settings).</p>
 
-<p>Made for and tested on the Motorola razr 60 ultra (Android 16); other razr models with a cover screen should work too. Available in English, Czech, German, Spanish, French, Italian, Polish, Russian and Ukrainian.</p>
+<p>Made for and tested on the Motorola razr 60 ultra (Android 16 and 17); other razr models with a cover screen should work too. Available in English, Czech, German, Spanish, French, Italian, Polish, Russian and Ukrainian.</p>

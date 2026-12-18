@@ -10,6 +10,7 @@
     <string name="sw_speaker_when_closed">Громкая связь при ответе на закрытом</string>
     <string name="btn_demo">Показать пример звонка</string>
     <string name="btn_overlay">Поверх других приложений</string>
+    <string name="btn_usage">Доступ к истории использования</string>
     <string name="btn_refresh">Обновить</string>
     <string name="btn_clear_log">Очистить журнал</string>
     <string name="demo_name">Иван Петров</string>
@@ -78,6 +79,10 @@
     <string name="log_card_answer_failed">ответ с карточки не прошёл — откройте крышку</string>
     <string name="log_opened_call_screen">%1$s: крышка открыта — открыл экран звонка</string>
     <string name="log_call_screen_failed">%1$s: экран звонка не открылся: %2$s</string>
+    <string name="log_screen_guess">%1$s: телефон заблокирован, нет доступа к истории использования — открыт экран звонка, отвечу через %2$d мс</string>
+    <string name="log_screen_not_shown">экран звонка не появился — ответьте в нём</string>
+    <string name="log_screen_shown">%1$s: экран звонка появился через %2$d мс — отвечаю</string>
+    <string name="log_screen_first">%1$s: телефон заблокирован — сначала открыт его экран звонка, отвечу, когда он появится</string>
     <string name="log_card_call_gone">карточка: этого звонка уже нет</string>
     <string name="log_other_account">%1$s: звонок на другой аккаунт — ответить можно только в приложении</string>
     <string name="log_no_answer_button">%1$s: нет кнопки «Ответить» (кнопки: %2$s)</string>
@@ -113,9 +118,15 @@
     <string name="app_tagline">Открыл — ответил · закрыл — завершил</string>
     <string name="status_ready">Работает</string>
     <string name="status_ready_sub">Следит за звонками WhatsApp, Telegram и Signal</string>
-    <string name="status_setup">Остался один шаг</string>
+    <string name="status_setup">Почти готово</string>
     <string name="status_setup_sub">Дайте доступ к уведомлениям: Flip Calls нажимает кнопки звонка в уведомлениях мессенджеров.</string>
     <string name="status_no_hinge">На этом телефоне нет датчика крышки: Flip Calls нужна раскладушка.</string>
+    <string name="status_notifications_sub">Разрешите уведомления: без них карточка звонка может не появиться на закрытом телефоне.</string>
+    <string name="btn_notifications">Разрешить уведомления</string>
+    <string name="status_overlay_sub">Разрешите показ поверх других приложений: так карточка звонка откроется на закрытом телефоне.</string>
+    <string name="status_usage_sub">Разрешите доступ к истории использования: на заблокированном телефоне Telegram принимает звонок, только когда виден его собственный экран звонка, и Flip Calls узнаёт это из неё.</string>
+    <string name="btn_contacts">Фото из контактов</string>
+    <string name="desc_contacts">Необязательно: фото звонящего из ваших контактов. Читается только на телефоне.</string>
     <string name="section_flip">Крышка</string>
     <string name="section_closed">Закрытый телефон</string>
     <string name="section_more">Ещё</string>
@@ -125,7 +136,7 @@
     <string name="desc_keep">Не на громкой связи, Bluetooth, гарнитуре, USB, в Android Auto и не в видеозвонках.</string>
     <string name="desc_card">Имя, фото и кнопки «Ответить» / «Отклонить» на внешнем экране, без разблокировки.</string>
     <string name="desc_speaker">Динамик внутри крышки, поэтому при ответе на внешнем экране включается громкая связь.</string>
-    <string name="desc_overlay">Нужно, только если «Ответить» в мессенджере открывает приложение вместо ответа.</string>
+    <string name="desc_overlay">Открывает карточку звонка на закрытом телефоне. Нужно и тогда, когда «Ответить» в мессенджере открывает приложение вместо ответа.</string>
     <string name="btn_show_log">Показать журнал</string>
     <string name="btn_hide_log">Скрыть журнал</string>
     <string name="log_note">Хранится только на телефоне: приложение, угол крышки и нажатая кнопка. Без имён и текста.</string>
