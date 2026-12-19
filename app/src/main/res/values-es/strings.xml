@@ -11,6 +11,8 @@
     <string name="btn_demo">Mostrar una llamada de ejemplo</string>
     <string name="btn_overlay">Superponer sobre otras apps</string>
     <string name="btn_usage">Acceso a datos de uso</string>
+    <string name="status_answer_calls_sub">Permite que Flip Calls responda llamadas: así una llamada normal también se responde desde la tarjeta con el teléfono cerrado. Las llamadas de mensajería no lo necesitan.</string>
+    <string name="btn_answer_calls">Responder llamadas</string>
     <string name="btn_refresh">Actualizar</string>
     <string name="btn_clear_log">Borrar registro</string>
     <string name="demo_name">Álex Moreno</string>
@@ -67,6 +69,7 @@
     <string name="log_other_account_suffix"> (otra cuenta)</string>
     <string name="log_call_ended">%1$s: llamada terminada</string>
     <string name="log_card_shown">%1$s: tarjeta del llamante mostrada</string>
+    <string name="log_card_shown_open">%1$s: tarjeta del llamante mostrada — abre el teléfono para responder</string>
     <string name="log_card_shown_inner">%1$s: tarjeta del llamante mostrada (en la pantalla interior)</string>
     <string name="log_channels_failed">canales %1$s: %2$s: %3$s</string>
     <string name="log_channel">canal %1$s/%2$s «%3$s» importancia %4$s pantalla de bloqueo %5$s</string>
@@ -81,6 +84,9 @@
     <string name="log_call_screen_failed">%1$s: la pantalla de llamada no se abrió: %2$s</string>
     <string name="log_screen_guess">%1$s: teléfono bloqueado, sin acceso a datos de uso — abierta su pantalla de llamada, contesto en %2$d ms</string>
     <string name="log_screen_not_shown">su pantalla de llamada no apareció — contesta allí</string>
+    <string name="log_screen_not_on_cover">su pantalla de llamada no puede aparecer con el teléfono cerrado — ábrelo para responder</string>
+    <string name="log_no_usage_cover">sin acceso al uso, Flip Calls no puede ver su pantalla con el teléfono cerrado — ábrelo para responder</string>
+    <string name="note_open_to_answer">Abre el teléfono para responder</string>
     <string name="log_screen_shown">%1$s: su pantalla de llamada apareció tras %2$d ms — contesto</string>
     <string name="log_screen_first">%1$s: teléfono bloqueado — primero abierta su pantalla de llamada, contesto cuando aparezca</string>
     <string name="log_card_call_gone">tarjeta: esta llamada ya no existe</string>

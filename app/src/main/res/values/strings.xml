@@ -12,6 +12,8 @@
     <string name="btn_demo">Show an example call</string>
     <string name="btn_overlay">Display over other apps</string>
     <string name="btn_usage">Usage access</string>
+    <string name="status_answer_calls_sub">Allow Flip Calls to answer calls: a regular call is then answered from the card on the closed phone too. Messenger calls do not need it.</string>
+    <string name="btn_answer_calls">Answer calls</string>
     <string name="btn_refresh">Refresh</string>
     <string name="btn_clear_log">Clear log</string>
     <string name="demo_name">Alex Morgan</string>
@@ -68,6 +70,7 @@
     <string name="log_other_account_suffix"> (other account)</string>
     <string name="log_call_ended">%1$s: call ended</string>
     <string name="log_card_shown">%1$s: showed the caller card</string>
+    <string name="log_card_shown_open">%1$s: showed the caller card — open the phone to answer</string>
     <string name="log_card_shown_inner">%1$s: showed the caller card (on the inner screen)</string>
     <string name="log_channels_failed">channels %1$s: %2$s: %3$s</string>
     <string name="log_channel">channel %1$s/%2$s \"%3$s\" importance %4$s lock screen %5$s</string>
@@ -82,6 +85,9 @@
     <string name="log_call_screen_failed">%1$s: call screen did not open: %2$s</string>
     <string name="log_screen_guess">%1$s: phone locked, no usage access — opened its call screen, Answer in %2$d ms</string>
     <string name="log_screen_not_shown">its call screen did not come up — answer it there</string>
+    <string name="log_screen_not_on_cover">its call screen cannot come up on the closed phone — open the flip to answer</string>
+    <string name="log_no_usage_cover">without usage access Flip Calls cannot see its screen on the closed phone — open the flip to answer</string>
+    <string name="note_open_to_answer">Open the phone to answer</string>
     <string name="log_screen_shown">%1$s: its call screen is up after %2$d ms — answering</string>
     <string name="log_screen_first">%1$s: phone locked — opened its call screen first, Answer once it is up</string>
     <string name="log_card_call_gone">card: this call is already gone</string>

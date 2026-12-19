@@ -11,6 +11,8 @@
     <string name="btn_demo">Показати приклад дзвінка</string>
     <string name="btn_overlay">Поверх інших застосунків</string>
     <string name="btn_usage">Доступ до даних про використання</string>
+    <string name="status_answer_calls_sub">Дозвольте Flip Calls відповідати на дзвінки: тоді звичайний дзвінок приймається з картки й на закритому телефоні. Дзвінкам месенджерів це не потрібно.</string>
+    <string name="btn_answer_calls">Відповідати на дзвінки</string>
     <string name="btn_refresh">Оновити</string>
     <string name="btn_clear_log">Очистити журнал</string>
     <string name="demo_name">Іван Петренко</string>
@@ -67,6 +69,7 @@
     <string name="log_other_account_suffix"> (на інший акаунт)</string>
     <string name="log_call_ended">%1$s: дзвінок завершився</string>
     <string name="log_card_shown">%1$s: показано картку «хто дзвонить»</string>
+    <string name="log_card_shown_open">%1$s: показано картку «хто дзвонить» — щоб відповісти, відкрийте телефон</string>
     <string name="log_card_shown_inner">%1$s: показано картку «хто дзвонить» (на внутрішньому екрані)</string>
     <string name="log_channels_failed">канали %1$s: %2$s: %3$s</string>
     <string name="log_channel">канал %1$s/%2$s «%3$s» важливість %4$s екран блокування %5$s</string>
@@ -81,6 +84,9 @@
     <string name="log_call_screen_failed">%1$s: екран дзвінка не відкрився: %2$s</string>
     <string name="log_screen_guess">%1$s: телефон заблоковано, немає доступу до даних про використання — відкрито екран дзвінка, відповім через %2$d мс</string>
     <string name="log_screen_not_shown">екран дзвінка не з\'явився — відповідайте в ньому</string>
+    <string name="log_screen_not_on_cover">його екран дзвінка на закритому телефоні не з\'явиться — відповідайте, відкривши кришку</string>
+    <string name="log_no_usage_cover">без доступу до історії використання Flip Calls не бачить його екран на закритому телефоні — відповідайте, відкривши кришку</string>
+    <string name="note_open_to_answer">Щоб відповісти, відкрийте телефон</string>
     <string name="log_screen_shown">%1$s: екран дзвінка з\'явився через %2$d мс — відповідаю</string>
     <string name="log_screen_first">%1$s: телефон заблоковано — спершу відкрито його екран дзвінка, відповім, коли він з\'явиться</string>
     <string name="log_card_call_gone">картка: цього дзвінка вже немає</string>

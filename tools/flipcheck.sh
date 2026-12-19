@@ -190,6 +190,23 @@ s_card_mic(){ # (locked closed phone) Answer on our cover card for an app whose 
     { ! since | grep -q "mic FGS DENIED" || { echo "    ✗ the app was refused the microphone (Telegram would crash)"; false; }; } &&
     { [ "$(since | grep -c 'Test: showed the caller card')" = 1 ] || { echo "    ✗ our card came back while waiting"; false; }; }
   local r=$?; $A shell appops set eu.coredo.flipcalls.testcaller USE_FULL_SCREEN_INTENT allow; return $r; }
+s_card_open_hint(){ # (locked closed phone) Answer on our card for an app whose screen cannot come up on the cover (not
+  # allowed there, as the dialer is not): nothing pressed, the card comes back saying to open the phone, its button
+  # does nothing; the next call (same notification key) has Answer again (12-19 08:09)
+  $A shell appops set eu.coredo.flipcalls.testcaller USE_FULL_SCREEN_INTENT deny
+  lid 0; $A shell am start -n eu.coredo.flipcalls.testcaller/.TgScreen -a idle >/dev/null; sleep 2
+  if since | grep -q "tg screen idle"; then echo "    (skipped: Test messenger is allowed on the cover screen, s_card_mic covers that)"
+    $A shell appops set eu.coredo.flipcalls.testcaller USE_FULL_SCREEN_INTENT allow; return 0; fi
+  keyguard_on || { echo "    (skipped: the closed phone is unlocked)"; $A shell appops set eu.coredo.flipcalls.testcaller USE_FULL_SCREEN_INTENT allow; return 0; }
+  plain(){ since | grep -cE 'Test: showed the caller card[[:space:]]*$'; }
+  fc ring --es style callstyle --es answer screen
+  expect "Test: showed the caller card" && sleep 2.5 && $A shell input -d 1 tap 789 728 &&
+    expect "cannot come up on the closed phone" 6 && expect "Test: showed the caller card — open the phone to answer" 4 &&
+    sleep 1.5 && shot "$COVER_ID" open_hint && $A shell input -d 1 tap 789 728 && sleep 3 &&
+    { ! since | grep -q "Test: answered from the card" || { echo "    ✗ Answer was pressed although its screen was not up"; false; }; } &&
+    fc cancel && sleep 2.5 && fc ring --es style callstyle --es answer screen && sleep 4 &&
+    { [ "$(plain)" = 2 ] || { echo "    ✗ the next call's card did not offer Answer again (the hint stuck to the key)"; false; }; }
+  local r=$?; $A shell appops set eu.coredo.flipcalls.testcaller USE_FULL_SCREEN_INTENT allow; return $r; }
 s_card_decline(){
   lid 0; fc ring --es style callstyle
   expect "Test: showed the caller card" && sleep 2.5 && $A shell input -d 1 tap 290 728 && expect "FakeCaller.*DECLINE" && nocard; }
@@ -227,7 +244,7 @@ s_channel_returns(){ # WhatsApp 12-18 10:54: channel deleted while hidden, made 
   fc nochannel; sleep 0.5; pref caller_card false; resync; fc channel; sleep 1.5; v=$(vis); pref caller_card true; resync
   [ "$v" = "-1000" ] || { echo "    ✗ hiding over: visibility $v, still hidden"; return 1; }; }
 
-ALL="s_unlocked_single s_channel_returns s_signal_like s_telegram_like s_whatsapp_plain s_close_declines s_open_fail_then_close s_retry s_gives_back s_answer_off s_caller_hangs_up s_answered_elsewhere s_card_buttons s_card_decline s_two_calls s_back_to_back s_no_ongoing s_repost_after_answer s_half_open s_wobble_answer s_speaker_call s_blink s_two_ringing_open s_two_ringing_close s_late_name s_video_earpiece s_card_mic"
+ALL="s_unlocked_single s_channel_returns s_signal_like s_telegram_like s_whatsapp_plain s_close_declines s_open_fail_then_close s_retry s_gives_back s_answer_off s_caller_hangs_up s_answered_elsewhere s_card_buttons s_card_decline s_two_calls s_back_to_back s_no_ongoing s_repost_after_answer s_half_open s_wobble_answer s_speaker_call s_blink s_two_ringing_open s_two_ringing_close s_late_name s_video_earpiece s_card_mic s_card_open_hint"
 # The scenarios move a simulated flip; on a physically open phone they would put the cover screen on the inner one.
 OPEN_ALL="s_open_nothing o_ring_heads_up o_ring_own_screen o_caller_hangs_up o_answered_elsewhere o_repost o_close_declines o_close_hangs_up o_simulated_closed o_locked_heads_up o_locked_own_screen o_locked_mic o_wake_mic o_unfold_mic"
 if physically_open; then OPEN=1; set -- ${@:-$OPEN_ALL}

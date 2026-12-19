@@ -9,6 +9,9 @@
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <!-- Optional: the caller's photo from Contacts when the messenger gives none or a small one. Read on the phone only. -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- Regular calls: answered from the card on the closed, locked phone through Android's call service, where the
+         dialer's own call screen never comes up (2026-12-19). Only for calls of the phone app, never messengers. -->
+    <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
     <!-- Usage access (granted by the user in Settings): on a locked phone, whether the calling app's own call screen
          is up before Answer is pressed (InFront). Asks for nothing else. -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />

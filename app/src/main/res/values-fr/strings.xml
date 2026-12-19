@@ -11,6 +11,8 @@
     <string name="btn_demo">Afficher un appel d\'exemple</string>
     <string name="btn_overlay">Affichage par-dessus les autres applis</string>
     <string name="btn_usage">Accès aux données d\'utilisation</string>
+    <string name="status_answer_calls_sub">Autorisez Flip Calls à répondre aux appels : un appel normal est alors pris depuis la carte même téléphone fermé. Les appels des messageries n\'en ont pas besoin.</string>
+    <string name="btn_answer_calls">Répondre aux appels</string>
     <string name="btn_refresh">Actualiser</string>
     <string name="btn_clear_log">Effacer le journal</string>
     <string name="demo_name">Camille Martin</string>
@@ -67,6 +69,7 @@
     <string name="log_other_account_suffix"> (autre compte)</string>
     <string name="log_call_ended">%1$s&#160;: appel terminé</string>
     <string name="log_card_shown">%1$s&#160;: fiche de l\'appelant affichée</string>
+    <string name="log_card_shown_open">%1$s&#160;: fiche de l\'appelant affichée — ouvrez le téléphone pour répondre</string>
     <string name="log_card_shown_inner">%1$s&#160;: fiche de l\'appelant affichée (sur l\'écran intérieur)</string>
     <string name="log_channels_failed">canaux %1$s&#160;: %2$s&#160;: %3$s</string>
     <string name="log_channel">canal %1$s/%2$s «&#160;%3$s&#160;» importance %4$s écran de verrouillage %5$s</string>
@@ -81,6 +84,9 @@
     <string name="log_call_screen_failed">%1$s&#160;: l\'écran d\'appel ne s\'est pas ouvert&#160;: %2$s</string>
     <string name="log_screen_guess">%1$s : téléphone verrouillé, sans accès aux données d\'utilisation — son écran d\'appel ouvert, réponse dans %2$d ms</string>
     <string name="log_screen_not_shown">son écran d\'appel ne s\'est pas affiché — répondez-y</string>
+    <string name="log_screen_not_on_cover">son écran d\'appel ne peut pas s\'afficher téléphone fermé — ouvrez-le pour répondre</string>
+    <string name="log_no_usage_cover">sans l\'accès aux données d\'utilisation, Flip Calls ne voit pas son écran téléphone fermé — ouvrez-le pour répondre</string>
+    <string name="note_open_to_answer">Ouvrez le téléphone pour répondre</string>
     <string name="log_screen_shown">%1$s : son écran d\'appel s\'affiche après %2$d ms — je réponds</string>
     <string name="log_screen_first">%1$s : téléphone verrouillé — son écran d\'appel ouvert d\'abord, réponse dès qu\'il s\'affiche</string>
     <string name="log_card_call_gone">fiche&#160;: cet appel n\'existe plus</string>

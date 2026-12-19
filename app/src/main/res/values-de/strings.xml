@@ -11,6 +11,8 @@
     <string name="btn_demo">Beispielanruf anzeigen</string>
     <string name="btn_overlay">Über anderen Apps anzeigen</string>
     <string name="btn_usage">Zugriff auf Nutzungsdaten</string>
+    <string name="status_answer_calls_sub">Erlaube Flip Calls, Anrufe anzunehmen: Dann wird ein normaler Anruf auch auf dem geschlossenen Telefon über die Karte angenommen. Messenger-Anrufe brauchen das nicht.</string>
+    <string name="btn_answer_calls">Anrufe annehmen</string>
     <string name="btn_refresh">Aktualisieren</string>
     <string name="btn_clear_log">Protokoll leeren</string>
     <string name="demo_name">Max Mustermann</string>
@@ -67,6 +69,7 @@
     <string name="log_other_account_suffix"> (anderes Konto)</string>
     <string name="log_call_ended">%1$s: Anruf beendet</string>
     <string name="log_card_shown">%1$s: Anruferkarte angezeigt</string>
+    <string name="log_card_shown_open">%1$s: Anruferkarte angezeigt — zum Annehmen das Telefon öffnen</string>
     <string name="log_card_shown_inner">%1$s: Anruferkarte angezeigt (auf dem Innendisplay)</string>
     <string name="log_channels_failed">Kanäle %1$s: %2$s: %3$s</string>
     <string name="log_channel">Kanal %1$s/%2$s „%3$s“ Wichtigkeit %4$s Sperrbildschirm %5$s</string>
@@ -81,6 +84,9 @@
     <string name="log_call_screen_failed">%1$s: Anrufbildschirm hat sich nicht geöffnet: %2$s</string>
     <string name="log_screen_guess">%1$s: Telefon gesperrt, kein Zugriff auf Nutzungsdaten — Anrufbildschirm geöffnet, Annehmen in %2$d ms</string>
     <string name="log_screen_not_shown">der Anrufbildschirm kam nicht — dort annehmen</string>
+    <string name="log_screen_not_on_cover">sein Anrufbildschirm erscheint auf dem geschlossenen Telefon nicht — zum Annehmen aufklappen</string>
+    <string name="log_no_usage_cover">ohne Nutzungszugriff sieht Flip Calls seinen Bildschirm auf dem geschlossenen Telefon nicht — zum Annehmen aufklappen</string>
+    <string name="note_open_to_answer">Zum Annehmen das Telefon öffnen</string>
     <string name="log_screen_shown">%1$s: Anrufbildschirm nach %2$d ms zu sehen — nehme an</string>
     <string name="log_screen_first">%1$s: Telefon gesperrt — zuerst den Anrufbildschirm geöffnet, Annehmen, sobald er zu sehen ist</string>
     <string name="log_card_call_gone">Karte: dieser Anruf existiert nicht mehr</string>

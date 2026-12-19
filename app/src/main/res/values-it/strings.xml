@@ -11,6 +11,8 @@
     <string name="btn_demo">Mostra una chiamata di esempio</string>
     <string name="btn_overlay">Mostra sopra altre app</string>
     <string name="btn_usage">Accesso ai dati di utilizzo</string>
+    <string name="status_answer_calls_sub">Consenti a Flip Calls di rispondere alle chiamate: così anche una chiamata normale si risponde dalla scheda a telefono chiuso. Le chiamate delle app di messaggi non ne hanno bisogno.</string>
+    <string name="btn_answer_calls">Rispondere alle chiamate</string>
     <string name="btn_refresh">Aggiorna</string>
     <string name="btn_clear_log">Cancella registro</string>
     <string name="demo_name">Marco Rossi</string>
@@ -67,6 +69,7 @@
     <string name="log_other_account_suffix"> (altro account)</string>
     <string name="log_call_ended">%1$s: chiamata terminata</string>
     <string name="log_card_shown">%1$s: scheda del chiamante mostrata</string>
+    <string name="log_card_shown_open">%1$s: scheda del chiamante mostrata — apri il telefono per rispondere</string>
     <string name="log_card_shown_inner">%1$s: scheda del chiamante mostrata (sul display interno)</string>
     <string name="log_channels_failed">canali %1$s: %2$s: %3$s</string>
     <string name="log_channel">canale %1$s/%2$s «%3$s» importanza %4$s schermata di blocco %5$s</string>
@@ -81,6 +84,9 @@
     <string name="log_call_screen_failed">%1$s: la schermata di chiamata non si è aperta: %2$s</string>
     <string name="log_screen_guess">%1$s: telefono bloccato, senza accesso ai dati di utilizzo — aperta la sua schermata di chiamata, rispondo tra %2$d ms</string>
     <string name="log_screen_not_shown">la sua schermata di chiamata non è comparsa — rispondi lì</string>
+    <string name="log_screen_not_on_cover">la sua schermata di chiamata non può comparire a telefono chiuso — aprilo per rispondere</string>
+    <string name="log_no_usage_cover">senza accesso ai dati di utilizzo Flip Calls non vede la sua schermata a telefono chiuso — aprilo per rispondere</string>
+    <string name="note_open_to_answer">Apri il telefono per rispondere</string>
     <string name="log_screen_shown">%1$s: la sua schermata di chiamata è comparsa dopo %2$d ms — rispondo</string>
     <string name="log_screen_first">%1$s: telefono bloccato — aperta prima la sua schermata di chiamata, rispondo quando compare</string>
     <string name="log_card_call_gone">scheda: questa chiamata non esiste più</string>

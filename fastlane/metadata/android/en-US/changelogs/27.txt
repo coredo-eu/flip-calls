@@ -1,0 +1,3 @@
+Regular calls: Answer on the card of the closed, locked phone goes through Android's own call service, because the dialer's call screen cannot come up on the cover. Setup asks for one more permission, Answer calls.
+When Answer cannot work on the closed phone, the card says Open the phone instead of offering a button that does nothing. Opening answers as before.
+Answer on the card for a second call during a call is no longer lost.

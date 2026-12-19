@@ -11,6 +11,8 @@
     <string name="btn_demo">Pokaż przykładowe połączenie</string>
     <string name="btn_overlay">Wyświetlanie nad innymi aplikacjami</string>
     <string name="btn_usage">Dostęp do danych o użyciu</string>
+    <string name="status_answer_calls_sub">Pozwól Flip Calls odbierać połączenia: wtedy zwykłe połączenie odbierze się z karty także na zamkniętym telefonie. Połączenia z komunikatorów tego nie potrzebują.</string>
+    <string name="btn_answer_calls">Odbieranie połączeń</string>
     <string name="btn_refresh">Odśwież</string>
     <string name="btn_clear_log">Wyczyść dziennik</string>
     <string name="demo_name">Jan Kowalski</string>
@@ -67,6 +69,7 @@
     <string name="log_other_account_suffix"> (inne konto)</string>
     <string name="log_call_ended">%1$s: połączenie zakończone</string>
     <string name="log_card_shown">%1$s: pokazano kartę dzwoniącego</string>
+    <string name="log_card_shown_open">%1$s: pokazano kartę dzwoniącego — otwórz telefon, aby odebrać</string>
     <string name="log_card_shown_inner">%1$s: pokazano kartę dzwoniącego (na ekranie wewnętrznym)</string>
     <string name="log_channels_failed">kanały %1$s: %2$s: %3$s</string>
     <string name="log_channel">kanał %1$s/%2$s „%3$s” ważność %4$s ekran blokady %5$s</string>
@@ -81,6 +84,9 @@
     <string name="log_call_screen_failed">%1$s: ekran połączenia się nie otworzył: %2$s</string>
     <string name="log_screen_guess">%1$s: telefon zablokowany, bez dostępu do danych o użyciu — otwarto ekran połączenia, odbiorę za %2$d ms</string>
     <string name="log_screen_not_shown">ekran połączenia się nie pokazał — odbierz tam</string>
+    <string name="log_screen_not_on_cover">jego ekran połączenia nie pojawi się na zamkniętym telefonie — otwórz, aby odebrać</string>
+    <string name="log_no_usage_cover">bez dostępu do danych o użyciu Flip Calls nie widzi jego ekranu na zamkniętym telefonie — otwórz, aby odebrać</string>
+    <string name="note_open_to_answer">Otwórz telefon, aby odebrać</string>
     <string name="log_screen_shown">%1$s: ekran połączenia widoczny po %2$d ms — odbieram</string>
     <string name="log_screen_first">%1$s: telefon zablokowany — najpierw otwarto jego ekran połączenia, odbiorę, gdy się pokaże</string>
     <string name="log_card_call_gone">karta: to połączenie już nie istnieje</string>

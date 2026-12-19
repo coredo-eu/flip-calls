@@ -314,3 +314,14 @@ class ClipActivity : Activity() {
         window.decorView.postDelayed({ finish() }, 400)
     }
 }
+
+/** The launcher entry (see the manifest): says what this app is, nothing else. */
+class Home : Activity() {
+    override fun onCreate(b: Bundle?) {
+        super.onCreate(b)
+        setContentView(android.widget.TextView(this).apply {
+            text = "Test messenger: a stand-in messenger for the Flip Calls test bench (tools/flipcheck.sh). It makes no calls of its own."
+            textSize = 18f; setPadding(48, 160, 48, 48)
+        })
+    }
+}

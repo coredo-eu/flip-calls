@@ -23,6 +23,14 @@
         <!-- AirSync clipboard tests: copies from the app in front (adb only). -->
         <activity android:name=".ClipActivity" android:exported="true" android:permission="android.permission.DUMP"
             android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <!-- A launcher entry only so that Motorola lists the app under External display → App settings, where it can be
+             allowed on the cover as Telegram is (s_card_mic needs that). It only says what the app is. -->
+        <activity android:name=".Home" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
         <service android:name=".MicService" android:exported="false" android:foregroundServiceType="microphone" />
     </application>
 </manifest>

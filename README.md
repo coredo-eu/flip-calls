@@ -95,11 +95,12 @@ should work as well, but they haven't been tested yet. Have one?
    <sub>**Android says “Restricted setting”?** That's its standard block for apps installed outside an app store. Close the
    message, open **Settings → Apps → Flip Calls → ⋮ → Allow restricted settings**, then try again.
    ([Google's explanation](https://support.google.com/android/answer/12623953))</sub>
-3. The app then asks for three more things, one after the other: **notifications**, **display over other apps** and
-   **usage access**.
+3. The app then asks for four more things, one after the other: **notifications**, **display over other apps**,
+   **usage access** and **answering calls**.
    <sub>Android only lets the caller screen open on the closed phone with the second one. The third tells Flip Calls when
    a messenger's own call screen is up: on a locked phone it presses Answer for Telegram only then, or Android 17
-   refuses Telegram the microphone and the call is lost.</sub>
+   refuses Telegram the microphone and the call is lost. The fourth lets Answer on the card pick up a regular phone
+   call on the closed phone, where the dialer's own call screen cannot come up; messenger calls don't need it.</sub>
 4. Let it use the cover screen: **Settings → External display → App settings → Flip Calls → Allow on external display**.
    <sub>The wording varies a little by model and language.</sub>
 
@@ -172,6 +173,7 @@ previous version.
 - Notification access is used only for the supported apps.
 - Contacts access is optional and used only to find a caller's photo when the messenger doesn't provide one.
 - Usage access is used only to see whether the calling app's own screen is up, right before Answer is pressed.
+- Answering calls is used only to pick up a regular call when you tap Answer on the card.
 - No ads, no analytics, no account.
 
 <details>

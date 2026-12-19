@@ -32,7 +32,7 @@ import android.widget.TextView
  * call for the cover screen, and the local event log folded away at the bottom. Built in code, no support libraries.
  */
 class MainActivity : Activity() {
-    private companion object { const val ASK_NOTIFICATIONS = 1; const val ASK_CONTACTS = 2 }
+    private companion object { const val ASK_NOTIFICATIONS = 1; const val ASK_CONTACTS = 2; const val ASK_ANSWER = 3 }
 
     private lateinit var statusCard: LinearLayout
     private lateinit var log: TextView
@@ -134,6 +134,9 @@ class MainActivity : Activity() {
             card && !notificationsOn() -> Triple(R.string.status_notifications_sub, R.string.btn_notifications, ::askNotifications)
             card && !Settings.canDrawOverlays(this) -> Triple(R.string.status_overlay_sub, R.string.btn_overlay, ::openOverlaySettings)
             !InFront.allowed(this) -> Triple(R.string.status_usage_sub, R.string.btn_usage, ::openUsageSettings)
+            // Last: only regular calls need it, and refusing it must not hide the usage access step.
+            card && !granted(Manifest.permission.ANSWER_PHONE_CALLS) ->
+                Triple(R.string.status_answer_calls_sub, R.string.btn_answer_calls, ::askAnswerCalls)
             else -> null
         }
         val ready = step == null && hinge != null
@@ -169,6 +172,8 @@ class MainActivity : Activity() {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), ASK_NOTIFICATIONS)
         else openNotificationSettings()
     }
+
+    private fun askAnswerCalls() = requestPermissions(arrayOf(Manifest.permission.ANSWER_PHONE_CALLS), ASK_ANSWER)
 
     override fun onRequestPermissionsResult(code: Int, permissions: Array<String>, results: IntArray) {
         super.onRequestPermissionsResult(code, permissions, results)

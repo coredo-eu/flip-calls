@@ -11,6 +11,8 @@
     <string name="btn_demo">Zobrazit ukázkový hovor</string>
     <string name="btn_overlay">Zobrazení přes jiné aplikace</string>
     <string name="btn_usage">Přístup k údajům o využití</string>
+    <string name="status_answer_calls_sub">Povolte Flip Calls přijímat hovory: běžný hovor pak přijme z karty i na zavřeném telefonu. Hovory z messengerů to nepotřebují.</string>
+    <string name="btn_answer_calls">Přijímat hovory</string>
     <string name="btn_refresh">Obnovit</string>
     <string name="btn_clear_log">Vymazat protokol</string>
     <string name="demo_name">Jan Novák</string>
@@ -67,6 +69,7 @@
     <string name="log_other_account_suffix"> (jiný účet)</string>
     <string name="log_call_ended">%1$s: hovor skončil</string>
     <string name="log_card_shown">%1$s: zobrazena karta volajícího</string>
+    <string name="log_card_shown_open">%1$s: zobrazena karta volajícího — pro přijetí otevřete telefon</string>
     <string name="log_card_shown_inner">%1$s: zobrazena karta volajícího (na vnitřním displeji)</string>
     <string name="log_channels_failed">kanály %1$s: %2$s: %3$s</string>
     <string name="log_channel">kanál %1$s/%2$s „%3$s“ důležitost %4$s zamčená obrazovka %5$s</string>
@@ -81,6 +84,9 @@
     <string name="log_call_screen_failed">%1$s: obrazovka hovoru se neotevřela: %2$s</string>
     <string name="log_screen_guess">%1$s: telefon zamčený, bez přístupu k údajům o využití — otevřena obrazovka hovoru, přijmu za %2$d ms</string>
     <string name="log_screen_not_shown">obrazovka hovoru se neukázala — přijměte hovor v ní</string>
+    <string name="log_screen_not_on_cover">obrazovka hovoru se na zavřeném telefonu neukáže — přijměte otevřením víka</string>
+    <string name="log_no_usage_cover">bez přístupu k údajům o využití Flip Calls nepozná jeho obrazovku na zavřeném telefonu — přijměte otevřením víka</string>
+    <string name="note_open_to_answer">Pro přijetí otevřete telefon</string>
     <string name="log_screen_shown">%1$s: obrazovka hovoru je vidět po %2$d ms — přijímám</string>
     <string name="log_screen_first">%1$s: telefon zamčený — nejdřív otevřena obrazovka hovoru, přijmu, až se ukáže</string>
     <string name="log_card_call_gone">karta: tento hovor už neexistuje</string>

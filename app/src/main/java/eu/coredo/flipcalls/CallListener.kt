@@ -2,6 +2,8 @@ package eu.coredo.flipcalls
 
 import android.app.ActivityOptions
 import android.app.KeyguardManager
+import android.content.pm.PackageManager
+import android.telecom.TelecomManager
 import android.app.Notification
 import android.app.PendingIntent
 import android.app.Person
@@ -123,6 +125,11 @@ class CallListener : NotificationListenerService(), SensorEventListener {
     }
     private val poll = Runnable { safe { refresh() } }
     private val handled = mutableMapOf<String, Long>()  // key → postTime of calls answered / declined by us
+    // Calls (see [callId]) that Answer on our card cannot take on the closed phone: their card says to open the phone
+    // instead of offering an Answer that does nothing there (2026-12-19 08:09, a regular call: Answer pressed three
+    // times, in vain). Pruned on every refresh: apps reuse one notification key for every call.
+    private val openToAnswer = mutableSetOf<String>()
+    private var ringingKeys: Set<String> = emptySet()   // every call ringing now, ours to answer or not
     /** The ringing call being answered / declined right now: followed until that is done ([CallModel.pick]). */
     private var acting: String? = null
     private fun acted(c: Call) { if (acting == c.key) { acting = null; refresh() } }
@@ -300,6 +307,8 @@ class CallListener : NotificationListenerService(), SensorEventListener {
         // A real call ends the test: a simulated flip must never answer or end it (12-18 10:54, a call during the bench).
         if (simulated && calls.any { it.pkg != TEST_PKG }) { Prefs.setTest(this, false); simulate(null); EventLog.add(this, R.string.log_test_off) }
         handled.keys.retainAll(calls.map { it.key }.toSet())
+        openToAnswer.retainAll(calls.map(::callId).toSet())
+        ringingKeys = calls.filter { it.phase == Phase.INCOMING }.map { it.key }.toSet()
         calls.filter { it.phase == Phase.INCOMING }.forEach { ringSince.getOrPut(it.key) { android.os.SystemClock.elapsedRealtime() } }
         ringSince.keys.retainAll(calls.filter { it.phase == Phase.INCOMING }.map { it.key }.toSet())
         // Answered calls: over once nothing of theirs is left and call audio has stopped (after it had time to start).
@@ -371,14 +380,17 @@ class CallListener : NotificationListenerService(), SensorEventListener {
         val cover = true
         // Who and what the card says: an app may post the number first and the name a moment later, under the same key.
         val s = ringing.model.snapshot
+        val openOnly = callId(ringing) in openToAnswer
         val says = listOf(s.personName, s.title, s.text.takeIf { CallModel.isAccountTitle(s.title) }, CallModel.isVideo(s),
-            ringing.model.kind, ringing.model.answer != null)
+            ringing.model.kind, ringing.model.answer != null, openOnly)
         if (cur?.key != ringing.key || cur.cover != cover || says != cardSays) {
             cardSays = says
             LockscreenCalls.learn(this, ringing.pkg, ringing.sbn.notification.channelId)
-            val info = CallerCard.infoFrom(this, ringing.model, ringing.sbn.notification, true).copy(cover = cover)
+            val info = CallerCard.infoFrom(this, ringing.model, ringing.sbn.notification, true).copy(cover = cover).let {
+                if (openOnly) it.copy(canAnswer = false, note = getString(R.string.note_open_to_answer)) else it }
             CallerCard.show(this, if (cur?.key == ringing.key) info.copy(since = cur.since) else info)
-            EventLog.add(this, if (cover) R.string.log_card_shown else R.string.log_card_shown_inner, appRef(ringing.pkg))
+            EventLog.add(this, when { openOnly -> R.string.log_card_shown_open; cover -> R.string.log_card_shown
+                else -> R.string.log_card_shown_inner }, appRef(ringing.pkg))
         }
     }
 
@@ -634,13 +646,17 @@ class CallListener : NotificationListenerService(), SensorEventListener {
      * the call). No usage access: Answer [SHOW_GUESS_MS] after opening the screen. [valid] false (the flip moved, the
      * call is gone): stop and run [gone].
      */
-    private fun whenShown(c: Call, valid: () -> Boolean, gone: () -> Unit, then: () -> Unit) {
+    private fun whenShown(c: Call, valid: () -> Boolean, gone: () -> Unit, fromCard: Boolean = false, then: () -> Unit) {
         val answer = c.model.answer?.let { intentOf(c, it, decline = false) }
         val screen = screenIntent(c)
-        if (!locked() || answer?.isActivity != true || screen == null) { then(); return }
+        if ((fromCard && telecomAnswers(c)) || !locked() || answer?.isActivity != true || screen == null) { then(); return }
+        val cover = fromCard && lidClosed() == true
         showing = c.key
         fun finish() { if (showing == c.key) showing = null; if (valid()) then() else gone() }
         if (InFront.now(this, c.pkg)) { main.postDelayed({ finish() }, SHOWN_MARGIN_MS); return }
+        // On the closed phone a guess is no good: pressed with the screen not up, Answer does nothing (the dialer) or
+        // costs Telegram the microphone. Without usage access, say to open the phone instead.
+        if (cover && !InFront.allowed(this)) { showing = null; openToAnswer += callId(c); giveBack(c, Msg(R.string.log_no_usage_cover)); return }
         if (!openScreen(c, screen)) { showing = null; then(); return }   // cannot open it: answer as before
         if (!InFront.allowed(this)) {
             EventLog.add(this, R.string.log_screen_guess, appRef(c.pkg), SHOW_GUESS_MS)
@@ -657,7 +673,13 @@ class CallListener : NotificationListenerService(), SensorEventListener {
                     EventLog.add(this@CallListener, R.string.log_screen_shown, appRef(c.pkg), took)
                     main.postDelayed({ finish() }, SHOWN_MARGIN_MS)
                 } else if (took < SHOW_WAIT_MS) main.postDelayed(this, SHOW_POLL_MS)
-                else { if (showing == c.key) showing = null; giveBack(c, Msg(R.string.log_screen_not_shown)) }
+                else {
+                    if (showing == c.key) showing = null
+                    // On the closed phone the app's screen did not come up on the cover (Motorola keeps apps that are
+                    // not allowed there off it): our card comes back, saying that opening the phone answers.
+                    if (cover) { openToAnswer += callId(c); giveBack(c, Msg(R.string.log_screen_not_on_cover)) }
+                    else giveBack(c, Msg(R.string.log_screen_not_shown))
+                }
             }
         })
     }
@@ -673,14 +695,17 @@ class CallListener : NotificationListenerService(), SensorEventListener {
             if (showing == c.key) return@safe   // already waiting for its own screen: one press is enough
             acting = c.key   // no card for another ringing call until this one is picked up
             handled[c.key] = android.os.SystemClock.elapsedRealtime()   // nor ours again for it while its screen comes up
-            whenShown(c, { gen == edgeGen && (stillThe(c, Phase.INCOMING) || waiting?.key == c.key) },
-                gone = { if (gen == edgeGen) acted(c) }) {
+            // A call waiting during another call is no longer [waiting] once handled: it counts while it still rings.
+            whenShown(c, { gen == edgeGen && (stillThe(c, Phase.INCOMING) || c.key in ringingKeys) },
+                gone = { if (gen == edgeGen) acted(c) }, fromCard = true) {
+                // Not taken on the closed flip (Signal's opens a screen; the dialer's never comes up): the card comes
+                // back saying to open the phone, not with the same Answer again.
+                fun failed() { if (lidClosed() == true) openToAnswer += callId(c); giveBack(c, Msg(R.string.log_card_answer_failed)) }
                 if (answer(c, opened = false)) main.postDelayed({
-                    // Still ringing: the app's answer did not take on the closed flip (Signal's opens a screen) — bring the card back.
                     if (gen != edgeGen) return@postDelayed
-                    if (stillThe(c, Phase.INCOMING)) giveBack(c, Msg(R.string.log_card_answer_failed)) else acted(c)
+                    if (stillThe(c, Phase.INCOMING) || c.key in ringingKeys) failed() else acted(c)
                 }, VERIFY_MS)
-                else if (acting == c.key) acting = null
+                else if (gen == edgeGen && c.key in ringingKeys) failed() else if (acting == c.key) acting = null
             }
         } else decline(c)
         CallerCard.hide(this)
@@ -697,8 +722,12 @@ class CallListener : NotificationListenerService(), SensorEventListener {
             else EventLog.add(this, R.string.log_other_account, appRef(c.pkg))
             return false
         }
-        if (m.answer == null) { EventLog.add(this, R.string.log_no_answer_button, appRef(c.pkg), buttons(c.sbn.notification)); return false }
-        val ok = press(c, m.answer, Msg(if (opened) R.string.log_did_answer_open else R.string.log_did_answer_card))
+        val did = Msg(if (opened) R.string.log_did_answer_open else R.string.log_did_answer_card)
+        // From the card only: opening the flip keeps the dialer's own Answer, which works there.
+        val ok = if (!opened && telecomAnswers(c)) telecomAnswer(c, did) else {
+            if (m.answer == null) { EventLog.add(this, R.string.log_no_answer_button, appRef(c.pkg), buttons(c.sbn.notification)); return false }
+            press(c, m.answer, did)
+        }
         if (ok) answered[c.pkg] = Answered(c.key, android.os.SystemClock.elapsedRealtime(),
             intentOf(c, m.decline ?: CallModel.STYLE, decline = true))
         if (ok && !opened && lidClosed() == true) speakerSoon(c)
@@ -760,6 +789,27 @@ class CallListener : NotificationListenerService(), SensorEventListener {
         if (h == null) { EventLog.add(this, R.string.log_no_hang_up_button, appRef(c.pkg), buttons(c.sbn.notification)); return }
         press(c, h, Msg(R.string.log_did_hang_up_close))
     }
+
+    /**
+     * A regular call is answered through Android's call service when Flip Calls may ("Answer calls"): it needs no call
+     * screen, which on the closed, locked phone never comes up for the dialer (2026-12-19 08:09). Messengers' calls are
+     * not Android's calls: their own buttons as before.
+     */
+    private fun telecomAnswers(c: Call) = c.pkg in PHONE && c.phase == Phase.INCOMING &&
+        checkSelfPermission(android.Manifest.permission.ANSWER_PHONE_CALLS) == PackageManager.PERMISSION_GRANTED
+
+    private fun telecomAnswer(c: Call, what: Msg): Boolean = try {
+        @Suppress("DEPRECATION")   // still the call service's way for an app with ANSWER_PHONE_CALLS that is no dialer
+        getSystemService(TelecomManager::class.java).acceptRingingCall()
+        EventLog.add(this, R.string.log_pressed, appRef(c.pkg), what, "Telecom")
+        true
+    } catch (e: Exception) {
+        EventLog.add(this, R.string.log_press_failed, appRef(c.pkg), "Telecom", e.javaClass.simpleName)
+        false
+    }
+
+    /** One call, not its notification key: apps post every call under the same key; the dialer keeps `when` per call. */
+    private fun callId(c: Call) = "${c.key}@${c.sbn.notification.`when`}"
 
     /** Presses [which]: [CallModel.STYLE] = the CallStyle intent for the call's phase, else the button with that index. */
     private fun press(c: Call, which: Int, what: Msg, decline: Boolean = false): Boolean {
