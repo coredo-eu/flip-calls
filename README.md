@@ -91,6 +91,8 @@ should work as well, but they haven't been tested yet. Have one?
 ## Up and running in 2 minutes
 
 1. **[Download the APK](../../releases/latest)** and install it.
+   <sub>Want updates to arrive by themselves? Add `https://github.com/coredo-eu/flip-calls` to
+   [Obtainium](https://github.com/ImranR98/Obtainium): it installs Flip Calls from this page and tells you about new releases.</sub>
 2. Open Flip Calls and tap **Notification access** → allow it.
    <sub>This is how Flip Calls sees a call ringing and presses its buttons.</sub><br>
    <sub>**Android says “Restricted setting”?** That's its standard block for apps installed outside an app store. Close the
@@ -162,10 +164,11 @@ relies on Motorola's cover-screen settings. Open an issue and tell us how it goe
 </details>
 
 <details>
-<summary><b>Why isn't it on Google Play?</b></summary>
+<summary><b>Why isn't it on Google Play or F-Droid?</b></summary>
 <br>
-Not yet. For now, install the APK from <a href="../../releases/latest">Releases</a>. Updates install over the
-previous version.
+Not yet. F-Droid only takes apps that have been public for six months, so mid-2027 at the earliest. For now, install the APK
+from <a href="../../releases/latest">Releases</a>; updates install over the previous version. For automatic updates, add
+this page to <a href="https://github.com/ImranR98/Obtainium">Obtainium</a>.
 </details>
 
 ## Privacy
