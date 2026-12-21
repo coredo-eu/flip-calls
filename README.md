@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="docs/images/hero.png" alt="Flip Calls: open the flip to answer a WhatsApp, Telegram or Signal call, close it to hang up" width="100%">
+  <img src="docs/images/hero.png" alt="Flip Calls: open the flip to answer a WhatsApp, Telegram, Signal or Viber call, close it to hang up" width="100%">
 </p>
 
 <h1 align="center">Flip Calls</h1>
 
 <p align="center">
-  <b>Your razr answers phone calls when you flip it open.<br>Now it does the same for WhatsApp, Telegram and Signal.</b>
+  <b>Your razr answers phone calls when you flip it open.<br>Now it does the same for WhatsApp, Telegram, Signal and Viber.</b>
 </p>
 
 <p align="center">

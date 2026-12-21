@@ -1,4 +1,4 @@
-<p>Your Motorola razr answers phone calls when you flip it open. <b>Flip Calls does the same for WhatsApp, Telegram and Signal.</b></p>
+<p>Your Motorola razr answers phone calls when you flip it open. <b>Flip Calls does the same for WhatsApp, Telegram, Signal and Viber.</b></p>
 
 <ul>
 <li><b>Flip open → answered.</b> A ringing messenger call is picked up as you open the phone.</li>
