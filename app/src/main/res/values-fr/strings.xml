@@ -81,6 +81,7 @@
     <string name="log_never_accepted">l\'appli n\'a jamais accepté l\'appel</string>
     <string name="log_card_answer_failed">réponse depuis la fiche impossible — ouvrez le clapet</string>
     <string name="log_opened_call_screen">%1$s&#160;: clapet ouvert — écran d\'appel ouvert</string>
+    <string name="log_opened_call_screen_cover">%1$s : appel pris téléphone fermé — écran d\'appel ouvert sur l\'écran externe</string>
     <string name="log_call_screen_failed">%1$s&#160;: l\'écran d\'appel ne s\'est pas ouvert&#160;: %2$s</string>
     <string name="log_screen_guess">%1$s : téléphone verrouillé, sans accès aux données d\'utilisation — son écran d\'appel ouvert, réponse dans %2$d ms</string>
     <string name="log_screen_not_shown">son écran d\'appel ne s\'est pas affiché — répondez-y</string>
@@ -123,7 +124,7 @@
     <string name="log_lockscreen_failed">impossible de masquer les appels sur l\'écran de verrouillage (%1$s)&#160;: une association «&#160;appareil compagnon&#160;» est nécessaire — adb shell cmd companiondevice associate 0 eu.coredo.flipcalls 02:00:00:00:F1:1C</string>
     <string name="app_tagline">Ouvrez pour répondre · fermez pour raccrocher</string>
     <string name="status_ready">Prêt</string>
-    <string name="status_ready_sub">Surveille les appels WhatsApp, Telegram et Signal</string>
+    <string name="status_ready_sub">Surveille les appels WhatsApp, Telegram, Signal et Viber</string>
     <string name="status_setup">Presque prêt</string>
     <string name="status_setup_sub">Autorisez l\'accès aux notifications&#160;: Flip Calls appuie sur les boutons d\'appel dans les notifications des messageries.</string>
     <string name="status_no_hinge">Ce téléphone n\'a pas de capteur de charnière&#160;: Flip Calls nécessite un téléphone à clapet.</string>
@@ -137,7 +138,7 @@
     <string name="section_closed">Téléphone fermé</string>
     <string name="section_more">Autres</string>
     <string name="section_log">Journal</string>
-    <string name="desc_answer">Un appel WhatsApp, Telegram ou Signal est décroché dès que vous ouvrez le téléphone.</string>
+    <string name="desc_answer">Un appel WhatsApp, Telegram, Signal ou Viber est décroché dès que vous ouvrez le téléphone.</string>
     <string name="desc_hang_up">Fermer le téléphone met fin à l\'appel. Le fermer pendant la sonnerie refuse l\'appel.</string>
     <string name="desc_keep">Pas sur haut-parleur, Bluetooth, casque, audio USB ou Android Auto, ni en appel vidéo.</string>
     <string name="desc_card">Nom, photo et Répondre / Refuser sur l\'écran externe, sans déverrouiller.</string>

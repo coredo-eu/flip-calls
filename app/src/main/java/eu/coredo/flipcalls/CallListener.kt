@@ -65,6 +65,9 @@ class CallListener : NotificationListenerService(), SensorEventListener {
             "org.telegram.messenger.web" to "Telegram",
             "org.thunderdog.challegram" to "Telegram X",
             "org.thoughtcrime.securesms" to "Signal",
+            // Viber 29.10 (2026-12-21) posts its calls as Notification.CallStyle (forIncomingCall / forOngoingCall in its
+            // code), which is read without knowing the app; not yet seen on a real Viber call.
+            "com.viber.voip" to "Viber",
         )
         val APPS: Set<String> = BRANDS.keys + PHONE
         private const val EXTRA_CALL_TYPE = "android.callType"
@@ -130,6 +133,10 @@ class CallListener : NotificationListenerService(), SensorEventListener {
     // times, in vain). Pruned on every refresh: apps reuse one notification key for every call.
     private val openToAnswer = mutableSetOf<String>()
     private var ringingKeys: Set<String> = emptySet()   // every call ringing now, ours to answer or not
+    // The app whose call was just answered from our card: once it is a call in progress, its own call screen is opened
+    // on the cover, so the closed phone shows that the call is on (2026-12-21: answered at 09:00:41, the cover went
+    // back to the clock and it was not clear the call had been picked up).
+    private var answeredFromCard: String? = null
     /** The ringing call being answered / declined right now: followed until that is done ([CallModel.pick]). */
     private var acting: String? = null
     private fun acted(c: Call) { if (acting == c.key) { acting = null; refresh() } }
@@ -145,7 +152,9 @@ class CallListener : NotificationListenerService(), SensorEventListener {
      *    (VoIPActionsReceiver DECLINE_CALL → declineIncomingCall).
      * Dropped when the answer did not take ([giveBack]) or once call audio is over.
      */
-    private data class Answered(val key: String, val at: Long, val end: PendingIntent?)
+    // [talked]: its call in progress has been seen. Once that is gone the call is over, settle time or not: a new call of
+    // the app a few seconds later is a new call, not a repost of this one (2026-12-21, s_blink then s_two_ringing_open).
+    private data class Answered(val key: String, val at: Long, val end: PendingIntent?, val talked: Boolean = false)
     private val answered = mutableMapOf<String, Answered>()
     private val ringSince = mutableMapOf<String, Long>()   // key → when first seen ringing (elapsed)
     private fun ringAge(c: Call) = android.os.SystemClock.elapsedRealtime() - (ringSince[c.key] ?: android.os.SystemClock.elapsedRealtime())
@@ -311,9 +320,12 @@ class CallListener : NotificationListenerService(), SensorEventListener {
         ringingKeys = calls.filter { it.phase == Phase.INCOMING }.map { it.key }.toSet()
         calls.filter { it.phase == Phase.INCOMING }.forEach { ringSince.getOrPut(it.key) { android.os.SystemClock.elapsedRealtime() } }
         ringSince.keys.retainAll(calls.filter { it.phase == Phase.INCOMING }.map { it.key }.toSet())
-        // Answered calls: over once nothing of theirs is left and call audio has stopped (after it had time to start).
-        answered.entries.removeIf { (pkg, a) ->
-            age(a) > ANSWERED_MAX_MS || (calls.none { it.pkg == pkg } && age(a) > ORPHAN_SETTLE_MS && !audio) }
+        // Answered calls: over once nothing of theirs is left and call audio has stopped (after it had time to start),
+        // or at once when their call in progress was seen and is gone.
+        answered.entries.forEach { e -> if (!e.value.talked && calls.any { it.pkg == e.key && it.phase == Phase.ONGOING })
+            e.setValue(e.value.copy(talked = true)) }
+        answered.entries.removeIf { (pkg, a) -> age(a) > ANSWERED_MAX_MS ||
+            (calls.none { it.pkg == pkg } && (a.talked || (age(a) > ORPHAN_SETTLE_MS && !audio))) }
         orphan = answered.entries.firstOrNull { (pkg, a) -> calls.none { it.pkg == pkg } && a.end != null &&
             (audio || age(a) <= ORPHAN_SETTLE_MS) }?.toPair()
 
@@ -337,8 +349,13 @@ class CallListener : NotificationListenerService(), SensorEventListener {
                     fmt(angle), buttons(n), if (next.model.snapshot.callStyleType != null) ", CallStyle" else "")
                 seen = if (prev?.phase == Phase.INCOMING && next.phase == Phase.ONGOING && prev.pkg == next.pkg)
                     FlipPolicy.answered(seen, lid()) else FlipPolicy.start(lid())
+                if (next.phase == Phase.ONGOING && next.pkg == answeredFromCard) {
+                    answeredFromCard = null
+                    if (lidClosed() == true) main.post { showCallScreen(R.string.log_opened_call_screen_cover, onCover = true) }
+                }
             }
         }
+        if (next == null) answeredFromCard = null
         if (next == null && prev != null && orphan?.first == prev.pkg) seen = FlipPolicy.answered(seen, lid())
         if (next == null && orphan == null) { seen = FlipPolicy.Seen(); routes.clear(); releaseSpeaker() }
         val talking = next?.phase == Phase.ONGOING || (next == null && orphan != null)
@@ -613,20 +630,24 @@ class CallListener : NotificationListenerService(), SensorEventListener {
     // ---- actions ------------------------------------------------------------------------------------------------
 
     /** Opens the calling app's own call screen (its notification's full-screen or tap action), over the lock screen. */
-    private fun showCallScreen() {
+    private fun showCallScreen(what: Int = R.string.log_opened_call_screen, onCover: Boolean = false) {
         val c = call ?: return
         val intent = screenIntent(c) ?: return
-        if (openScreen(c, intent)) EventLog.add(this, R.string.log_opened_call_screen, appRef(c.pkg))
+        if (openScreen(c, intent, onCover)) EventLog.add(this, what, appRef(c.pkg))
     }
 
     /** The app's own call screen: its full-screen intent, else its tap action. */
     private fun screenIntent(c: Call): PendingIntent? = c.sbn.notification.let { it.fullScreenIntent ?: it.contentIntent }
 
-    private fun openScreen(c: Call, intent: PendingIntent): Boolean = try {
-        val options = if (Build.VERSION.SDK_INT >= 34) ActivityOptions.makeBasic().setPendingIntentBackgroundActivityStartMode(
+    private fun openScreen(c: Call, intent: PendingIntent, onCover: Boolean = false): Boolean = try {
+        val o = ActivityOptions.makeBasic()
+        if (Build.VERSION.SDK_INT >= 34) o.setPendingIntentBackgroundActivityStartMode(
             if (Build.VERSION.SDK_INT >= 36) ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOW_ALWAYS
-            else @Suppress("DEPRECATION") ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED).toBundle() else null
-        intent.send(this, 0, null, null, null, null, options)
+            else @Suppress("DEPRECATION") ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
+        // On the closed phone the cover, named: left to Android the screen goes to the inner display, which is off,
+        // and the start is dropped ("Cannot launch … on default display", 2026-12-21).
+        if (onCover) coverDisplayId()?.let { o.setLaunchDisplayId(it) }
+        intent.send(this, 0, null, null, null, null, o.toBundle())
         true
     } catch (e: Exception) {
         EventLog.add(this, R.string.log_call_screen_failed, appRef(c.pkg), e.javaClass.simpleName)
@@ -634,6 +655,10 @@ class CallListener : NotificationListenerService(), SensorEventListener {
     }
 
     private fun locked() = getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true
+
+    /** The cover display: the one that is not the inner (default) display. */
+    private fun coverDisplayId(): Int? = getSystemService(DisplayManager::class.java)?.displays
+        ?.firstOrNull { it.displayId != Display.DEFAULT_DISPLAY }?.displayId
 
     /** The call whose own screen we wait for before pressing Answer (one wait per call). */
     private var showing: String? = null
@@ -701,7 +726,7 @@ class CallListener : NotificationListenerService(), SensorEventListener {
                 // Not taken on the closed flip (Signal's opens a screen; the dialer's never comes up): the card comes
                 // back saying to open the phone, not with the same Answer again.
                 fun failed() { if (lidClosed() == true) openToAnswer += callId(c); giveBack(c, Msg(R.string.log_card_answer_failed)) }
-                if (answer(c, opened = false)) main.postDelayed({
+                if (answer(c, opened = false).also { if (it) answeredFromCard = c.pkg }) main.postDelayed({
                     if (gen != edgeGen) return@postDelayed
                     if (stillThe(c, Phase.INCOMING) || c.key in ringingKeys) failed() else acted(c)
                 }, VERIFY_MS)

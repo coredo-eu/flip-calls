@@ -78,6 +78,7 @@ No root, no accessibility service, no account. Install it, allow what the app as
 | **Signal** | ✓ | ✓ |
 | **Phone** (regular calls) | Motorola already does this | ✓ |
 | Telegram X | should work, untested | should work, untested |
+| Viber | should work, untested (its calls use Android's standard call notification) | should work, untested |
 
 Multiple accounts are supported. Calls are recognised mainly by their structure rather than their text, so the
 messenger's language is not a problem. The app itself speaks **English, Čeština, Deutsch, Español, Français, Italiano, Polski,
@@ -138,7 +139,7 @@ checks things while a call is ringing or going on.
 <details>
 <summary><b>Can it read my messages?</b></summary>
 <br>
-It looks at notifications from WhatsApp, Telegram, Signal and the Phone app only, and ignores everything else on
+It looks at notifications from WhatsApp, Telegram, Signal, Viber and the Phone app only, and ignores everything else on
 arrival. It has <b>no internet permission</b>, so nothing can leave your phone. Its small on-device log records
 the app, the flip angle and which button was pressed, never names or message text.
 </details>
@@ -232,5 +233,5 @@ SHOTS=/tmp/shots tools/flipcheck.sh <serial>    # also saves screenshots
 
 Free and open source under [GPL-3.0](LICENSE).
 
-<sub>Not affiliated with Motorola, WhatsApp, Telegram or Signal; their names are used only to say which apps Flip
+<sub>Not affiliated with Motorola, WhatsApp, Telegram, Signal or Viber; their names are used only to say which apps Flip
 Calls works with. Names in the screenshots are made up; portraits from <a href="https://www.pexels.com/license/">Pexels</a>.</sub>

@@ -81,6 +81,7 @@
     <string name="log_never_accepted">aplikacja nigdy nie przyjęła połączenia</string>
     <string name="log_card_answer_failed">odebranie z karty się nie udało — otwórz klapkę</string>
     <string name="log_opened_call_screen">%1$s: klapka otwarta — otwarto ekran połączenia</string>
+    <string name="log_opened_call_screen_cover">%1$s: odebrano na zamkniętym telefonie — ekran połączenia otwarty na zewnętrznym wyświetlaczu</string>
     <string name="log_call_screen_failed">%1$s: ekran połączenia się nie otworzył: %2$s</string>
     <string name="log_screen_guess">%1$s: telefon zablokowany, bez dostępu do danych o użyciu — otwarto ekran połączenia, odbiorę za %2$d ms</string>
     <string name="log_screen_not_shown">ekran połączenia się nie pokazał — odbierz tam</string>
@@ -123,7 +124,7 @@
     <string name="log_lockscreen_failed">nie można ukryć połączeń na ekranie blokady (%1$s): potrzebne jest powiązanie jako „urządzenie towarzyszące” — adb shell cmd companiondevice associate 0 eu.coredo.flipcalls 02:00:00:00:F1:1C</string>
     <string name="app_tagline">Otwórz – odbierz · zamknij – rozłącz</string>
     <string name="status_ready">Gotowe</string>
-    <string name="status_ready_sub">Obsługuje połączenia: WhatsApp, Telegram, Signal</string>
+    <string name="status_ready_sub">Obsługuje połączenia: WhatsApp, Telegram, Signal, Viber</string>
     <string name="status_setup">Prawie gotowe</string>
     <string name="status_setup_sub">Zezwól na dostęp do powiadomień: Flip Calls naciska przyciski połączeń w powiadomieniach komunikatorów.</string>
     <string name="status_no_hinge">Ten telefon nie ma czujnika zawiasu: Flip Calls wymaga telefonu z klapką.</string>
@@ -137,7 +138,7 @@
     <string name="section_closed">Zamknięty telefon</string>
     <string name="section_more">Więcej</string>
     <string name="section_log">Dziennik</string>
-    <string name="desc_answer">Dzwoniące połączenie z WhatsApp, Telegram lub Signal zostaje odebrane po otwarciu telefonu.</string>
+    <string name="desc_answer">Dzwoniące połączenie z WhatsApp, Telegram, Signal lub Viber zostaje odebrane po otwarciu telefonu.</string>
     <string name="desc_hang_up">Zamknięcie telefonu kończy rozmowę. Zamknięcie podczas dzwonienia odrzuca połączenie.</string>
     <string name="desc_keep">Nie na głośniku, Bluetooth, słuchawkach, audio USB ani Android Auto i nie w rozmowach wideo.</string>
     <string name="desc_card">Imię, zdjęcie i Odbierz / Odrzuć na ekranie zewnętrznym, bez odblokowywania.</string>

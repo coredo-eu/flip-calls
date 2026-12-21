@@ -1,0 +1,3 @@
+After Answer on the cover card of the closed phone, the calling app's own call screen opens on the cover, so you can see that the call is on.
+Viber: its calls are recognised, as it uses Android's standard call notification. Not yet tested on a real Viber call.
+A new call from the same app a few seconds after a short call is no longer taken for the previous one.

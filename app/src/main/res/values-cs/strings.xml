@@ -81,6 +81,7 @@
     <string name="log_never_accepted">aplikace hovor nikdy nepřijala</string>
     <string name="log_card_answer_failed">příjem z karty selhal — otevřete víko</string>
     <string name="log_opened_call_screen">%1$s: víko otevřeno — otevřena obrazovka hovoru</string>
+    <string name="log_opened_call_screen_cover">%1$s: přijato na zavřeném telefonu — obrazovka hovoru otevřena na vnějším displeji</string>
     <string name="log_call_screen_failed">%1$s: obrazovka hovoru se neotevřela: %2$s</string>
     <string name="log_screen_guess">%1$s: telefon zamčený, bez přístupu k údajům o využití — otevřena obrazovka hovoru, přijmu za %2$d ms</string>
     <string name="log_screen_not_shown">obrazovka hovoru se neukázala — přijměte hovor v ní</string>
@@ -123,7 +124,7 @@
     <string name="log_lockscreen_failed">nelze skrýt hovory na zamčené obrazovce (%1$s): je potřeba spárování „doprovodného zařízení“ — adb shell cmd companiondevice associate 0 eu.coredo.flipcalls 02:00:00:00:F1:1C</string>
     <string name="app_tagline">Otevřít – přijmout · zavřít – zavěsit</string>
     <string name="status_ready">Připraveno</string>
-    <string name="status_ready_sub">Sleduje hovory z WhatsAppu, Telegramu a Signalu</string>
+    <string name="status_ready_sub">Sleduje hovory z WhatsAppu, Telegramu, Signalu a Viberu</string>
     <string name="status_setup">Skoro hotovo</string>
     <string name="status_setup_sub">Povolte přístup k oznámením: Flip Calls mačká tlačítka hovorů v oznámeních aplikací.</string>
     <string name="status_no_hinge">Tento telefon nemá senzor víka: Flip Calls potřebuje véčko.</string>
@@ -137,7 +138,7 @@
     <string name="section_closed">Zavřený telefon</string>
     <string name="section_more">Další</string>
     <string name="section_log">Protokol</string>
-    <string name="desc_answer">Hovor z WhatsAppu, Telegramu nebo Signalu se přijme po otevření telefonu.</string>
+    <string name="desc_answer">Hovor z WhatsAppu, Telegramu, Signalu nebo Viberu se přijme po otevření telefonu.</string>
     <string name="desc_hang_up">Zavřením telefonu se hovor ukončí. Zavřením při vyzvánění se hovor odmítne.</string>
     <string name="desc_keep">Ne při hlasitém odposlechu, na Bluetooth, sluchátkách, USB audiu ani v Android Auto, a ne při videohovorech.</string>
     <string name="desc_card">Jméno, fotka a Přijmout / Odmítnout na vnějším displeji, bez odemykání.</string>

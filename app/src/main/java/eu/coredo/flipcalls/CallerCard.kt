@@ -72,6 +72,7 @@ object CallerCard {
         pkg.startsWith("org.thoughtcrime") -> 0xFF3A76F0.toInt()
         pkg.startsWith("org.telegram") -> 0xFF2AABEE.toInt()
         pkg.startsWith("com.whatsapp") -> 0xFF25D366.toInt()
+        pkg == "com.viber.voip" -> 0xFF7360F2.toInt()
         pkg in CallListener.PHONE -> 0xFF1A73E8.toInt()
         else -> 0xFF1E88E5.toInt()
     }

@@ -81,6 +81,7 @@
     <string name="log_never_accepted">приложение так и не приняло звонок</string>
     <string name="log_card_answer_failed">ответ с карточки не прошёл — откройте крышку</string>
     <string name="log_opened_call_screen">%1$s: крышка открыта — открыл экран звонка</string>
+    <string name="log_opened_call_screen_cover">%1$s: принят на закрытом телефоне — его экран звонка открыт на внешнем экране</string>
     <string name="log_call_screen_failed">%1$s: экран звонка не открылся: %2$s</string>
     <string name="log_screen_guess">%1$s: телефон заблокирован, нет доступа к истории использования — открыт экран звонка, отвечу через %2$d мс</string>
     <string name="log_screen_not_shown">экран звонка не появился — ответьте в нём</string>
@@ -123,7 +124,7 @@
     <string name="log_lockscreen_failed">не могу скрыть звонки с экрана блокировки (%1$s): нужна привязка «сопутствующего устройства» — adb shell cmd companiondevice associate 0 eu.coredo.flipcalls 02:00:00:00:F1:1C</string>
     <string name="app_tagline">Открыл — ответил · закрыл — завершил</string>
     <string name="status_ready">Работает</string>
-    <string name="status_ready_sub">Следит за звонками WhatsApp, Telegram и Signal</string>
+    <string name="status_ready_sub">Следит за звонками WhatsApp, Telegram, Signal и Viber</string>
     <string name="status_setup">Почти готово</string>
     <string name="status_setup_sub">Дайте доступ к уведомлениям: Flip Calls нажимает кнопки звонка в уведомлениях мессенджеров.</string>
     <string name="status_no_hinge">На этом телефоне нет датчика крышки: Flip Calls нужна раскладушка.</string>
@@ -137,7 +138,7 @@
     <string name="section_closed">Закрытый телефон</string>
     <string name="section_more">Ещё</string>
     <string name="section_log">Журнал</string>
-    <string name="desc_answer">Звонок WhatsApp, Telegram или Signal принимается, когда открываешь телефон.</string>
+    <string name="desc_answer">Звонок WhatsApp, Telegram, Signal или Viber принимается, когда открываешь телефон.</string>
     <string name="desc_hang_up">Закрыл во время разговора — звонок завершён. Закрыл, пока звонит, — отклонён.</string>
     <string name="desc_keep">Не на громкой связи, Bluetooth, гарнитуре, USB, в Android Auto и не в видеозвонках.</string>
     <string name="desc_card">Имя, фото и кнопки «Ответить» / «Отклонить» на внешнем экране, без разблокировки.</string>

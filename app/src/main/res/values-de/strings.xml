@@ -81,6 +81,7 @@
     <string name="log_never_accepted">die App hat den Anruf nie angenommen</string>
     <string name="log_card_answer_failed">Annahme über die Karte fehlgeschlagen — Klappe öffnen</string>
     <string name="log_opened_call_screen">%1$s: Klappe offen — Anrufbildschirm geöffnet</string>
+    <string name="log_opened_call_screen_cover">%1$s: auf dem geschlossenen Telefon angenommen — Anrufbildschirm auf dem Außendisplay geöffnet</string>
     <string name="log_call_screen_failed">%1$s: Anrufbildschirm hat sich nicht geöffnet: %2$s</string>
     <string name="log_screen_guess">%1$s: Telefon gesperrt, kein Zugriff auf Nutzungsdaten — Anrufbildschirm geöffnet, Annehmen in %2$d ms</string>
     <string name="log_screen_not_shown">der Anrufbildschirm kam nicht — dort annehmen</string>
@@ -123,7 +124,7 @@
     <string name="log_lockscreen_failed">Anrufe können nicht vom Sperrbildschirm ausgeblendet werden (%1$s): Es ist eine Zuordnung als „Begleitgerät“ nötig — adb shell cmd companiondevice associate 0 eu.coredo.flipcalls 02:00:00:00:F1:1C</string>
     <string name="app_tagline">Öffnen – annehmen · schließen – auflegen</string>
     <string name="status_ready">Bereit</string>
-    <string name="status_ready_sub">Überwacht Anrufe von WhatsApp, Telegram und Signal</string>
+    <string name="status_ready_sub">Überwacht Anrufe von WhatsApp, Telegram, Signal und Viber</string>
     <string name="status_setup">Fast fertig</string>
     <string name="status_setup_sub">Zugriff auf Benachrichtigungen erlauben: Flip Calls drückt die Anruftasten in den Benachrichtigungen der Messenger.</string>
     <string name="status_no_hinge">Dieses Telefon hat keinen Scharniersensor: Flip Calls braucht ein Klapphandy.</string>
@@ -137,7 +138,7 @@
     <string name="section_closed">Geschlossenes Telefon</string>
     <string name="section_more">Mehr</string>
     <string name="section_log">Protokoll</string>
-    <string name="desc_answer">Ein klingelnder Anruf von WhatsApp, Telegram oder Signal wird beim Öffnen des Telefons angenommen.</string>
+    <string name="desc_answer">Ein klingelnder Anruf von WhatsApp, Telegram, Signal oder Viber wird beim Öffnen des Telefons angenommen.</string>
     <string name="desc_hang_up">Beim Schließen wird das Gespräch beendet. Beim Schließen während des Klingelns wird der Anruf abgelehnt.</string>
     <string name="desc_keep">Nicht bei Lautsprecher, Bluetooth, Headset, USB-Audio oder Android Auto und nicht bei Videoanrufen.</string>
     <string name="desc_card">Name, Foto und Annehmen / Ablehnen auf dem Außendisplay, ohne Entsperren.</string>

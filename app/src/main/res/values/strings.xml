@@ -82,6 +82,7 @@
     <string name="log_never_accepted">the app never accepted the call</string>
     <string name="log_card_answer_failed">answer from the card failed — open the flip</string>
     <string name="log_opened_call_screen">%1$s: flip open — opened the call screen</string>
+    <string name="log_opened_call_screen_cover">%1$s: answered on the closed phone — opened its call screen on the cover</string>
     <string name="log_call_screen_failed">%1$s: call screen did not open: %2$s</string>
     <string name="log_screen_guess">%1$s: phone locked, no usage access — opened its call screen, Answer in %2$d ms</string>
     <string name="log_screen_not_shown">its call screen did not come up — answer it there</string>
@@ -124,7 +125,7 @@
     <string name="log_lockscreen_failed">cannot hide calls from the lock screen (%1$s): a \"companion device\" association is needed — adb shell cmd companiondevice associate 0 eu.coredo.flipcalls 02:00:00:00:F1:1C</string>
     <string name="app_tagline">Open to answer · close to hang up</string>
     <string name="status_ready">Ready</string>
-    <string name="status_ready_sub">Watching calls from WhatsApp, Telegram and Signal</string>
+    <string name="status_ready_sub">Watching calls from WhatsApp, Telegram, Signal and Viber</string>
     <string name="status_setup">Almost ready</string>
     <string name="status_setup_sub">Allow notification access: Flip Calls presses the call buttons in the messengers\' notifications.</string>
     <string name="status_no_hinge">No hinge sensor on this phone: Flip Calls needs a flip phone.</string>
@@ -138,7 +139,7 @@
     <string name="section_closed">Closed phone</string>
     <string name="section_more">More</string>
     <string name="section_log">Log</string>
-    <string name="desc_answer">A ringing WhatsApp, Telegram or Signal call is answered as you open the phone.</string>
+    <string name="desc_answer">A ringing WhatsApp, Telegram, Signal or Viber call is answered as you open the phone.</string>
     <string name="desc_hang_up">Closing the phone ends the call. Closing it while it rings declines the call.</string>
     <string name="desc_keep">Not on speaker, Bluetooth, a headset, USB audio or Android Auto, and not in video calls.</string>
     <string name="desc_card">Name, photo and Answer / Decline on the cover screen, without unlocking.</string>

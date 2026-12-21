@@ -23,6 +23,7 @@
         <package android:name="org.telegram.messenger.web" />
         <package android:name="org.thunderdog.challegram" />
         <package android:name="org.thoughtcrime.securesms" />
+        <package android:name="com.viber.voip" />
         <package android:name="com.google.android.dialer" />
         <package android:name="com.android.dialer" />
         <package android:name="com.motorola.dialer" />

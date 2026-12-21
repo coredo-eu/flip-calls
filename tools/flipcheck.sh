@@ -7,6 +7,8 @@
 D="$1"; shift
 A="adb -s $D"
 SHOTS="${SHOTS:-}"
+# A large log, or a long scenario loses its own mark (after a reboot the phone keeps only 256 KiB: o_unfold_mic 12-21).
+$A logcat -G 16M >/dev/null 2>&1
 COVER_ID=$($A shell dumpsys SurfaceFlinger --display-id 2>/dev/null | awk 'NR==2{print $2}')
 pass=0; fail=0; failed=()
 
@@ -190,6 +192,15 @@ s_card_mic(){ # (locked closed phone) Answer on our cover card for an app whose 
     { ! since | grep -q "mic FGS DENIED" || { echo "    ✗ the app was refused the microphone (Telegram would crash)"; false; }; } &&
     { [ "$(since | grep -c 'Test: showed the caller card')" = 1 ] || { echo "    ✗ our card came back while waiting"; false; }; }
   local r=$?; $A shell appops set eu.coredo.flipcalls.testcaller USE_FULL_SCREEN_INTENT allow; return $r; }
+s_card_own_screen(){ # (closed phone) Answer on our cover card: once the call is in progress, the app's own call screen
+  # comes up on the cover, so it is clear the call is on (12-21 09:00: answered, and the cover went back to the clock)
+  fc ring --es style callstyle --ez ownscreen true
+  expect "Test: showed the caller card" && sleep 2.5 && $A shell "log -t FlipCheck card-answer" && $A shell input -d 1 tap 789 728 &&
+    expect "Test: answered from the card" 6 && expect "Test: answered on the closed phone — opened its call screen on the cover" 6 &&
+    { for _ in $(seq 1 16); do since | sed -n '/card-answer/,$p' | grep -q "own call screen shown" && break; sleep 0.25; done
+      since | sed -n '/card-answer/,$p' | grep -q "own call screen shown" || { echo "    ✗ the app's own call screen did not come up after Answer"; false; }; } &&
+    shot "$COVER_ID" own_screen; }
+
 s_card_open_hint(){ # (locked closed phone) Answer on our card for an app whose screen cannot come up on the cover (not
   # allowed there, as the dialer is not): nothing pressed, the card comes back saying to open the phone, its button
   # does nothing; the next call (same notification key) has Answer again (12-19 08:09)
@@ -244,7 +255,7 @@ s_channel_returns(){ # WhatsApp 12-18 10:54: channel deleted while hidden, made 
   fc nochannel; sleep 0.5; pref caller_card false; resync; fc channel; sleep 1.5; v=$(vis); pref caller_card true; resync
   [ "$v" = "-1000" ] || { echo "    ✗ hiding over: visibility $v, still hidden"; return 1; }; }
 
-ALL="s_unlocked_single s_channel_returns s_signal_like s_telegram_like s_whatsapp_plain s_close_declines s_open_fail_then_close s_retry s_gives_back s_answer_off s_caller_hangs_up s_answered_elsewhere s_card_buttons s_card_decline s_two_calls s_back_to_back s_no_ongoing s_repost_after_answer s_half_open s_wobble_answer s_speaker_call s_blink s_two_ringing_open s_two_ringing_close s_late_name s_video_earpiece s_card_mic s_card_open_hint"
+ALL="s_unlocked_single s_channel_returns s_signal_like s_telegram_like s_whatsapp_plain s_close_declines s_open_fail_then_close s_retry s_gives_back s_answer_off s_caller_hangs_up s_answered_elsewhere s_card_buttons s_card_decline s_two_calls s_back_to_back s_no_ongoing s_repost_after_answer s_half_open s_wobble_answer s_speaker_call s_blink s_two_ringing_open s_two_ringing_close s_late_name s_video_earpiece s_card_mic s_card_open_hint s_card_own_screen"
 # The scenarios move a simulated flip; on a physically open phone they would put the cover screen on the inner one.
 OPEN_ALL="s_open_nothing o_ring_heads_up o_ring_own_screen o_caller_hangs_up o_answered_elsewhere o_repost o_close_declines o_close_hangs_up o_simulated_closed o_locked_heads_up o_locked_own_screen o_locked_mic o_wake_mic o_unfold_mic"
 if physically_open; then OPEN=1; set -- ${@:-$OPEN_ALL}
