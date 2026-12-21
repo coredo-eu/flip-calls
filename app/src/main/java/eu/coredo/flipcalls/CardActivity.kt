@@ -31,7 +31,8 @@ import java.lang.ref.WeakReference
 
 /**
  * Full-screen incoming-call screen over the lock screen, made for the razr cover display (1080×1272 px, cameras
- * cutting into the bottom-right corner) and still fine on the main display.
+ * cutting into the bottom-right corner; the whole display, see moto_cli_fullscreen_mode in the manifest) and still fine on
+ * the main display.
  *
  * - The caller's photo as a crisp round avatar (never enlarged more than 1.6×) on a calm gradient in the photo's
  *   main colour; initials on the app's colour without a photo. Only a really big photo fills the whole screen.
@@ -57,6 +58,15 @@ class CardActivity : Activity() {
             timer?.text = "%d:%02d".format(s / 60, s % 60)
             timer?.postDelayed(this, 1000)
         }
+    }
+
+    // The app's own language (Android's per-app language): Motorola leaves it out of windows on the cover display,
+    // so the card would speak the phone's language while the rest of the app speaks the chosen one.
+    override fun attachBaseContext(base: android.content.Context) {
+        val chosen = if (android.os.Build.VERSION.SDK_INT < 33) null   // per-app languages came with Android 13
+            else base.getSystemService(android.app.LocaleManager::class.java)?.applicationLocales
+        super.attachBaseContext(if (chosen == null || chosen.isEmpty) base else
+            base.createConfigurationContext(android.content.res.Configuration(base.resources.configuration).apply { setLocales(chosen) }))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -286,40 +296,28 @@ class CardActivity : Activity() {
         root.setOnApplyWindowInsetsListener { _, insets ->
             val bars = insets.getInsets(WindowInsets.Type.systemBars())
             val pad = dp(if (small) 18f else 28f)
-            val w = root.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
             val h = root.height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
-            val cut: Rect? = insets.displayCutout?.boundingRectBottom?.takeIf { !it.isEmpty }
-            val bottomSafe = maxOf(bars.bottom, pad)
+            // The razr cover display: the cameras cut into its bottom, so everything stays above them.
+            val cut: Rect? = insets.displayCutout?.boundingRectBottom?.takeIf { !it.isEmpty } ?: coverCameras(root)
+            val bottomSafe = maxOf(bars.bottom, pad, cut?.let { h - it.top + dp(8f) } ?: 0)
 
             (top.layoutParams as FrameLayout.LayoutParams).setMargins(pad, maxOf(bars.top, pad), pad, 0)
 
             val bp = buttons.layoutParams as FrameLayout.LayoutParams
             val cp = caller.layoutParams as FrameLayout.LayoutParams
             val gap = dp(if (small) 22f else 40f)
-            if (cut != null && cut.left > w / 4) {
-                // Cover display: cameras in the bottom-right corner. Buttons go into the free strip on their left,
-                // the caller block sits above the cameras.
-                val strip = cut.left - pad
-                bp.setMargins(pad, 0, 0, bottomSafe)
-                buttons.layoutParams = bp
-                for (i in 0 until buttons.childCount) (buttons.getChildAt(i).layoutParams as LinearLayout.LayoutParams).apply {
-                    width = minOf(btn + dp(24f), strip / 2); marginEnd = 0
-                }
-                cp.setMargins(pad, 0, pad, h - cut.top + dp(10f))
-            } else {
-                // Main display (or no cut-out): buttons spread across the bottom, caller block above them.
-                bp.width = -1
-                bp.setMargins(pad, 0, pad, bottomSafe + dp(12f))
-                (bp as FrameLayout.LayoutParams).gravity = Gravity.BOTTOM
-                for (i in 0 until buttons.childCount) (buttons.getChildAt(i).layoutParams as LinearLayout.LayoutParams).apply {
-                    width = 0; weight = 1f
-                }
-                cp.setMargins(pad, 0, pad, bottomSafe + btn + dp(12f + 26f) + gap)
-                // Centred in the space between the app badge and the buttons, not pressed onto the buttons.
-                cp.topMargin = maxOf(bars.top, pad) + dp(34f) + dp(if (small) 8f else 16f)
-                cp.bottomMargin = bottomSafe + btn + dp(12f + 26f) + dp(if (small) 8f else 16f)
-                cp.gravity = Gravity.CENTER
+            // Buttons spread across the bottom, caller block above them.
+            bp.width = -1
+            bp.setMargins(pad, 0, pad, bottomSafe + dp(12f))
+            bp.gravity = Gravity.BOTTOM
+            for (i in 0 until buttons.childCount) (buttons.getChildAt(i).layoutParams as LinearLayout.LayoutParams).apply {
+                width = 0; weight = 1f
             }
+            cp.setMargins(pad, 0, pad, bottomSafe + btn + dp(12f + 26f) + gap)
+            // Centred in the space between the app badge and the buttons, not pressed onto the buttons.
+            cp.topMargin = maxOf(bars.top, pad) + dp(34f) + dp(if (small) 8f else 16f)
+            cp.bottomMargin = bottomSafe + btn + dp(12f + 26f) + dp(if (small) 8f else 16f)
+            cp.gravity = Gravity.CENTER
             caller.layoutParams = cp
             top.requestLayout()
             WindowInsets.CONSUMED
@@ -463,5 +461,24 @@ class CardActivity : Activity() {
         val b = 0x0A
         fun m(x: Int) = (b + (x - b) * f).toInt().coerceIn(0, 255)
         return Color.rgb(m(Color.red(c)), m(Color.green(c)), m(Color.blue(c)))
+    }
+
+    /**
+     * Where the cameras cut into the razr cover display, in [root]'s coordinates, or null. Motorola reports this cut-out
+     * only to com.android., com.motorola. and com.google. apps (zz_moto_config_cli_packages_use_displaycutout), so take
+     * its size from the system's own config and place it as Motorola does (com.motorola.server.cli.CliDisplayCutout:
+     * the bottom-right corner in the natural orientation; 495×349 px on the razr 60 ultra).
+     */
+    private fun coverCameras(root: View): Rect? {
+        val d = display ?: return null
+        if (d.displayId == android.view.Display.DEFAULT_DISPLAY || d.rotation != android.view.Surface.ROTATION_0) return null
+        val r = android.content.res.Resources.getSystem()
+        fun int(name: String) = r.getIdentifier(name, "integer", "android").takeIf { it != 0 }?.let { r.getInteger(it) } ?: 0
+        val cw = int("config_cli_display_cutout_camera_width"); val ch = int("config_cli_display_cutout_camera_height")
+        val screen = windowManager.maximumWindowMetrics.bounds
+        if (cw <= 0 || ch <= 0 || cw >= screen.width() || ch >= screen.height()) return null
+        val at = IntArray(2).also { root.getLocationOnScreen(it) }
+        val cams = Rect(screen.right - cw, screen.bottom - ch, screen.right, screen.bottom).apply { offset(-at[0], -at[1]) }
+        return cams.takeIf { it.intersect(0, 0, root.width, root.height) }   // not over a window that stops above them
     }
 }

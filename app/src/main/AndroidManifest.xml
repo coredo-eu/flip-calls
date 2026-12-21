@@ -48,7 +48,11 @@
             android:excludeFromRecents="true"
             android:launchMode="singleTask"
             android:taskAffinity="eu.coredo.flipcalls.card"
-            android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen" />
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
+            <!-- Motorola gives other apps only the part of the cover display above the cameras unless the activity asks
+                 for all of it (ActivityRecord.resolveCliDisplayFromMetaData reads this key; ignored elsewhere). -->
+            <meta-data android:name="moto_cli_fullscreen_mode" android:value="true" />
+        </activity>
         <receiver android:name=".CardReceiver" android:exported="false" />
         <receiver android:name=".TestReceiver" android:exported="true" android:permission="android.permission.DUMP" />
         <receiver
