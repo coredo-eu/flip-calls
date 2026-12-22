@@ -16,6 +16,6 @@
 
 <p><b>Private by design:</b> no internet permission, no root, no accessibility service, no ads, no account. Flip Calls presses the buttons in the messenger's own call notification, exactly as if you had tapped them yourself.</p>
 
-<p>Setup takes two minutes: allow notification access, and allow Flip Calls on the external display (Settings → External display → App settings).</p>
+<p>Setup takes two minutes: allow notification access and the other permissions the app asks for, one after another, then allow Flip Calls on the external display (Settings → External display → App settings).</p>
 
 <p>Made for and tested on the Motorola razr 60 ultra (Android 16 and 17); other razr models with a cover screen should work too. Available in English, Czech, German, Spanish, French, Italian, Polish, Russian and Ukrainian.</p>
