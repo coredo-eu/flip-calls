@@ -15,6 +15,7 @@ import android.hardware.SensorManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.provider.Settings
 import android.view.Gravity
 import android.view.View
@@ -40,6 +41,7 @@ class MainActivity : Activity() {
     private lateinit var logToggle: TextView
     private lateinit var overlayState: TextView
     private lateinit var contactsState: TextView
+    private lateinit var batteryGroup: LinearLayout
 
     private val night get() = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
     private val bg get() = if (night) 0xFF0F1115.toInt() else 0xFFF6F7F9.toInt()
@@ -70,8 +72,16 @@ class MainActivity : Activity() {
         root.addView(group(
             toggleRow(R.string.sw_card, R.string.desc_card, Prefs.CARD),
             toggleRow(R.string.sw_speaker_when_closed, R.string.desc_speaker, Prefs.SPEAKER_WHEN_CLOSED),
+            toggleRow(R.string.sw_car, R.string.desc_car, Prefs.CAR),
         ))
         root.addView(primaryButton(getString(R.string.btn_demo)) { demo() }, margins(top = 16))
+
+        // Messengers with restricted battery use lose the internet in battery saver: their calls may never arrive.
+        root.addView(section(R.string.section_battery))
+        root.addView(TextView(this).apply {
+            text = getString(R.string.desc_battery); textSize = 13f; setTextColor(text2); setPadding(dp(4), 0, dp(4), dp(10))
+        })
+        batteryGroup = group().also { root.addView(it) }
 
         root.addView(section(R.string.section_more))
         overlayState = TextView(this).apply { textSize = 14f; setTextColor(text2) }
@@ -113,8 +123,9 @@ class MainActivity : Activity() {
 
     /** Example card (no real call): checks how it looks on the cover screen; its buttons only close it. */
     private fun demo() {
-        CallerCard.show(this, CallerCard.Info("org.thoughtcrime.securesms", "Signal", getString(R.string.demo_name), null, demo = true))
-        log.postDelayed({ if (CallerCard.current?.demo == true) CallerCard.hide(this) }, 30_000)
+        val info = CallerCard.Info("org.thoughtcrime.securesms", "Signal", getString(R.string.demo_name), null, demo = true)
+        CallerCard.show(this, info)
+        log.postDelayed({ if (CallerCard.current === info) CallerCard.hide(this) }, 30_000)   // a later example keeps its own 30 s
     }
 
     override fun onResume() {
@@ -162,7 +173,40 @@ class MainActivity : Activity() {
         overlayState.text = getString(if (Settings.canDrawOverlays(this)) R.string.word_yes else R.string.word_no)
         contactsState.text = getString(if (granted(Manifest.permission.READ_CONTACTS)) R.string.word_yes else R.string.word_no)
         log.text = EventLog.read(this).lines().reversed().joinToString("\n")
+        renderBattery()
     }
+
+    /**
+     * Each installed messenger and whether Android lets it use the battery without restriction. Only such apps keep
+     * the internet in battery saver (Android's power-save allowlist; NetworkPolicyManagerService blocks the others
+     * with BLOCKED_REASON_BATTERY_SAVER), so with a restricted one a call may not reach the phone at all
+     * (the owner, 2026-12-22: no calls in battery saver). A tap opens the app's info, where its battery use is set.
+     */
+    private fun renderBattery() {
+        val pm = getSystemService(PowerManager::class.java)
+        val apps = CallListener.MESSENGERS.filter { installed(it) }
+        batteryGroup.removeAllViews()
+        apps.forEachIndexed { i, pkg ->
+            val free = try { pm.isIgnoringBatteryOptimizations(pkg) } catch (_: Exception) { true }
+            if (i > 0) batteryGroup.addView(View(this).apply { setBackgroundColor(line) },
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1).apply { marginStart = dp(18) })
+            batteryGroup.addView(LinearLayout(this).apply {
+                gravity = Gravity.CENTER_VERTICAL; setPadding(dp(18), dp(14), dp(18), dp(14))
+                try { addView(ImageView(this@MainActivity).apply { setImageDrawable(packageManager.getApplicationIcon(pkg)) },
+                    LinearLayout.LayoutParams(dp(28), dp(28)).apply { marginEnd = dp(12) }) } catch (_: Exception) {}
+                addView(TextView(this@MainActivity).apply { text = CallListener.appName(this@MainActivity, pkg); textSize = 16f; setTextColor(text1) },
+                    LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                addView(TextView(this@MainActivity).apply {
+                    text = getString(if (free) R.string.battery_unrestricted else R.string.battery_restricted)
+                    textSize = 14f; setTextColor(if (free) green else amber); setTypeface(typeface, if (free) Typeface.NORMAL else Typeface.BOLD)
+                })
+                setOnClickListener { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$pkg"))) }
+            })
+        }
+        batteryGroup.visibility = if (apps.isEmpty()) View.GONE else View.VISIBLE
+    }
+
+    private fun installed(pkg: String) = try { packageManager.getApplicationInfo(pkg, 0).enabled } catch (_: Exception) { false }
 
     private fun granted(p: String) = checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
     private fun notificationsOn() = getSystemService(NotificationManager::class.java).areNotificationsEnabled()

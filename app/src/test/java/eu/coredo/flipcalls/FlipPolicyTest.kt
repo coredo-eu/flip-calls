@@ -66,4 +66,22 @@ class FlipPolicyTest {
         assertEquals(Act.NONE, FlipPolicy.onLid(Phase.INCOMING, Lid.OPEN, FlipPolicy.start(Lid.OPEN), on).first)
         assertEquals(Act.NONE, FlipPolicy.onLid(Phase.ONGOING, Lid.OPEN, FlipPolicy.start(Lid.OPEN), on).first)
     }
+
+    // The calling app's own screen on the cover (FlipPolicy.coverScreen): no app goes in, so the phone app gets it too.
+    private fun cover(phase: Phase = Phase.ONGOING, closed: Boolean = true, lit: Boolean = false, onCover: Boolean = false,
+                      since: Long = 0) = FlipPolicy.coverScreen(phase, closed, lit, onCover, since, 2_000)
+
+    @Test fun answeredOnTheCoverShowsTheAppsCallScreenAtOnce() {   // 12-23 08:18: a SIM call, the dialer never came up
+        assertEquals(true, cover(onCover = true))
+    }
+
+    @Test fun closedDuringTheCallShowsItOnceTheFlipRests() {
+        assertEquals(false, cover(since = 1_999)); assertEquals(true, cover(since = 2_000))
+    }
+
+    @Test fun notWhileRingingNorOnTheOpenPhone() {
+        assertEquals(false, cover(phase = Phase.INCOMING, onCover = true))
+        assertEquals(false, cover(closed = false, onCover = true))
+        assertEquals(false, cover(lit = true, onCover = true, since = 9_000))   // tent: the inner screen is lit
+    }
 }

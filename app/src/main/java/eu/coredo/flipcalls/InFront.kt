@@ -27,30 +27,37 @@ object InFront {
             c.checkSelfPermission(android.Manifest.permission.PACKAGE_USAGE_STATS) == PackageManager.PERMISSION_GRANTED)
     }
 
-    /** Has [pkg] a resumed screen now? false also without usage access. */
-    fun now(c: Context, pkg: String): Boolean {
+    /**
+     * Has [pkg] a resumed screen now, one that came up at [since] (wall clock) or later? false also without usage access.
+     * [since]: a screen left in front from before the call is not its call screen — Telegram's chats left on the cover
+     * after its last call are the same LaunchActivity as its call screen (review 2026-12-23).
+     */
+    fun now(c: Context, pkg: String, since: Long = 0L): Boolean {
         val usm = c.getSystemService(UsageStatsManager::class.java) ?: return false
         val t = System.currentTimeMillis()
-        val list = ArrayList<Pair<Int, String>>()
+        val list = ArrayList<Triple<Int, String, Long>>()
         try {
             val ev = usm.queryEvents(t - WINDOW_MS, t + 1_000)
             val e = UsageEvents.Event()
             while (ev.hasNextEvent()) {
                 ev.getNextEvent(e)
-                if (e.packageName == pkg) list += e.eventType to (e.className ?: "")
+                if (e.packageName == pkg) list += Triple(e.eventType, e.className ?: "", e.timeStamp)
             }
         } catch (_: Exception) { return false }
-        return resumed(list)
+        return resumedSince(list, since)
     }
 
     /**
      * Events of one app, oldest first (type, activity class): is any of its activities resumed after the last one?
      * Per class, because opening a second screen pauses and stops the first after the second is resumed.
      */
-    fun resumed(events: List<Pair<Int, String>>): Boolean {
+    fun resumed(events: List<Pair<Int, String>>): Boolean = resumedSince(events.map { Triple(it.first, it.second, 0L) }, 0L)
+
+    /** As [resumed], a screen counting only if it was resumed at [since] or later (type, activity class, time). */
+    fun resumedSince(events: List<Triple<Int, String, Long>>, since: Long): Boolean {
         val open = HashSet<String>()
-        for ((type, cls) in events) when (type) {
-            UsageEvents.Event.ACTIVITY_RESUMED -> open += cls
+        for ((type, cls, t) in events) when (type) {
+            UsageEvents.Event.ACTIVITY_RESUMED -> if (t >= since) open += cls
             UsageEvents.Event.ACTIVITY_PAUSED, UsageEvents.Event.ACTIVITY_STOPPED -> open -= cls
         }
         return open.isNotEmpty()

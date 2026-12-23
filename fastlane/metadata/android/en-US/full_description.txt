@@ -3,13 +3,15 @@
 <ul>
 <li><b>Flip open → answered.</b> A ringing messenger call is picked up as you open the phone.</li>
 <li><b>Snap shut → hung up.</b> Close the phone during the call and it ends; close it while it rings and the call is declined.</li>
-<li><b>See who's calling on the cover screen.</b> Name, photo and messenger, with Answer and Decline, without unlocking. Regular phone calls get the same screen.</li>
+<li><b>See who's calling on the cover screen.</b> Name, photo and messenger; swipe up to answer or decline, without unlocking. Once answered, the messenger's own call screen comes up on the cover. Regular phone calls get the same.</li>
 </ul>
 
 <p><b>Smart about real life</b></p>
 <ul>
 <li>On speaker, Bluetooth, a headset, USB audio, Android Auto or a video call? Closing the phone doesn't hang up.</li>
-<li>Answered on the cover screen? The speaker turns on, because the earpiece is inside the flip.</li>
+<li>Answered on the cover screen? The call goes to the speaker, because the earpiece is inside the flip, or to the headphones, Bluetooth or car connected.</li>
+<li>In the car or with Bluetooth headphones? WhatsApp and Telegram calls ring there too, with Answer and Decline (not yet tested in a real car).</li>
+<li>Do Not Disturb is respected.</li>
 <li>Phone open? Flip Calls stays invisible and your messengers work as usual.</li>
 <li>A half-open or wobbling flip is ignored.</li>
 </ul>

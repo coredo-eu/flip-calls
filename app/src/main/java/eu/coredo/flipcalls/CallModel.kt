@@ -211,12 +211,17 @@ object CallModel {
      * [acting]: the call the flip is being applied to right now — still the one to follow, though already handled
      * (2026-12-18: with two calls ringing, opening switched to the other one and answered neither).
      */
-    fun pick(calls: List<Call>, currentKey: String?, handled: Set<String> = emptySet(), acting: String? = null): Call? {
+    fun pick(calls: List<Call>, currentKey: String?, handled: Set<String> = emptySet(), acting: String? = null,
+             lastAnswered: String? = null): Call? {
         for (phase in listOf(Phase.ONGOING, Phase.INCOMING)) {
             var same = calls.filter { it.phase == phase }
             // A ringing call we already answered / declined / ended yields to any other ringing call (13:41: a hung-up
             // Telegram call still lingering hid a new WhatsApp call for 2 s).
             if (phase == Phase.INCOMING) same = same.filter { it.key !in handled || it.key == acting }.ifEmpty { same }
+            // Two calls in progress: the one of the app answered last ([lastAnswered]) is the call the user is on — one
+            // answered from the card while another went on (review 2026-12-23). Its screen, speaker and flip follow it.
+            if (phase == Phase.ONGOING) same.filter { it.pkg == lastAnswered }.takeIf { it.isNotEmpty() }?.let { s ->
+                return s.firstOrNull { it.key == currentKey } ?: s.maxByOrNull { it.snapshot.postTime } }
             if (same.isNotEmpty()) return same.firstOrNull { it.key == currentKey } ?: same.maxByOrNull { it.snapshot.postTime }
         }
         return null

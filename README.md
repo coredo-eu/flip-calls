@@ -7,7 +7,8 @@ Signal and Viber calls:
 
 - **Open the flip** and the call is answered.
 - **Close the flip** and the call ends. If it is still ringing, it is declined.
-- **While the phone is closed**, the cover screen shows who is calling, with Answer and Decline buttons.
+- **While the phone is closed**, the cover screen shows who is calling. Swipe up on Answer or Decline. Once you
+  answer, the messenger's own call screen comes up on the cover.
 
 Free and open source. No internet access, no root, no account. Android 12 or newer.
 
@@ -28,7 +29,7 @@ Free and open source. No internet access, no root, no account. Android 12 or new
 | Signal | yes | yes |
 | Viber | not tested yet | not tested yet |
 | Telegram X | not tested yet | not tested yet |
-| Phone (regular calls) | the razr does it already | yes |
+| Phone (regular calls) | the razr does it already | yes, and Answer opens the Phone app's call screen on the cover |
 
 Several accounts in one messenger work. Calls are recognised mainly by the structure of the notification, not by its
 text, so the messenger's language doesn't matter.
@@ -37,10 +38,15 @@ text, so the messenger's language doesn't matter.
 
 - Closing the phone doesn't end the call when you're on speaker, Bluetooth, a headset, USB audio or Android Auto,
   or in a video call.
-- If you answer on the cover screen, the speaker turns on, because the earpiece is inside the flip.
+- If you answer on the cover screen, the call goes to the speaker, because the earpiece is inside the flip. With
+  headphones, Bluetooth or a car connected, it goes there instead.
+- WhatsApp and Telegram don't tell Android about their calls, so a car or Bluetooth headphones never ring for them.
+  While one is connected, Flip Calls shows their ringing calls there too, with Answer and Decline. Not yet tested in
+  a real car.
+- Do Not Disturb is respected: a call it silences gets no card.
 - While the phone is open, Flip Calls shows nothing, and the messengers work as usual.
 - A half-open flip is ignored. Only a full open or close counts.
-- Answering, hanging up, the caller card and the speaker each have their own switch in the app.
+- Answering, hanging up, the caller card, the speaker and calls in the car each have their own switch in the app.
 
 ## Install
 
@@ -70,7 +76,9 @@ Flip Calls has no internet permission, so nothing can leave the phone. No ads, n
 | Display over other apps | Lets the caller card open on the closed phone. |
 | Usage access | On a locked phone, Telegram can take a call only once its own call screen is up. Flip Calls checks for that screen before it presses Answer; otherwise Android 17 doesn't give Telegram the microphone and the call is lost. |
 | Answer calls | Lets the Answer button on the card pick up a regular phone call. Messenger calls don't need it. |
-| Contacts (optional) | The caller's photo, when the messenger doesn't provide one. |
+| Contacts (optional) | The caller's photo from your contacts: the contact the call points to, or one with the same name and an account of that messenger when the messenger sends no photo. |
+| Manage own calls (no prompt) | Lets a ringing WhatsApp or Telegram call show in the car or Bluetooth headphones, through Android's call service. |
+| Change audio settings (no prompt) | Puts a call answered on the cover screen on the speaker. |
 
 The app keeps a short log on the phone: which app called, the flip angle and which button was pressed. It never
 records names or message text.
@@ -153,7 +161,10 @@ from [Releases](../../releases/latest) or Obtainium.
 - `FlipPolicy` decides what an open or close means: answer only if the flip was closed while ringing, hang up only if
   it was open during the call, with hysteresis between 15° and 150°. It is unit-tested.
 - `CardActivity` is the caller screen, laid out for the 1080 × 1272 cover display and shown over the lock screen. Its
-  buttons work without unlocking.
+  buttons work without unlocking. After Answer, the messenger's own call screen is put on the cover.
+- `CallAudio` keeps a call answered on the closed phone audible: the speaker, or the headphones, Bluetooth or car
+  connected.
+- `Bridge` shows a ringing WhatsApp or Telegram call to a car or Bluetooth headphones as a self-managed call.
 - `LockscreenCalls` keeps incoming-call channels off the lock screen while the flip is closed.
 
 ### Build
@@ -174,8 +185,8 @@ that only adb can reach. The bench then checks the log for the right button bein
 
 ```sh
 ./gradlew :testcaller:assembleDebug && adb install -r testcaller/build/outputs/apk/debug/testcaller-debug.apk
-tools/flipcheck.sh <adb-serial>                 # phone closed: 27 scenarios on the cover screen
-tools/flipcheck.sh <adb-serial>                 # phone open: 14 scenarios, nothing of ours may appear
+tools/flipcheck.sh <adb-serial>                 # phone closed: 44 scenarios on the cover screen
+tools/flipcheck.sh <adb-serial>                 # phone open: 15 scenarios, nothing of ours may appear
 SHOTS=/tmp/shots tools/flipcheck.sh <serial>    # also saves screenshots
 ```
 

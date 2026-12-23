@@ -69,6 +69,9 @@
     <string name="log_call_state">%1$s: %2$s%3$s, flip %4$s, buttons: %5$s%6$s</string>
     <string name="log_other_account_suffix"> (other account)</string>
     <string name="log_call_ended">%1$s: call ended</string>
+    <string name="log_kept_awake">%1$s: kept awake while it rings</string>
+    <string name="log_keep_awake_failed">%1$s: could not keep it awake while it rings (%2$s)</string>
+    <string name="log_ring_leftover">%1$s: still ringing after %2$d s, taken as a leftover</string>
     <string name="log_card_shown">%1$s: showed the caller card</string>
     <string name="log_card_shown_open">%1$s: showed the caller card — open the phone to answer</string>
     <string name="log_card_shown_inner">%1$s: showed the caller card (on the inner screen)</string>
@@ -82,7 +85,6 @@
     <string name="log_never_accepted">the app never accepted the call</string>
     <string name="log_card_answer_failed">answer from the card failed — open the flip</string>
     <string name="log_opened_call_screen">%1$s: flip open — opened the call screen</string>
-    <string name="log_opened_call_screen_cover">%1$s: answered on the closed phone — opened its call screen on the cover</string>
     <string name="log_call_screen_failed">%1$s: call screen did not open: %2$s</string>
     <string name="log_screen_guess">%1$s: phone locked, no usage access — opened its call screen, Answer in %2$d ms</string>
     <string name="log_screen_not_shown">its call screen did not come up — answer it there</string>
@@ -118,7 +120,7 @@
     <string name="log_demo_photo">example: photo %1$s</string>
     <string name="log_card_failed">card not shown: %1$s: %2$s</string>
     <string name="log_screen_failed">call screen did not open: %1$s</string>
-    <string name="log_photo">%1$s: photo — person: %2$s%3$s, largeIcon: %4$s, contact link: %5$s, shortcut: %6$s, from contacts: %7$s, result: %8$s</string>
+    <string name="log_photo">%1$s: photo — person: %2$s%3$s, largeIcon: %4$s, contact link: %5$s, shortcut: %6$s, from contacts: %7$s, result: %8$s, source: %9$s</string>
     <string name="log_photo_not_opened"> (could not open)</string>
     <string name="log_photo_none">no photo</string>
     <string name="log_icon_type">type %1$d</string>
@@ -143,9 +145,35 @@
     <string name="desc_hang_up">Closing the phone ends the call. Closing it while it rings declines the call.</string>
     <string name="desc_keep">Not on speaker, Bluetooth, a headset, USB audio or Android Auto, and not in video calls.</string>
     <string name="desc_card">Name, photo and Answer / Decline on the cover screen, without unlocking.</string>
-    <string name="desc_speaker">The earpiece is inside the flip, so answering on the cover screen turns on the speaker.</string>
+    <string name="desc_speaker">The earpiece is inside the flip, so answering on the cover screen turns on the speaker — unless headphones, Bluetooth or a car are connected.</string>
     <string name="desc_overlay">Opens the caller card on the closed phone. Also needed if a messenger\'s Answer button opens the app instead of answering.</string>
     <string name="btn_show_log">Show log</string>
     <string name="btn_hide_log">Hide log</string>
     <string name="log_note">Kept on this phone only: app, flip angle and button pressed. No names, no message text.</string>
+    <string name="log_speaker_not_needed">%1$s: answered on the cover — %2$s is connected; the speaker only if the call stays on the earpiece</string>
+    <string name="log_dnd_hidden">%1$s: kept quiet by Do Not Disturb — no card, the flip neither answers nor declines it</string>
+    <string name="section_battery">Messengers in battery saver</string>
+    <string name="desc_battery">In battery saver Android cuts the internet of apps with restricted battery use, and their calls may not reach the phone. Allow these messengers unrestricted battery use (app info → battery).</string>
+    <string name="battery_unrestricted">Unrestricted</string>
+    <string name="battery_restricted">Optimized or restricted</string>
+    <string name="card_swipe_hint">Swipe up</string>
+    <string name="card_kind_time" translatable="false">%1$s · %2$s</string>
+    <string name="log_moved_to">%1$s: flip closed — the call stayed on the earpiece, moved it to: %2$s</string>
+    <string name="sw_car">Calls in the car and headphones</string>
+    <string name="desc_car">WhatsApp and Telegram do not tell Android about their calls, so a car or Bluetooth headphones never ring for them. While one is connected, their ringing calls show there too, with Answer and Decline.</string>
+    <string name="log_bridge_ringing">%1$s: shown to the car / headphones</string>
+    <string name="log_bridge_ended">%1$s: no longer shown to the car / headphones</string>
+    <string name="log_bridge_answer">%1$s: answered from the car / headphones</string>
+    <string name="log_bridge_decline">%1$s: declined from the car / headphones</string>
+    <string name="log_bridge_refused">%1$s: Android does not take a call for the car now</string>
+    <string name="log_bridge_failed">%1$s: could not show the call in the car (%2$s)</string>
+    <string name="log_audio_hold_failed">Could not take over the call audio: %1$s</string>
+    <string name="log_audio_released">The messenger leads its call audio again</string>
+    <string name="log_ring_silenced">%1$s: ring silenced by a key on the card (vibrate while it rings)</string>
+    <string name="log_ring_silence_failed">%1$s: could not silence the ring: %2$s</string>
+    <string name="log_came_while_moving">%1$s: the call came in while the flip was moving — not answered or declined by this movement</string>
+    <string name="log_emergency_kept">%1$s: emergency call — Flip Calls never ends it</string>
+    <string name="log_speaker_phone_app">%1$s: a regular call — the phone app decides the speaker</string>
+    <string name="log_opened_call_screen_cover">%1$s: call in progress on the closed phone — opened its call screen on the cover</string>
+    <string name="log_audio_retaken">%1$s: the messenger took the call audio back — taken again</string>
 </resources>

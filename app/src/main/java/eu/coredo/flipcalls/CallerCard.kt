@@ -94,43 +94,127 @@ object CallerCard {
         val other = call.kind == CallModel.Kind.OTHER_ACCOUNT
         val note = if (other) CallModel.accountOf(s)?.let { ctx.getString(R.string.note_account, it) } ?: ctx.getString(R.string.note_other_account) else null
         val canAnswer = !other && call.answer != null
-        if (other) return Info(pkg, CallListener.appName(ctx, pkg), name, contactPhoto(ctx, null, name), video, note = note,
+        val photo = photoFor(ctx, pkg, n, person, name)
+        if (other) return Info(pkg, CallListener.appName(ctx, pkg), name, photo, video, note = note,
             canAnswer = false, key = call.key, screen = screen)
+        return Info(pkg, CallListener.appName(ctx, pkg), name, photo, video, canAnswer = canAnswer, key = call.key, screen = screen)
+    }
 
+    /** The caller's picture, only one surely of them ([PhotoPick]); where it came from is logged, without names. */
+    private fun photoFor(ctx: Context, pkg: String, n: Notification, person: Person?, name: String): Bitmap? {
+        val x = n.extras
+        // The call's people: its caller, and those the app adds for Do Not Disturb, with a link (Telegram: "tel:" + the
+        // caller's number when it is known, VoIPService.showIncomingNotification; Signal: the contact; the phone app).
+        val people = listOfNotNull(person) + ((if (Build.VERSION.SDK_INT >= 33)
+            x.getParcelableArrayList(Notification.EXTRA_PEOPLE_LIST, Person::class.java)
+            else @Suppress("DEPRECATION") x.getParcelableArrayList<Person>(Notification.EXTRA_PEOPLE_LIST)) ?: emptyList())
         // Pictures the app put into the notification; the largest wins.
         val icons = listOfNotNull(
-            person?.icon,
+            person?.icon ?: people.firstNotNullOfOrNull { it.icon },
             n.getLargeIcon(),
             if (Build.VERSION.SDK_INT >= 33) x.getParcelable(Notification.EXTRA_LARGE_ICON_BIG, Icon::class.java)
                 else x.getParcelable(Notification.EXTRA_LARGE_ICON_BIG) as? Icon,
         )
         val fromApp = icons.mapNotNull { bitmap(ctx, it) }.maxByOrNull { it.width * it.height }
-        // Contacts usually have a sharper photo (up to 720 px) — use it if the app's is small or missing.
-        val fromContacts = if (fromApp == null || fromApp.width < 400) contactPhoto(ctx, person, name) else null
-        val photo = listOfNotNull(fromApp, fromContacts).maxByOrNull { it.width * it.height }
-        // Where the picture came from (no names), so a missing photo can be traced: icon kinds, sizes, contact match.
+        val linked = people.firstNotNullOfOrNull { linkedContact(ctx, it) }?.let { photoOf(ctx, it) }
+        val phoneApp = pkg in CallListener.PHONE
+        // A contact by name only when the call gave no picture of its own and no link (see PhotoPick).
+        val named = if (fromApp == null && linked == null) namedContact(ctx, name) else null
+        val namedOnApp = named?.takeIf { onApp(ctx, it, pkg) }?.let { photoOf(ctx, it) }
+        val namedAny = if (namedOnApp == null && phoneApp) named?.let { photoOf(ctx, it) } else null
+        fun px(b: Bitmap?) = b?.let { it.width.toLong() * it.height }
+        val source = PhotoPick.pick(px(fromApp), px(linked), px(namedOnApp), px(namedAny), phoneApp)
+        val photo = when (source) {
+            PhotoPick.Source.APP -> fromApp; PhotoPick.Source.LINK -> linked
+            PhotoPick.Source.NAME_ON_APP -> namedOnApp; PhotoPick.Source.NAME -> namedAny; null -> null
+        }
+        // Where the picture came from (no names), so a missing or wrong photo can be traced: icon kinds, sizes, contacts.
         fun kind(i: Icon?): Any = when (i?.type) { null -> Msg(R.string.word_none); Icon.TYPE_BITMAP -> "bitmap"; Icon.TYPE_ADAPTIVE_BITMAP -> "adaptive"
             Icon.TYPE_URI, Icon.TYPE_URI_ADAPTIVE_BITMAP -> "uri"; Icon.TYPE_RESOURCE -> "res"; else -> Msg(R.string.log_icon_type, i.type) }
+        val contact = (linked ?: namedOnApp ?: namedAny)
         EventLog.add(ctx, R.string.log_photo, CallListener.appRef(pkg), kind(person?.icon),
             person?.icon?.let { i -> bitmap(ctx, i)?.let { " ${it.width}px" } ?: Msg(R.string.log_photo_not_opened) } ?: "",
-            kind(n.getLargeIcon()), Msg(if (person?.uri != null) R.string.word_present else R.string.word_absent),
+            kind(n.getLargeIcon()), Msg(if (people.any { it.uri != null }) R.string.word_present else R.string.word_absent),
             Msg(if (n.shortcutId != null) R.string.word_present else R.string.word_absent),
-            fromContacts?.let { "${it.width}px" } ?: Msg(R.string.word_none),
-            photo?.let { "${it.width}px" } ?: Msg(R.string.log_photo_none))
-        return Info(pkg, CallListener.appName(ctx, pkg), name, photo, video, canAnswer = canAnswer, key = call.key, screen = screen)
+            contact?.let { "${it.width}px" } ?: Msg(R.string.word_none),
+            photo?.let { "${it.width}px" } ?: Msg(R.string.log_photo_none),
+            source?.word ?: Msg(R.string.word_none))
+        return photo
     }
 
+    /**
+     * The picture inside an icon, as the app made it. An adaptive one (Telegram's caller) is drawn by Android through its
+     * icon mask, which cuts away the outer sixth on every side — the face cropped and enlarged; the app's own bitmap is
+     * its foreground layer.
+     */
     private fun bitmap(ctx: Context, icon: Icon): Bitmap? = try {
         when (val d = icon.loadDrawable(ctx)) {
             null -> null
             is BitmapDrawable -> d.bitmap
-            else -> {
-                val w = d.intrinsicWidth.takeIf { it > 0 } ?: 256
-                val h = d.intrinsicHeight.takeIf { it > 0 } ?: 256
-                Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { b -> d.setBounds(0, 0, w, h); d.draw(Canvas(b)) }
-            }
+            is android.graphics.drawable.AdaptiveIconDrawable -> (d.foreground as? BitmapDrawable)?.bitmap ?: draw(d)
+            else -> draw(d)
         }
     } catch (_: Exception) { null }   // e.g. a content:// avatar this app may not read
+
+    private fun draw(d: android.graphics.drawable.Drawable): Bitmap {
+        val w = d.intrinsicWidth.takeIf { it > 0 } ?: 256
+        val h = d.intrinsicHeight.takeIf { it > 0 } ?: 256
+        return Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { b -> d.setBounds(0, 0, w, h); d.draw(Canvas(b)) }
+    }
+
+    private fun contactsAllowed(ctx: Context) =
+        ctx.checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED
+
+    /** The contact the call itself links to: its person's tel:, mailto: or contact link. */
+    private fun linkedContact(ctx: Context, person: Person?): Long? {
+        if (!contactsAllowed(ctx)) return null
+        val cr = ctx.contentResolver
+        val uri = person?.uri?.let(Uri::parse) ?: return null
+        return try {
+            when {
+                uri.scheme == "tel" -> cr.query(
+                    Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(uri.schemeSpecificPart)),
+                    arrayOf(ContactsContract.PhoneLookup._ID), null, null, null)?.use { if (it.moveToFirst()) it.getLong(0) else null }
+                uri.scheme == "mailto" -> cr.query(
+                    Uri.withAppendedPath(ContactsContract.CommonDataKinds.Email.CONTENT_LOOKUP_URI, Uri.encode(uri.schemeSpecificPart)),
+                    arrayOf(ContactsContract.CommonDataKinds.Email.CONTACT_ID), null, null, null)?.use { if (it.moveToFirst()) it.getLong(0) else null }
+                uri.authority == ContactsContract.AUTHORITY -> ContactsContract.Contacts.lookupContact(cr, uri)
+                    ?.let { cr.query(it, arrayOf(ContactsContract.Contacts._ID), null, null, null)?.use { c -> if (c.moveToFirst()) c.getLong(0) else null } }
+                else -> null
+            }
+        } catch (_: Exception) { null }
+    }
+
+    /** The one contact with a photo and exactly this name; none if there are two. */
+    private fun namedContact(ctx: Context, name: String): Long? {
+        if (!contactsAllowed(ctx) || name.isBlank()) return null
+        return try {
+            ctx.contentResolver.query(ContactsContract.Contacts.CONTENT_URI, arrayOf(ContactsContract.Contacts._ID),
+                "${ContactsContract.Contacts.DISPLAY_NAME_PRIMARY} = ? AND ${ContactsContract.Contacts.PHOTO_ID} IS NOT NULL",
+                arrayOf(name), null)?.use { if (it.count == 1 && it.moveToFirst()) it.getLong(0) else null }
+        } catch (_: Exception) { null }
+    }
+
+    /** The accounts an app keeps its own entries in contacts under (its package, unless it says otherwise). */
+    private fun accountsOf(pkg: String): List<String> = when (pkg) {
+        "org.telegram.messenger.web" -> listOf("org.telegram.messenger", pkg)
+        else -> listOf(pkg)
+    }
+
+    /** Whether the contact [id] is on the app [pkg] too: the app has its own entry in it. */
+    private fun onApp(ctx: Context, id: Long, pkg: String): Boolean = try {
+        val types = accountsOf(pkg)
+        ctx.contentResolver.query(ContactsContract.RawContacts.CONTENT_URI, arrayOf(ContactsContract.RawContacts._ID),
+            "${ContactsContract.RawContacts.CONTACT_ID} = ? AND ${ContactsContract.RawContacts.DELETED} = 0 AND " +
+                "${ContactsContract.RawContacts.ACCOUNT_TYPE} IN (${types.joinToString(",") { "?" }})",
+            arrayOf(id.toString()) + types, null)?.use { it.count > 0 } == true
+    } catch (_: Exception) { false }
+
+    /** The contact's photo, the large one if there is. */
+    private fun photoOf(ctx: Context, id: Long): Bitmap? = try {
+        ContactsContract.Contacts.openContactPhotoInputStream(ctx.contentResolver,
+            ContentUris.withAppendedId(ContactsContract.Contacts.CONTENT_URI, id), true)?.use(BitmapFactory::decodeStream)
+    } catch (_: Exception) { null }
 
     /** A contact with exactly this name exists (to find the caller's name inside a sentence). */
     fun hasContact(ctx: Context, name: String): Boolean {
@@ -141,7 +225,7 @@ object CallerCard {
         } catch (_: Exception) { false }
     }
 
-    /** Photo of the contact by the call's person link (phone / e-mail / contact) or by exact name. Needs READ_CONTACTS. */
+    /** The example card (DemoReceiver): the photo of the contact with the given name, or of the person link. Needs READ_CONTACTS. */
     fun contactPhoto(ctx: Context, person: Person?, name: String): Bitmap? {
         if (ctx.checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) return null
         val cr = ctx.contentResolver
@@ -201,7 +285,11 @@ object CallerCard {
         CardActivity.closeAll()
     }
 
-    /** Brings the screen back to the front, e.g. after the app's own call screen came up over it. */
+    /**
+     * A button of our notification was tapped: it never answers or declines by itself — one touch in a pocket must not
+     * (matrix А6) — but brings our screen back, where a swipe does it.
+     */
+    fun reopen(ctx: Context) { if (current != null) openScreen(ctx) }
 
     /**
      * Starts the incoming-call screen on the cover display. Chosen by what it is (the built-in display that is not the
@@ -214,7 +302,7 @@ object CallerCard {
                 else dm.displays.filter { it.displayId != Display.DEFAULT_DISPLAY && it.flags and Display.FLAG_PRESENTATION == 0 }
                     .minByOrNull { if (it.state != Display.STATE_OFF) 0 else 1 }
             // Our own entrance animation runs inside; the window itself just fades in (no system slide or zoom).
-            val opts = ActivityOptions.makeCustomAnimation(ctx, android.R.anim.fade_in, 0).apply {
+            val opts = ActivityOptions.makeCustomAnimation(ctx, R.anim.card_in, 0).apply {
                 target?.let { launchDisplayId = it.displayId }
                 if (Build.VERSION.SDK_INT >= 34) setPendingIntentBackgroundActivityStartMode(
                     if (Build.VERSION.SDK_INT >= 36) ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOW_ALWAYS

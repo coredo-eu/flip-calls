@@ -15,14 +15,30 @@ pass=0; fail=0; failed=()
 fc()  { $A shell "am broadcast -n eu.coredo.flipcalls.testcaller/.Cmd --es do $*" >/dev/null; }
 lid() { $A shell "am broadcast -n eu.coredo.flipcalls/.TestReceiver --ef angle $1" >/dev/null; sleep 0.4; }
 pref(){ $A shell "am broadcast -n eu.coredo.flipcalls/.TestReceiver --es pref $1 --ez value $2" >/dev/null; }
-mark(){ M="FLIPCHECK-$1-$RANDOM"; $A shell log -t FlipCheck "$M"; }
+# Log marks: unique (the Mac's clock in seconds and two random numbers) and closed by "-end", so one is never the start
+# of an older one still in the log ("NEVER-208" matched "NEVER-20855" from 45 min before, 12-23 10:54: a false failure).
+# Only letters, digits and "-": the marks are sed patterns.
+newmark(){ echo "$1-$(date +%s)$RANDOM$RANDOM-end"; }
+mark(){ M=$(newmark "FLIPCHECK-$1"); $A shell log -t FlipCheck "$M"; }
 since(){ $A logcat -d -v time -s FlipCalls:I FakeCaller:I FlipCheck:I AndroidRuntime:E | sed -n "/$M/,\$p"; }
 # expect <regex> [seconds]: the log after the mark matches within the time
 expect(){ local t=${2:-6}; for _ in $(seq 1 $((t*4))); do since | grep -qE "$1" && return 0; sleep 0.25; done; echo "    ✗ timed out waiting for: $1"; return 1; }
-never(){ local m="NEVER-$RANDOM"; $A shell log -t FlipCheck "$m"; sleep ${2:-2}
+never(){ local m; m=$(newmark NEVER); $A shell log -t FlipCheck "$m"; sleep ${2:-2}
   if $A logcat -d -v time -s FlipCalls:I FakeCaller:I FlipCheck:I | sed -n "/$m/,\$p" | grep -qE "$1"; then echo "    ✗ must not appear: $1"; since | grep -E "$1" | head -2 | sed 's/^/      /'; return 1; fi; }
 shot(){ [ -z "$SHOTS" ] || $A exec-out screencap -p -d "$1" > "$SHOTS/$2.png"; }
-nocard(){ sleep 1; if $A shell dumpsys notification | sed -n '/Notification List:/,/attention state:/p' | grep -q "eu.coredo.flipcalls|7001"; then echo "    ✗ the card is still there"; return 1; fi; }
+# The card's buttons act on a swipe up, not a tap (pockets, 2026-12-22). Their centres on the razr 60 ultra cover
+# (1080×1272, cameras 495×349 bottom-right): Decline 302,737 and Answer 777,737.
+swipe_answer(){ $A shell input -d 1 swipe 777 737 777 460 300; }
+swipe_decline(){ $A shell input -d 1 swipe 302 737 302 460 300; }
+ringer(){ $A shell settings get global mode_ringer | tr -d '\r'; }   # 2 normal, 1 vibrate, 0 silent
+tap_answer(){ $A shell input -d 1 tap 777 737; }
+nocard(){ sleep 1; if $A shell dumpsys notification | sed -n '/Notification List:/,/attention state:/p' | grep -q "eu.coredo.flipcalls|7001"; then echo "    ✗ the card is still there"; return 1; fi
+  # Our screen too (the call-in-progress screen has no notification of its own).
+  our_screen_up && { echo "    ✗ our screen is still up"; return 1; }; return 0; }
+# A live screen of ours: one in a task's history ("Hist #n"). Android names closed ones elsewhere too — the input
+# method's parent ("t-1 f", 12-22 23:10) and the cover's rotation history ("source=… CardActivity t4252", 12-23 10:01:
+# twelve false failures) — which are no screens.
+our_screen_up(){ $A shell dumpsys activity activities | grep -qE "Hist +#[0-9]+: ActivityRecord\{[^}]* eu\.coredo\.flipcalls/\.CardActivity t[0-9]+"; }
 reset(){ fc cancel; [ -n "$OPEN" ] && sim_off || lid 0; sleep 1.5; }
 sim_off(){ $A shell "am broadcast -n eu.coredo.flipcalls/.TestReceiver --ez sensor true" >/dev/null; sleep 0.5; }
 physically_open(){ $A shell dumpsys window | grep -m1 -q 'mDeviceState=OPEN\|mDeviceState=HALF'; }
@@ -30,7 +46,19 @@ physically_open(){ $A shell dumpsys window | grep -m1 -q 'mDeviceState=OPEN\|mDe
 real_call(){ $A shell dumpsys telecom | grep -qE 'state=(RINGING|DIALING|ANSWERED|ACTIVE|ON_HOLD)' ||
   $A shell dumpsys notification | sed -n '/Notification List:/,/attention state:/p' | grep NotificationRecord | grep -v testcaller |
     grep -qE 'channel=(voip_notification|incoming_call|calls_v[0-9]|phone_incoming_call|phone_ongoing_call)'; }
+# Do Not Disturb silences the test messenger's calls as any call from someone not starred, and Flip Calls follows it
+# (2026-12-22: "Noční klid" from 20:00 to 7:30 stopped the whole run). Only the DND scenarios run while it is on.
+dnd_on(){ [ "$($A shell settings get global zen_mode | tr -d '\r')" != 0 ]; }
+dnd_rules(){ $A shell dumpsys notification | sed -n '/mConfig=ZenModeConfig/,/Zen Log:/p' |   # the current rules, not the log's
+  grep -oE 'ZenRule\[id=[^,]*,state=STATE_TRUE,[^,]*,[^,]*,name=[^,]+,zenMode=ZEN_MODE_[A-Z_]+' | grep -v ZEN_MODE_OFF |
+  sed 's/.*name=//; s/,zenMode.*//' | sort -u | paste -sd, -; }
+DND_ALL="s_dnd_quiet"
+# A real call between two scenarios: the app itself leaves test mode ("test: off"), and every later scenario would
+# fail for that (2026-12-22 22:04, a Telegram call during the run). Stop instead.
+app_left_test(){ [ -n "$RUN_M" ] && $A logcat -d -v time -s FlipCalls:I FlipCheck:I | sed -n "/$RUN_M/,\$p" | grep -q "test: off"; }
 guard(){ local why=""; real_call && why="a real call is going on"
+  app_left_test && why="a real call came between scenarios (the app left test mode)"
+  [ -z "$DND_RUN" ] && dnd_on && why="Do Not Disturb came on ($(dnd_rules))"
   if physically_open; then [ -n "$OPEN" ] || why="the phone was opened"; else [ -z "$OPEN" ] || why="the phone was closed"; fi
   [ -z "$why" ] && return; echo "STOPPED: $why"; stop_test; echo "result: stopped after $pass passed, $fail failed"; exit 3; }
 stop_test(){ fc cancel; $A shell "am broadcast -n eu.coredo.flipcalls/.TestReceiver --ez sensor true --ez on false" >/dev/null; }
@@ -146,6 +174,9 @@ o_caller_hangs_up(){ # rings on the open phone, the caller gives up: nothing lef
 o_answered_elsewhere(){ # answered in the app (by hand): nothing of ours during the call
   sim_off; fc ring --es style callstyle --ez ownscreen true; expect "Test: incoming" && fc answered &&
   expect "Test: in call" && mine 3 && shot "$INNER" o_in_call && nocard; }
+o_ends_in_app(){ # rings on the open phone, the app itself ends the call 40 s in (see s_ends_in_app): not frozen meanwhile
+  sim_off; fc ring --es style callstyle --ei endafter 40
+  expect "Test: kept awake while it rings" 3 && expect "FakeCaller.*ended by the app itself" 50 && mine 1 && nocard; }
 o_repost(){ # answered, the app reposts it as "incoming" (WhatsApp): nothing of ours
   sim_off; fc ring --es style callstyle --ez repost true; expect "Test: incoming" && fc answered && mine 4 && nocard; }
 o_close_declines(){ # (flip simulated) rings on the open phone, closing declines; still nothing shown on the lit inner screen
@@ -158,10 +189,11 @@ o_simulated_closed(){ # a test says "closed" but the inner screen is lit: still 
 s_open_nothing(){ # (physically OPEN phone, real hinge) a call rings: nothing of ours, the app's notification untouched
   sim_off; fc ring --es style callstyle
   expect "FakeCaller.*ring|Test: incoming" && never "showed the caller card|lock screen: hid" 4 && nocard; local r=$?; fc cancel; return $r; }
-s_speaker_call(){ # a call on the speaker from its start (video call): closing keeps it
+s_speaker_call(){ # a call on the speaker from its start (video call): closing keeps it, and its own call screen goes on the cover
   lid 0; fc ring --es style callstyle --ez speaker true
   expect "Test: showed the caller card" && lid 180 && expect "FakeCaller.*ANSWER" && expect "Test: in call" && sleep 3 &&
-  lid 0 && expect "not hanging up" && never "FakeCaller.*HANGUP" 3 && fc cancel; }
+  lid 0 && expect "not hanging up" && never "FakeCaller.*HANGUP" 3 && expect "Test: call in progress on the closed phone — opened its call screen on the cover" 8 &&
+  fc cancel && nocard; }
 s_blink(){ # the ringing notification is withdrawn and posted again: the cover screen stays, no reopening
   lid 0; fc ring --es style callstyle
   expect "Test: showed the caller card" && sleep 1 && fc blink && never "Test: showed the caller card" 3 &&
@@ -173,9 +205,14 @@ s_answered_elsewhere(){ # answered on another device while hidden: the card goes
   lid 0; fc ring --es style callstyle
   expect "Test: showed the caller card" && sleep 1 && fc answered && expect "Test: in call" 4 && nocard &&
   lid 0 && never "FakeCaller.*HANGUP" 2; }
+s_ends_in_app(){ # the app itself ends the ringing call 40 s in, as Telegram does when the call was answered on another
+  # device or given up (12-22 12:28): Android must not have frozen the app by then, and the card goes with the call
+  lid 0; fc ring --es style callstyle --ei endafter 40
+  expect "Test: showed the caller card" && expect "Test: kept awake while it rings" 3 &&
+  expect "FakeCaller.*ended by the app itself" 50 && expect "Test: call ended" 4 && nocard; }
 s_card_buttons(){ # tap Answer on the cover screen, then open and close: hung up
   lid 0; fc ring --es style callstyle
-  expect "Test: showed the caller card" && sleep 2.5 && $A shell input -d 1 tap 789 728 &&
+  expect "Test: showed the caller card" && sleep 2.5 && swipe_answer &&
   expect "FakeCaller.*ANSWER" && expect "Test: in call" && lid 180 && lid 0 && expect "FakeCaller.*HANGUP"; }
 s_card_mic(){ # (locked closed phone) Answer on our cover card for an app whose Answer goes to its own screen and takes the
   # microphone at once (as Telegram): its call screen first, then Answer; never a refused microphone, no second card
@@ -187,19 +224,72 @@ s_card_mic(){ # (locked closed phone) Answer on our cover card for an app whose 
   if ! since | grep -q "tg screen idle"; then echo "    (skipped: Test messenger is not allowed on the cover screen)"
     $A shell appops set eu.coredo.flipcalls.testcaller USE_FULL_SCREEN_INTENT allow; return 0; fi
   sleep 9; fc ring --es style callstyle --es answer screen --ez mic true
-  expect "Test: showed the caller card" && sleep 2.5 && $A shell input -d 1 tap 789 728 &&
+  expect "Test: showed the caller card" && sleep 2.5 && swipe_answer &&
     expect "mic FGS (allowed|DENIED)|did not come up" 8 &&
     { ! since | grep -q "mic FGS DENIED" || { echo "    ✗ the app was refused the microphone (Telegram would crash)"; false; }; } &&
     { [ "$(since | grep -c 'Test: showed the caller card')" = 1 ] || { echo "    ✗ our card came back while waiting"; false; }; }
   local r=$?; $A shell appops set eu.coredo.flipcalls.testcaller USE_FULL_SCREEN_INTENT allow; return $r; }
-s_card_own_screen(){ # (closed phone) Answer on our cover card: once the call is in progress, the app's own call screen
-  # comes up on the cover, so it is clear the call is on (12-21 09:00: answered, and the cover went back to the clock)
-  fc ring --es style callstyle --ez ownscreen true
-  expect "Test: showed the caller card" && sleep 2.5 && $A shell "log -t FlipCheck card-answer" && $A shell input -d 1 tap 789 728 &&
-    expect "Test: answered from the card" 6 && expect "Test: answered on the closed phone — opened its call screen on the cover" 6 &&
+s_card_in_call(){ # (closed phone) Answer on our cover card: the call is heard (the speaker: Flip Calls leads the call audio,
+  # as the test messenger now plays call audio like a real one — 12-22 22:04 Telegram stayed on the earpiece), and on the
+  # cover the messenger's own call screen, never one of Flip Calls (the user, 12-22); the call ending gives the audio back
+  lid 0; fc ring --es style callstyle --ez ownscreen true
+  expect "Test: showed the caller card" && sleep 2.5 && $A shell "log -t FlipCheck card-answer" && swipe_answer &&
+    expect "Test: answered from the card" 6 && expect "FakeCaller.*call audio playing" 4 &&
+    expect "Test: call in progress on the closed phone — opened its call screen on the cover" 6 &&
     { for _ in $(seq 1 16); do since | sed -n '/card-answer/,$p' | grep -q "own call screen shown" && break; sleep 0.25; done
       since | sed -n '/card-answer/,$p' | grep -q "own call screen shown" || { echo "    ✗ the app's own call screen did not come up after Answer"; false; }; } &&
-    shot "$COVER_ID" own_screen; }
+    expect "Test: flip closed — speaker turned on" 6 && sleep 1 && shot "$COVER_ID" in_call &&
+    { ! our_screen_up ||
+      { echo "    ✗ a screen of Flip Calls is up during the call"; false; }; } &&
+    fc cancel && expect "The messenger leads its call audio again" 6 && nocard; }
+s_card_in_call_again(){ # (closed phone) a second call answered on the card with the flip not moved since the first: its
+  # call screen on the cover too (12-23 09:06: the screen was marked per app and flip move, the second call got none)
+  s_card_in_call; }
+s_elsewhere_twice(){ # (closed phone) two calls in a row answered elsewhere (the car, a headset: not by Flip Calls), the
+  # flip not moved: each gets the app's call screen on the cover (review 12-23: the second got none until the flip moved)
+  local got='opened its call screen on the cover'
+  lid 0; fc ring --es style callstyle
+  expect "Test: showed the caller card" && sleep 1 && fc answered && expect "Test: in call" 4 &&
+    expect "Test: call in progress on the closed phone — $got" 8 &&
+    fc cancel && expect "Test: call ended" 6 && sleep 1 && $A shell "log -t FlipCheck second-call" &&
+    fc ring --es style callstyle && sleep 2 && fc answered &&
+    { for _ in $(seq 1 40); do since | sed -n '/second-call/,$p' | grep -q "$got" && break; sleep 0.25; done
+      since | sed -n '/second-call/,$p' | grep -q "$got" || { echo "    ✗ no call screen on the cover for the second call"; false; }; } &&
+    fc cancel && nocard; }
+s_card_no_ongoing(){ # (closed phone) answered on the card, the app posts no call in progress at all (Telegram 15:30):
+  # Flip Calls leads the call audio (speaker) and still follows the call by its call recording, past the 6 s an answered
+  # call without a notification is otherwise given; opening gives the audio back, closing then ends the call
+  $A shell pm grant eu.coredo.flipcalls.testcaller android.permission.RECORD_AUDIO
+  lid 0; fc ring --es style callstyle --ez noongoing true
+  expect "Test: showed the caller card" && sleep 2.5 && swipe_answer && expect "FakeCaller.*call mic recording" 4 &&
+    expect "Test: flip closed — speaker turned on" 8 && never "The messenger leads its call audio again" 8 &&
+    lid 180 && expect "The messenger leads its call audio again" 3 && sleep 1.5 &&
+    lid 0 && expect "FakeCaller.*DECLINE \\(in call\\)" 4; }
+s_in_call_open(){ # answered on the cover, on the speaker by Flip Calls; opening gives the audio back (earpiece at the ear)
+  # and puts nothing of ours on the inner screen; closing again ends the call
+  lid 0; fc ring --es style callstyle
+  expect "Test: showed the caller card" && sleep 2.5 && swipe_answer && expect "Test: flip closed — speaker turned on" 6 &&
+    lid 180 && expect "The messenger leads its call audio again" 3 && never "opened its call screen on the cover" 3 &&
+    lid 0 && expect "FakeCaller.*HANGUP"; }
+s_ghost_ignored(){ # a ringing notification left from a call long gone (a frozen app, 12-22 12:28) and then a real call: the
+  # flip and the card are for the real one, the leftover is never answered (matrix А17)
+  lid 0; fc ring --es style callstyle --es name Ghost
+  expect "Test: showed the caller card" && expect "taken as a leftover" 165 && nocard &&
+    fc ring2 && expect "FakeCaller.*ring2" && expect "Test: showed the caller card" 4 && sleep 1.5 &&
+    lid 180 && expect "SECOND ANSWER" 6 && never "FakeCaller.*: ANSWER \(" 2; }
+s_moving_call(){ # a call that comes in while the flip is moving is not declined by that movement (matrix А10); the next
+  # movement decides: opening then answers it
+  lid 180; sleep 1.5
+  $A shell "am broadcast -n eu.coredo.flipcalls/.TestReceiver --ef angle 120 >/dev/null; am broadcast -n eu.coredo.flipcalls.testcaller/.Cmd --es do ring --es style callstyle >/dev/null; am broadcast -n eu.coredo.flipcalls/.TestReceiver --ef angle 60 >/dev/null; am broadcast -n eu.coredo.flipcalls/.TestReceiver --ef angle 0 >/dev/null"
+  never "FakeCaller.*DECLINE" 3 && lid 180 && expect "FakeCaller.*ANSWER" && lid 0 && expect "FakeCaller.*HANGUP"; }
+s_volume_silences(){ # a volume key on the ringing card silences the ring (vibrate while it rings) and leaves the volume; the
+  # ringer is back to normal once it stops ringing (matrix А11)
+  [ "$(ringer)" = 2 ] || { echo "    (skipped: the ringer is not on normal)"; return 0; }
+  lid 0; fc ring --es style callstyle
+  expect "Test: showed the caller card" && sleep 2.5 && $A shell input keyevent KEYCODE_VOLUME_DOWN &&
+    expect "Test: ring silenced" 3 && { [ "$(ringer)" = 1 ] || { echo "    ✗ the ringer did not go to vibrate"; false; }; } &&
+    fc cancel && sleep 2 && { [ "$(ringer)" = 2 ] || { echo "    ✗ the ringer was not put back to normal"; false; }; }
+  local r=$?; [ "$(ringer)" = 2 ] || $A shell cmd audio set-ringer-mode NORMAL >/dev/null 2>&1; return $r; }
 
 s_card_open_hint(){ # (locked closed phone) Answer on our card for an app whose screen cannot come up on the cover (not
   # allowed there, as the dialer is not): nothing pressed, the card comes back saying to open the phone, its button
@@ -211,16 +301,63 @@ s_card_open_hint(){ # (locked closed phone) Answer on our card for an app whose 
   keyguard_on || { echo "    (skipped: the closed phone is unlocked)"; $A shell appops set eu.coredo.flipcalls.testcaller USE_FULL_SCREEN_INTENT allow; return 0; }
   plain(){ since | grep -cE 'Test: showed the caller card[[:space:]]*$'; }
   fc ring --es style callstyle --es answer screen
-  expect "Test: showed the caller card" && sleep 2.5 && $A shell input -d 1 tap 789 728 &&
+  expect "Test: showed the caller card" && sleep 2.5 && swipe_answer &&
     expect "cannot come up on the closed phone" 6 && expect "Test: showed the caller card — open the phone to answer" 4 &&
-    sleep 1.5 && shot "$COVER_ID" open_hint && $A shell input -d 1 tap 789 728 && sleep 3 &&
+    sleep 1.5 && shot "$COVER_ID" open_hint && tap_answer && sleep 3 &&
     { ! since | grep -q "Test: answered from the card" || { echo "    ✗ Answer was pressed although its screen was not up"; false; }; } &&
     fc cancel && sleep 2.5 && fc ring --es style callstyle --es answer screen && sleep 4 &&
     { [ "$(plain)" = 2 ] || { echo "    ✗ the next call's card did not offer Answer again (the hint stuck to the key)"; false; }; }
   local r=$?; $A shell appops set eu.coredo.flipcalls.testcaller USE_FULL_SCREEN_INTENT allow; return $r; }
+s_card_tap_nothing(){ # a touch in a pocket: a tap on Answer or Decline does nothing, the call keeps ringing; a swipe up answers
+  lid 0; fc ring --es style callstyle
+  expect "Test: showed the caller card" && sleep 2.5 && tap_answer && $A shell input -d 1 tap 302 737 &&
+    never "Test: answered from the card|Test: declined from the card|FakeCaller.*(ANSWER|DECLINE)" 3 &&
+    swipe_answer && expect "FakeCaller.*ANSWER" && expect "Test: in call"; }
+# A call of Flip Calls ringing in Android's call service (the registered account alone does not count).
+bridged_ringing(){ $A shell dumpsys telecom | grep -E "Call id=TC@[0-9]+, state=RINGING" | grep -q "eu.coredo.flipcalls/eu.coredo.flipcalls.BridgeService"; }
+s_bridge_sim(){ # a call of another app (as a SIM call) rings at the same time: the car shows neither as ours
+  lid 0; $A shell "am broadcast -n eu.coredo.flipcalls/.TestReceiver --ez bridge true" >/dev/null
+  fc ring --es style callstyle && expect "Test: shown to the car" 6 && fc ring2 && expect "FakeCaller.*ring2" &&
+    expect "Test: no longer shown to the car" 4
+  local r=$?; $A shell "am broadcast -n eu.coredo.flipcalls/.TestReceiver --ez bridge false" >/dev/null; return $r; }
+s_bridge(){ # a car or Bluetooth headphones connected (simulated): the ringing call is also put in Android's call service as
+  # Flip Calls' own, so the car can show and answer it; it stays while it rings (Telecom does not drop it) and goes with it
+  lid 0; $A shell "am broadcast -n eu.coredo.flipcalls/.TestReceiver --ez bridge true" >/dev/null
+  fc ring --es style callstyle
+  expect "Test: shown to the car" 6 && never "Test: no longer shown to the car" 8 &&
+    { bridged_ringing || { echo "    ✗ no ringing call of Flip Calls in Android's call service"; false; }; } &&
+    fc blink && never "Test: no longer shown to the car" 2 &&
+    fc cancel && expect "Test: no longer shown to the car" 4 && sleep 1 &&
+    { ! bridged_ringing || { echo "    ✗ a call of Flip Calls stayed in Android's call service"; false; }; }
+  local r=$?; $A shell "am broadcast -n eu.coredo.flipcalls/.TestReceiver --ez bridge false" >/dev/null; return $r; }
+s_bridge_answer(){ # Answer from the car: the messenger's Answer is pressed, ours leaves Android's call service
+  lid 0; $A shell "am broadcast -n eu.coredo.flipcalls/.TestReceiver --ez bridge true" >/dev/null
+  fc ring --es style callstyle
+  # As the car's Answer arrives: Telecom calls our call's onAnswer (a test hook; the Bluetooth path itself needs a car).
+  expect "Test: shown to the car" 6 && sleep 1 && $A shell "am broadcast -n eu.coredo.flipcalls/.TestReceiver --ez bridge_answer true" >/dev/null &&
+    expect "Test: answered from the car" 4 && expect "Test: no longer shown to the car" 4 && expect "FakeCaller.*ANSWER" 8 &&
+    never "Test: shown to the car" 3 && { ! bridged_ringing || { echo "    ✗ a call of Flip Calls stayed in Android's call service"; false; }; }
+  local r=$?; $A shell "am broadcast -n eu.coredo.flipcalls/.TestReceiver --ez bridge false" >/dev/null; return $r; }
+s_dnd_quiet(){ # (Do Not Disturb on, the test messenger not let through) a call it silences: no card, no car, the flip
+  # neither answers nor declines it — as the system leaves it
+  lid 0; fc ring --es style callstyle
+  expect "Test: kept quiet by Do Not Disturb" 6 && never "Test: showed the caller card|Test: shown to the car" 3 &&
+  lid 180 && never "FakeCaller.*(ANSWER|DECLINE)" 3 && lid 0 && never "FakeCaller.*(ANSWER|DECLINE)" 2; }
+s_photo_app(){ # (as Telegram) the caller's picture in the call's person, adaptive, 160 px: the card has that picture,
+  # whole (not cut by the icon mask) — not a contact's with the same name (12-22 22:04)
+  lid 0; fc ring --es style callstyle --ez avatar true
+  expect "Test: photo — person: adaptive 160px.*result: 160px, source: app" 6 && expect "Test: showed the caller card" &&
+    sleep 1.5 && shot "$COVER_ID" photo_app; }
+s_photo_plain(){ # (as old WhatsApp) the picture as the notification's large icon: on the card. Android shrinks a large
+  # icon to its own size (Notification.reduceImageSizes: 48 dp, 144 px here; 12-23 00:05 the 160 px came as 144 px)
+  lid 0; fc ring --es style plain --ez avatar true
+  expect "Test: photo — person: none, largeIcon: bitmap.*result: 1[0-9][0-9]px, source: app" 6 && expect "Test: showed the caller card"; }
+s_photo_none(){ # no picture from the app, no contact of that name: no photo (letters), nothing borrowed
+  lid 0; fc ring --es style callstyle --es name "Nobody Here"
+  expect "Test: photo — person: none.*result: no photo, source: none" 6 && expect "Test: showed the caller card"; }
 s_card_decline(){
   lid 0; fc ring --es style callstyle
-  expect "Test: showed the caller card" && sleep 2.5 && $A shell input -d 1 tap 290 728 && expect "FakeCaller.*DECLINE" && nocard; }
+  expect "Test: showed the caller card" && sleep 2.5 && swipe_decline && expect "FakeCaller.*DECLINE" && nocard; }
 s_two_calls(){ # a second call replaces the first; buttons act on the shown one
   lid 0; fc ring --es style callstyle --es name First; expect "Test: showed the caller card" &&
   fc ring --es style plain --es name Second && sleep 2 && lid 180 && expect "FakeCaller.*ANSWER" && expect "Test: in call" && lid 0 && expect "FakeCaller.*HANGUP"; }
@@ -255,9 +392,12 @@ s_channel_returns(){ # WhatsApp 12-18 10:54: channel deleted while hidden, made 
   fc nochannel; sleep 0.5; pref caller_card false; resync; fc channel; sleep 1.5; v=$(vis); pref caller_card true; resync
   [ "$v" = "-1000" ] || { echo "    ✗ hiding over: visibility $v, still hidden"; return 1; }; }
 
-ALL="s_unlocked_single s_channel_returns s_signal_like s_telegram_like s_whatsapp_plain s_close_declines s_open_fail_then_close s_retry s_gives_back s_answer_off s_caller_hangs_up s_answered_elsewhere s_card_buttons s_card_decline s_two_calls s_back_to_back s_no_ongoing s_repost_after_answer s_half_open s_wobble_answer s_speaker_call s_blink s_two_ringing_open s_two_ringing_close s_late_name s_video_earpiece s_card_mic s_card_open_hint s_card_own_screen"
+ALL="s_unlocked_single s_channel_returns s_signal_like s_telegram_like s_whatsapp_plain s_close_declines s_open_fail_then_close s_retry s_gives_back s_answer_off s_caller_hangs_up s_answered_elsewhere s_ends_in_app s_card_buttons s_card_decline s_two_calls s_back_to_back s_no_ongoing s_repost_after_answer s_half_open s_wobble_answer s_speaker_call s_blink s_two_ringing_open s_two_ringing_close s_late_name s_video_earpiece s_card_mic s_card_open_hint s_card_in_call s_card_in_call_again s_elsewhere_twice s_card_no_ongoing s_in_call_open s_card_tap_nothing s_photo_app s_photo_plain s_photo_none s_moving_call s_volume_silences s_bridge s_bridge_answer s_bridge_sim s_ghost_ignored"
 # The scenarios move a simulated flip; on a physically open phone they would put the cover screen on the inner one.
-OPEN_ALL="s_open_nothing o_ring_heads_up o_ring_own_screen o_caller_hangs_up o_answered_elsewhere o_repost o_close_declines o_close_hangs_up o_simulated_closed o_locked_heads_up o_locked_own_screen o_locked_mic o_wake_mic o_unfold_mic"
+OPEN_ALL="s_open_nothing o_ring_heads_up o_ring_own_screen o_caller_hangs_up o_answered_elsewhere o_ends_in_app o_repost o_close_declines o_close_hangs_up o_simulated_closed o_locked_heads_up o_locked_own_screen o_locked_mic o_wake_mic o_unfold_mic"
+if dnd_on; then DND_RUN=1
+  for s in "${@:-all}"; do case " $DND_ALL " in *" $s "*) ;; *) echo "Do Not Disturb is on ($(dnd_rules)): it silences the test messenger's calls like any call, and Flip Calls follows it. Run when it is off, or only: $DND_ALL"; exit 2;; esac; done
+fi
 if physically_open; then OPEN=1; set -- ${@:-$OPEN_ALL}
   for s in "$@"; do case " $OPEN_ALL " in *" $s "*) ;; *) echo "phone is open: $s is a closed-flip scenario, close the phone"; exit 2;; esac; done
 else for s in "$@"; do case " $OPEN_ALL " in *" $s "*) echo "phone is closed: $s is for the open phone"; exit 2;; esac; done
@@ -266,6 +406,7 @@ fi
 trap 'stop_test >/dev/null 2>&1' EXIT
 trap 'exit 130' INT TERM
 $A shell "am broadcast -n eu.coredo.flipcalls/.TestReceiver --ez on true" >/dev/null
+sleep 0.5; RUN_M=$(newmark FLIPCHECK-RUN); $A shell log -t FlipCheck "$RUN_M"
 for p in answer_on_open hang_up_on_close caller_card keep_on_speaker; do pref $p true; done
 reset
 for s in ${@:-$ALL}; do run "$s" "$s"; done

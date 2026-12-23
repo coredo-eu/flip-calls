@@ -31,6 +31,8 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Bound by Flip Calls while a test call rings, as Telegram's AuthenticatorService is (any app may bind it). -->
+        <service android:name=".Awake" android:exported="true" />
         <service android:name=".MicService" android:exported="false" android:foregroundServiceType="microphone" />
     </application>
 </manifest>

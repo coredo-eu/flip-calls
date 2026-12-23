@@ -18,15 +18,21 @@ class DemoReceiver : BroadcastReceiver() {
         val pkg = i.getStringExtra("pkg") ?: "org.thoughtcrime.securesms"
         if (i.getBooleanExtra("hide", false)) { CallerCard.hide(c); return }
         val name = i.getStringExtra("name") ?: c.getString(R.string.demo_name)
+        // Screenshots off the phone (an emulator the size of a cover display): --es cams 495x349 lays the card out
+        // around cameras of that size in the bottom-right corner, as on the razr 60 ultra.
+        CardActivity.testCams = i.getStringExtra("cams")?.split('x')?.mapNotNull { it.trim().toIntOrNull() }
+            ?.takeIf { it.size == 2 }?.let { android.graphics.Point(it[0], it[1]) }
         // A given picture (screenshots), else a contact's photo by exact name.
         val photo = i.getStringExtra("photo")?.let { f ->
             c.getExternalFilesDir(null)?.let { java.io.File(it, java.io.File(f).name) }?.takeIf { it.isFile }
                 ?.let { android.graphics.BitmapFactory.decodeFile(it.path) }
         } ?: CallerCard.contactPhoto(c, null, name)
         EventLog.add(c, R.string.log_demo_photo, photo?.let { "${it.width}×${it.height}" } ?: Msg(R.string.word_none))
-        CallerCard.show(c, CallerCard.Info(pkg, CallListener.appName(c, pkg), name, photo,
+        val info = CallerCard.Info(pkg, CallListener.appName(c, pkg), name, photo,
             video = i.getBooleanExtra("video", false), demo = true,
-            note = i.getStringExtra("account")?.let { c.getString(R.string.note_account, it) }, canAnswer = !i.hasExtra("account")))
-        Handler(Looper.getMainLooper()).postDelayed({ if (CallerCard.current?.demo == true) CallerCard.hide(c) }, 30_000)
+            note = i.getStringExtra("account")?.let { c.getString(R.string.note_account, it) }, canAnswer = !i.hasExtra("account"))
+        CallerCard.show(c, info)
+        // This example only: one shown later keeps its own 30 s (12-23: the first one's timer hid the sixth).
+        Handler(Looper.getMainLooper()).postDelayed({ if (CallerCard.current === info) CallerCard.hide(c) }, 30_000)
     }
 }

@@ -153,6 +153,11 @@ class CallModelTest {
         // Being answered / declined right now: followed until that is done, whoever else rings (2026-12-18).
         assertEquals("a", CallModel.pick(listOf(a, b), "a", setOf("a"), acting = "a")!!.key)
         assertEquals("o", CallModel.pick(listOf(a, b, o), "a", setOf("a"), acting = "a")!!.key)   // answered: the call in progress
+        // Two in progress, the second answered from the card: the user is on that one (review 2026-12-23).
+        val w = classify(telegramRinging.copy(pkg = "com.whatsapp", key = "w", callStyleType = 2, hasHangUpIntent = true))!!
+        assertEquals("o", CallModel.pick(listOf(o, w), "o")!!.key)
+        assertEquals("w", CallModel.pick(listOf(o, w), "o", lastAnswered = "com.whatsapp")!!.key)
+        assertEquals("o", CallModel.pick(listOf(o, w), "o", lastAnswered = "org.thoughtcrime.securesms")!!.key)
     }
 
     @Test fun aCallWaitingInAnotherApp() {

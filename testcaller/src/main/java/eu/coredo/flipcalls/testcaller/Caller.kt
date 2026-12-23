@@ -26,6 +26,8 @@ import android.util.Log
  *  - fail=N           ignore the first N Answer presses (an app that does not pick up)
  *  - noongoing=true   answered: no "in progress" notification, only call audio (Telegram 15:30); Decline ends it
  *  - repost=true      answered: also a second incoming-shaped notification for 2 s (WhatsApp 15:31)
+ *  - endafter=N       N s into the ring the app itself ends the call, as Telegram does when its server says the call
+ *                     was answered on another device or given up (2026-12-22): only if Android lets the app run then
  */
 object Caller {
     const val TAG = "FakeCaller"
@@ -45,11 +47,13 @@ object Caller {
     private var video = false
     private var tg = false
     private var mic = false
+    private var avatar = false   // a picture of the caller: CallStyle's person (adaptive, as Telegram), plain: large icon
     private const val RING2_ID = 7
     private const val REPOST_ID = 3
     private const val SILENT = "silent_notifications_9"
 
     fun log(msg: String) = Log.i(TAG, msg)
+    private val later = android.os.Handler(android.os.Looper.getMainLooper())
 
     fun ring(c: Context, x: Bundle) {
         style = x.getString("style") ?: "callstyle"
@@ -64,9 +68,13 @@ object Caller {
         speaker = x.getBoolean("speaker", false)
         ownScreen = x.getBoolean("ownscreen", false)
         video = x.getBoolean("video", false)
+        avatar = x.getBoolean("avatar", false)
         audio(c, false)
+        later.removeCallbacksAndMessages(null)
         nm(c).cancelAll()
         nm(c).notify(tag(true), RING_ID, incoming(c))
+        val endAfter = x.getInt("endafter", 0)
+        if (endAfter > 0) later.postDelayed({ end(c, "ended by the app itself") }, endAfter * 1000L)
         log("ring style=$style newid=$newId answer=${if (tg) "screen" else if (answerActivity) "activity" else "broadcast"} mic=$mic fail=$failLeft")
     }
 
@@ -96,8 +104,10 @@ object Caller {
         if (mic) MicService.start(c)
         CallScreen.close()
         if (noOngoing) { nm(c).cancelAll(); audio(c, true); return }
+        // Call audio from the answer on, as every real messenger has: it leads the call's audio then (12-23 00:01: it
+        // started only without a notification or on the speaker, so the bench never had a messenger that leads).
+        audio(c, true)
         if (speaker) {   // a video call: audio on the speaker from the start and for good
-            audio(c, true)
             val am = c.getSystemService(android.media.AudioManager::class.java)
             am.availableCommunicationDevices.firstOrNull { it.type == android.media.AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }
                 ?.let { log("speaker: " + am.setCommunicationDevice(it)) }
@@ -115,6 +125,7 @@ object Caller {
     fun end(c: Context, what: String) {
         log(if (inCall) "$what (in call)" else what)
         if (speaker) try { c.getSystemService(android.media.AudioManager::class.java).clearCommunicationDevice() } catch (_: Exception) {}
+        later.removeCallbacksAndMessages(null)
         audio(c, false); nm(c).cancelAll(); CallScreen.close(); TgScreen.close()
         c.stopService(Intent(c, MicService::class.java))
     }
@@ -125,12 +136,43 @@ object Caller {
         android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ nm(c).notify(tag(true), RING_ID, incoming(c)); log("blinked") }, 400)
     }
 
-    /** The call's audio: Flip Calls takes MODE_IN_COMMUNICATION as "a call is going on". */
+    /**
+     * The call's audio, as a real messenger has it: MODE_IN_COMMUNICATION and call audio playing (silence here). Only
+     * with the audio playing does Android take this app as the one leading the call, whose choice of device counts —
+     * without it the bench saw the speaker go on where a real Telegram call stayed on the earpiece (2026-12-22 22:04).
+     * With the microphone allowed, a call recording too (read and thrown away), as real calls have: while Flip Calls
+     * leads the call audio it tells a call still going by that recording.
+     */
+    private var voice: android.media.AudioTrack? = null
+    @Volatile private var callMic: android.media.AudioRecord? = null
     private fun audio(c: Context, on: Boolean) {
         if (inCall == on) return
         inCall = on
-        try { c.getSystemService(android.media.AudioManager::class.java).mode =
-            if (on) android.media.AudioManager.MODE_IN_COMMUNICATION else android.media.AudioManager.MODE_NORMAL } catch (_: Exception) {}
+        val am = c.getSystemService(android.media.AudioManager::class.java)
+        try { am.mode = if (on) android.media.AudioManager.MODE_IN_COMMUNICATION else android.media.AudioManager.MODE_NORMAL } catch (_: Exception) {}
+        if (on) try {
+            val frames = 3200   // 200 ms at 16 kHz, looped
+            voice = android.media.AudioTrack.Builder()
+                .setAudioAttributes(android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_VOICE_COMMUNICATION)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                .setAudioFormat(android.media.AudioFormat.Builder().setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT)
+                    .setSampleRate(16_000).setChannelMask(android.media.AudioFormat.CHANNEL_OUT_MONO).build())
+                .setTransferMode(android.media.AudioTrack.MODE_STATIC).setBufferSizeInBytes(frames * 2).build()
+                .also { it.write(ShortArray(frames), 0, frames); it.setLoopPoints(0, frames, -1); it.play() }
+            log("call audio playing")
+        } catch (e: Exception) { log("call audio failed: ${e.javaClass.simpleName}") }
+        else voice?.let { v -> try { v.stop() } catch (_: Exception) {}; v.release(); voice = null }
+        if (on && c.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) try {
+            val size = android.media.AudioRecord.getMinBufferSize(16_000, android.media.AudioFormat.CHANNEL_IN_MONO,
+                android.media.AudioFormat.ENCODING_PCM_16BIT).coerceAtLeast(3200)
+            @Suppress("MissingPermission")
+            val r = android.media.AudioRecord(android.media.MediaRecorder.AudioSource.VOICE_COMMUNICATION, 16_000,
+                android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, size)
+            r.startRecording(); callMic = r
+            Thread { val b = ShortArray(size / 2); while (callMic === r) { if (r.read(b, 0, b.size) < 0) break } }.start()
+            log("call mic recording")
+        } catch (e: Exception) { log("call mic failed: ${e.javaClass.simpleName}") }
+        else if (!on) callMic?.let { r -> callMic = null; try { r.stop() } catch (_: Exception) {}; r.release() }
     }
 
     private fun tag(ringing: Boolean) = if (style == "plain") (if (ringing) "AB12ringing_callCD34" else "AB12ongoing_callCD34") else null
@@ -154,7 +196,18 @@ object Caller {
         Intent(c, AnswerActivity::class.java).setAction(a).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
-    private fun person() = Person.Builder().setName(name).setImportant(true).build()
+    private fun person() = Person.Builder().setName(name).setImportant(true)
+        .apply { if (avatar) setIcon(android.graphics.drawable.Icon.createWithAdaptiveBitmap(face())) }.build()
+
+    /** The caller's picture: a round face of 160 px on transparency, as Telegram makes its callers' (photo_small). */
+    private fun face(): android.graphics.Bitmap {
+        val b = android.graphics.Bitmap.createBitmap(160, 160, android.graphics.Bitmap.Config.ARGB_8888)
+        val cv = android.graphics.Canvas(b)
+        val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        p.color = 0xFF2F80ED.toInt(); cv.drawCircle(80f, 80f, 80f, p)
+        p.color = 0xFFFFFFFF.toInt(); cv.drawCircle(80f, 62f, 26f, p); cv.drawCircle(80f, 140f, 46f, p)
+        return b
+    }
 
     private fun base(c: Context) = Notification.Builder(c, CH)
         .setSmallIcon(android.R.drawable.sym_action_call)
@@ -175,6 +228,7 @@ object Caller {
         val answer = if (tg) tgScreen(c, "answer", 13) else if (answerActivity) screen(c, "answer", 1) else act(c, "answer", 1)
         val decline = act(c, "decline", 2)
         return if (style == "plain") base(c).setContentTitle(name).setContentText("Příchozí hlasový hovor")
+            .apply { if (avatar) setLargeIcon(face()) }
             .addAction(Notification.Action.Builder(null, "Odmítnout", decline).build())
             .addAction(Notification.Action.Builder(null, "Přijmout", answer).build()).build()
         else base(c).setStyle(Notification.CallStyle.forIncomingCall(person(), decline, answer).setIsVideo(video)).build()
@@ -313,6 +367,12 @@ class ClipActivity : Activity() {
         Caller.log("copied in front (sensitive=$secret)")
         window.decorView.postDelayed({ finish() }, 400)
     }
+}
+
+/** Bound by Flip Calls while a test call rings, as it binds Telegram (KeepAwake): does nothing but say so. */
+class Awake : android.app.Service() {
+    override fun onBind(intent: Intent?): android.os.IBinder { Caller.log("kept awake"); return android.os.Binder() }
+    override fun onUnbind(intent: Intent?): Boolean { Caller.log("let go"); return false }
 }
 
 /** The launcher entry (see the manifest): says what this app is, nothing else. */

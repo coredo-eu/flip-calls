@@ -25,6 +25,13 @@ class InFrontTest {
     @Test fun secondScreenOverFirst() = assertTrue(InFront.resumed(listOf(
         ACTIVITY_RESUMED to launch, ACTIVITY_RESUMED to other, ACTIVITY_PAUSED to launch, ACTIVITY_STOPPED to launch)))
 
+    /** Telegram's chats left in front from before the call (the same LaunchActivity as its call screen): not counted. */
+    @Test fun screenFromBeforeTheCallDoesNotCount() {
+        assertFalse(InFront.resumedSince(listOf(Triple(ACTIVITY_RESUMED, launch, 1_000L)), since = 5_000L))
+        assertTrue(InFront.resumedSince(listOf(Triple(ACTIVITY_RESUMED, launch, 1_000L), Triple(ACTIVITY_PAUSED, launch, 2_000L),
+            Triple(ACTIVITY_RESUMED, launch, 6_000L)), since = 5_000L))
+    }
+
     @Test fun bothGone() = assertFalse(InFront.resumed(listOf(
         ACTIVITY_RESUMED to launch, ACTIVITY_RESUMED to other, ACTIVITY_PAUSED to launch, ACTIVITY_PAUSED to other)))
 }

@@ -43,4 +43,18 @@ object FlipPolicy {
         // After answering, the flip counts as "seen closed → opened" no more: a later close may end the call.
         return act to if (act == Act.ANSWER) Seen(open = true) else now
     }
+
+    /**
+     * Whether the calling app's own call screen goes on the cover now (the user, 12-22: during a call the cover shows the
+     * app's call screen, never one of Flip Calls). For a call in progress on the closed flip whose inner screen is dark:
+     * at once if it was answered on the cover since the flip last moved ([answeredOnCover]), else once the flip has been
+     * still for [settleMs] (closed during a call kept on the speaker or Bluetooth).
+     *
+     * The same for every app, the phone app included: after an answer from the card the dialer's call screen does not
+     * come up by itself (12-23 08:18, a SIM call — the cover stayed on Motorola's clock), and Motorola lets it on the
+     * cover (12-23 08:44: started there, shown at 1080×923). There is no app here on purpose.
+     */
+    fun coverScreen(phase: Phase, closed: Boolean, innerLit: Boolean, answeredOnCover: Boolean, sinceEdgeMs: Long,
+                    settleMs: Long): Boolean =
+        phase == Phase.ONGOING && closed && !innerLit && (answeredOnCover || sinceEdgeMs >= settleMs)
 }

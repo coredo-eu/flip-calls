@@ -14,6 +14,7 @@ object Prefs {
     const val CARD = "caller_card"                  // closed flip: own lock-screen card with the caller's name
     const val KEEP_ON_SPEAKER = "keep_on_speaker"   // Motorola rule: closing does not end a call on speaker/Bluetooth/headset
     const val SPEAKER_WHEN_CLOSED = "speaker_when_closed"   // answered on the closed flip: put the call on the speaker
+    const val CAR = "show_in_car"   // messengers' ringing calls also in Android's call service, for the car and headsets
 
     private fun p(c: Context) = c.getSharedPreferences("flipcalls", Context.MODE_PRIVATE)
     fun get(c: Context, key: String) = p(c).getBoolean(key, true)

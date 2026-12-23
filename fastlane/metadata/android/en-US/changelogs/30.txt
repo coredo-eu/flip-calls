@@ -1,0 +1,5 @@
+Answered on the cover screen: the call is heard (speaker, or the headphones, Bluetooth or car connected) and the messenger's or Phone app's own call screen comes up on the cover, for every call.
+WhatsApp and Telegram calls ring in the car and in Bluetooth headphones (not yet tested in a real car).
+The caller's photo is always the caller's.
+Swipe up to answer or decline. Do Not Disturb is respected.
+Many fixes from a full audit.

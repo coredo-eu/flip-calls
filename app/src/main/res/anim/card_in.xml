@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The caller card's window: in at once (a short fade from black); the card's own entrance does the rest.
+     The system's fade_in took 500 ms, and the card's own movement waited for it to finish. -->
+<alpha xmlns:android="http://schemas.android.com/apk/res/android"
+    android:fromAlpha="0" android:toAlpha="1" android:duration="100"
+    android:interpolator="@android:interpolator/linear" />

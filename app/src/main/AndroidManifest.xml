@@ -9,9 +9,14 @@
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <!-- Optional: the caller's photo from Contacts when the messenger gives none or a small one. Read on the phone only. -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- Lead the call audio on the closed flip, so a call answered there is heard (CallAudio): setMode needs it. -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <!-- Regular calls: answered from the card on the closed, locked phone through Android's call service, where the
          dialer's own call screen never comes up (2026-12-19). Only for calls of the phone app, never messengers. -->
     <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
+    <!-- In the car and on Bluetooth headsets: a ringing WhatsApp / Telegram call is also put in Android's call service as a
+         call of this app's own (Bridge), since those apps never tell it and the car shows only what it knows. -->
+    <uses-permission android:name="android.permission.MANAGE_OWN_CALLS" />
     <!-- Usage access (granted by the user in Settings): on a locked phone, whether the calling app's own call screen
          is up before Answer is pressed (InFront). Asks for nothing else. -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
@@ -28,6 +33,8 @@
         <package android:name="com.android.dialer" />
         <package android:name="com.motorola.dialer" />
         <package android:name="eu.coredo.flipcalls.testcaller" />
+        <!-- Whether Android Auto is connected (Accessories.car): the car host's provider, as androidx CarConnection reads it. -->
+        <provider android:authorities="androidx.car.app.connection" />
     </queries>
     <application
         android:label="@string/app_name"
@@ -59,6 +66,14 @@
             android:name=".DemoReceiver"
             android:exported="true"
             android:permission="android.permission.DUMP" />
+        <service
+            android:name=".BridgeService"
+            android:exported="true"
+            android:permission="android.permission.BIND_TELECOM_CONNECTION_SERVICE">
+            <intent-filter>
+                <action android:name="android.telecom.ConnectionService" />
+            </intent-filter>
+        </service>
         <service
             android:name=".CallListener"
             android:label="@string/app_name"
