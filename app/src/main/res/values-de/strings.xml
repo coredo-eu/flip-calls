@@ -124,6 +124,7 @@
     <string name="log_photo_none">kein Foto</string>
     <string name="log_icon_type">Typ %1$d</string>
     <string name="log_lockscreen_failed">Anrufe können nicht vom Sperrbildschirm ausgeblendet werden (%1$s): Es ist eine Zuordnung als „Begleitgerät“ nötig — adb shell cmd companiondevice associate 0 eu.coredo.flipcalls 02:00:00:00:F1:1C</string>
+    <string name="log_lockscreen_restore_failed">Anrufe können nicht auf den Sperrbildschirm zurück (%1$s): Android hat Flip Calls den Zugriff zuerst entzogen — sie kommen zurück, sobald es wieder an ist</string>
     <string name="app_tagline">Öffnen – annehmen · schließen – auflegen</string>
     <string name="status_ready">Bereit</string>
     <string name="status_ready_sub">Überwacht Anrufe von WhatsApp, Telegram, Signal und Viber</string>
@@ -151,6 +152,8 @@
     <string name="log_note">Nur auf diesem Telefon gespeichert: App, Klappenwinkel und gedrückte Taste. Keine Namen, keine Nachrichtentexte.</string>
     <string name="log_speaker_not_needed">%1$s: auf dem Außendisplay angenommen — %2$s ist verbunden; Lautsprecher nur, wenn der Anruf in der Hörmuschel bleibt</string>
     <string name="log_dnd_hidden">%1$s: von „Bitte nicht stören“ stummgeschaltet — keine Karte, die Klappe nimmt nicht an und lehnt nicht ab</string>
+    <string name="log_own_popup">%1$s: Telefon entsperrt, die App zeigt ihr eigenes Anruf-Pop-up (Wichtigkeit %2$s) — keine Karte, damit der Anruf nicht doppelt erscheint; die Klappe nimmt weiter an und lehnt ab</string>
+    <string name="log_waiting_in_app">%1$s: zweiter Anruf während eines Gesprächs — der eigene Anrufbildschirm der App auf dem Außendisplay zeigt ihn, keine Karte</string>
     <string name="section_battery">Messenger im Energiesparmodus</string>
     <string name="desc_battery">Im Energiesparmodus kappt Android Apps mit eingeschränkter Akkunutzung das Internet, und ihre Anrufe kommen womöglich nicht an. Erlaube diesen Messengern uneingeschränkte Akkunutzung (App-Info → Akku).</string>
     <string name="battery_unrestricted">Uneingeschränkt</string>

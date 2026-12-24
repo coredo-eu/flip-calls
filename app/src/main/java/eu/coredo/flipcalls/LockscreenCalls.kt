@@ -35,6 +35,7 @@ object LockscreenCalls {
     private const val KEY = "hidden_call_channels"
     private const val ON = "hiding_call_channels"
     private const val KEY_QUIET = "quiet_call_channels"   // pkg/channel/importance before
+    private const val KEY_LOUD = "loud_call_channels"     // pkg/channel Android does not let us quiet
     private val INCOMING = Regex("(?i)incoming_call|calls_v\\d|voip_notification|fake_calls")
     private val NEVER = Regex("(?i)emergency|missed|ongoing|status")
 
@@ -44,15 +45,28 @@ object LockscreenCalls {
     private fun recorded(c: Context) = prefs(c).getStringSet(KEY, emptySet())!!.toMutableSet()
     private fun quiet(c: Context) = prefs(c).getStringSet(KEY_QUIET, emptySet())!!.toSet()
 
+    /**
+     * Whether this channel pops up while closed and unlocked whatever we do: no call channel to us (never touched), or one
+     * whose importance Android kept when we lowered it — the default dialer's (PreferencesHelper: importance locked by a
+     * critical device function, the change dropped without an error; 12-23 16:02).
+     */
+    fun keptLoud(c: Context, pkg: String, channelId: String?): Boolean =
+        channelId == null || !isIncomingCallChannel(channelId) ||
+            "$pkg/$channelId" in prefs(c).getStringSet(KEY_LOUD, emptySet())!!
+
     /** Whether incoming-call channels are being kept off the lock screen now (the flip is closed). */
     fun hiding(c: Context) = prefs(c).getBoolean(ON, false)
 
     /** Hides every incoming-call channel of these apps (or restores them all when [on] is false). */
     fun sync(l: NotificationListenerService, pkgs: Collection<String>, on: Boolean) {
         prefs(l).edit().putBoolean(ON, on).apply()
-        if (!on) { loud(l); restore(l); return }
+        if (!on) { giving = true; givingWarned = false; try { loud(l); restore(l) } finally { giving = false }; return }
         restore(l) { !isIncomingCallChannel(it.substringAfter('/')) }   // recorded by mistake earlier
-        for (pkg in pkgs) for (ch in channels(l, pkg) ?: continue) if (isIncomingCallChannel(ch.id)) hide(l, pkg, ch, false)
+        // Closed while unlocked: their pop-ups off at once too, as [onKeyguard] does. Not first at the ring ([learn]):
+        // by then the app's pop-up is up beside our card (12-24 11:31:14, unlocked at 11:31:06, two call screens).
+        val quiet = unlocked(l)
+        for (pkg in pkgs) for (ch in channels(l, pkg) ?: continue) if (isIncomingCallChannel(ch.id)) hide(l, pkg, ch, quiet)
+        if (!quiet) loud(l)
     }
 
     private fun unlocked(c: Context) = c.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == false
@@ -98,9 +112,12 @@ object LockscreenCalls {
             if (lower) ch.importance = NotificationManager.IMPORTANCE_DEFAULT
             l.updateNotificationChannel(pkg, Process.myUserHandle(), ch)
             if (secret) record(l, KEY, "$pkg/${ch.id}")
-            if (lower) record(l, KEY_QUIET, "$pkg/${ch.id}/$was")
-            android.util.Log.i("FlipCalls", "lock screen: ${if (secret) "hid" else "silenced"} ${ch.id} of ${pkg.substringAfterLast('.')}" +
-                if (secret && lower) " (and no pop-up)" else "")
+            // Lowered for real? Android drops the change for the default dialer without a word: read it back.
+            val kept = lower && (channels(l, pkg)?.firstOrNull { it.id == ch.id }?.importance ?: 0) > NotificationManager.IMPORTANCE_DEFAULT
+            if (lower && !kept) record(l, KEY_QUIET, "$pkg/${ch.id}/$was")
+            if (kept) record(l, KEY_LOUD, "$pkg/${ch.id}")
+            android.util.Log.i("FlipCalls", "lock screen: ${if (secret) "hid" else if (kept) "could not silence" else "silenced"} ${ch.id} of ${pkg.substringAfterLast('.')}" +
+                if (secret && lower) (if (kept) " (its pop-up Android keeps)" else " (and no pop-up)") else "")
         } catch (e: Exception) { failed(l, e) }
     }
 
@@ -157,7 +174,12 @@ object LockscreenCalls {
         try { l.getNotificationChannels(pkg, Process.myUserHandle()) } catch (e: Exception) { failed(l, e); null }
 
     private var warned = false
+    private var giving = false   // in sync(off): giving the calls back, not hiding them
+    private var givingWarned = false   // said once per giving back (review 12-24: once per channel before)
     private fun failed(c: Context, e: Exception) {
+        // Giving back fails when Android has taken the listener's access before telling it (12-23 23:49:08, access turned
+        // off on the closed phone): the calls stay off the lock screen until Flip Calls is on again (matrix Е4).
+        if (giving) { if (!givingWarned) EventLog.add(c, R.string.log_lockscreen_restore_failed, e.javaClass.simpleName); givingWarned = true; return }
         if (warned) return; warned = true
         EventLog.add(c, R.string.log_lockscreen_failed, e.javaClass.simpleName)
     }

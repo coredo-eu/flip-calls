@@ -79,6 +79,7 @@ Flip Calls has no internet permission, so nothing can leave the phone. No ads, n
 | Contacts (optional) | The caller's photo from your contacts: the contact the call points to, or one with the same name and an account of that messenger when the messenger sends no photo. |
 | Manage own calls (no prompt) | Lets a ringing WhatsApp or Telegram call show in the car or Bluetooth headphones, through Android's call service. |
 | Change audio settings (no prompt) | Puts a call answered on the cover screen on the speaker. |
+| Keep the screen on (no prompt) | On the closed, unlocked phone, while a call rings in the app's own pop-up instead of the caller card, keeps the cover screen on until the call stops ringing. |
 
 The app keeps a short log on the phone: which app called, the flip angle and which button was pressed. It never
 records names or message text.

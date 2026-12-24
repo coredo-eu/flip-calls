@@ -57,4 +57,52 @@ object FlipPolicy {
     fun coverScreen(phase: Phase, closed: Boolean, innerLit: Boolean, answeredOnCover: Boolean, sinceEdgeMs: Long,
                     settleMs: Long): Boolean =
         phase == Phase.ONGOING && closed && !innerLit && (answeredOnCover || sinceEdgeMs >= settleMs)
+
+    /**
+     * Whether Android pops up the ringing app's own call notification on the cover (a heads-up) when the call comes —
+     * then our card would be a second call screen next to it (12-23 16:02, in the car: closed, unlocked, the dialer's
+     * pop-up and our card both, answered in the pop-up). All of it must hold, when the call is first seen:
+     * - [closed]: on the open phone nothing of ours is shown, and a call first seen open gets its card if it is closed
+     *   later without being declined (from tent, "end on close" off): its pop-up is not shown again on the cover;
+     * - not [locked]: locked, the call channels are off the lock screen and nothing pops up ([LockscreenCalls]);
+     * - [interactive]: with the screen off Android starts the app's full-screen call screen instead of a pop-up, and
+     *   that one does not come to the cover by itself (О16);
+     * - [importance] (the notification's ranking, null if unknown) HIGH or more;
+     * - [keptLoud]: a channel we cannot quiet — the default dialer's (Android keeps its importance whatever we set) or
+     *   one that is no call channel to us. A messenger's call channel is quieted while closed and unlocked; one that is
+     *   still loud when the call comes is a race (Telegram makes a new channel), and dropping the card for it could
+     *   leave no call screen at all.
+     */
+    fun appPopsUp(closed: Boolean?, locked: Boolean, interactive: Boolean, importance: Int?, keptLoud: Boolean): Boolean =
+        closed == true && !locked && interactive && importance != null && importance >= IMPORTANCE_HIGH && keptLoud
+
+    /**
+     * The phone app's ringing call is call waiting: it shows it in its notification of the call in progress (ongoing-call
+     * channel, ongoing, no full-screen intent) and its own call screen with the waiting call comes to the front of the
+     * cover. A new call alone has the incoming-call channel and a full-screen intent (12-24 00:17, the real dialer).
+     */
+    fun phoneCallWaiting(phoneApp: Boolean, ringing: Boolean, fullScreen: Boolean, ongoing: Boolean, channel: String?): Boolean =
+        phoneApp && ringing && !fullScreen && ongoing && channel?.contains("ongoing", ignoreCase = true) == true
+
+    /** A key that stopped ringing at [endedAt] rings again at [now]: a next call on it, not a blink of the last one. */
+    fun nextCallOnKey(endedAt: Long, now: Long, blinkMs: Long): Boolean = now - endedAt > blinkMs
+
+    /** The call shows Android's name for an emergency number (whole, case and spaces aside) — see CallListener.emergency. */
+    fun emergencyByName(shown: List<String>, names: Set<String>): Boolean {
+        val n = names.map { it.trim().lowercase() }.filter { it.isNotEmpty() }.toSet()
+        return shown.any { it.trim().lowercase() in n }
+    }
+
+    /**
+     * The app's pop-up, decided at the call's start ([appPopsUp]), still stands in for our card while the flip stays
+     * closed — through a lock and a dark cover too: the pop-up stays then, and our card come back beside it made two
+     * call screens (12-24 13:35:53: the real dialer's pop-up with its buttons, above our card, after the power key
+     * while it rang; 13:30:51 the test messenger's). Up to then the card came back on a lock or a dark cover (review
+     * 12-23 took the pop-up for gone with them; it is not). One way: once the flip was opened ([had] false from then
+     * on), the card stays for that call — opening answers it anyway.
+     */
+    fun ownPopupStill(had: Boolean, closed: Boolean): Boolean = had && closed
+
+    /** [android.app.NotificationManager.IMPORTANCE_HIGH], here so that the tests run without Android. */
+    const val IMPORTANCE_HIGH = 4
 }

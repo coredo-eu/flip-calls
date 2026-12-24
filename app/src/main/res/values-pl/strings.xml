@@ -124,6 +124,7 @@
     <string name="log_photo_none">bez zdjęcia</string>
     <string name="log_icon_type">typ %1$d</string>
     <string name="log_lockscreen_failed">nie można ukryć połączeń na ekranie blokady (%1$s): potrzebne jest powiązanie jako „urządzenie towarzyszące” — adb shell cmd companiondevice associate 0 eu.coredo.flipcalls 02:00:00:00:F1:1C</string>
+    <string name="log_lockscreen_restore_failed">nie można przywrócić połączeń na ekran blokady (%1$s): Android najpierw odebrał Flip Calls dostęp — wrócą, gdy znów będzie włączony</string>
     <string name="app_tagline">Otwórz – odbierz · zamknij – rozłącz</string>
     <string name="status_ready">Gotowe</string>
     <string name="status_ready_sub">Obsługuje połączenia: WhatsApp, Telegram, Signal, Viber</string>
@@ -151,6 +152,8 @@
     <string name="log_note">Zapisane tylko na tym telefonie: aplikacja, kąt klapki i naciśnięty przycisk. Bez imion i treści wiadomości.</string>
     <string name="log_speaker_not_needed">%1$s: odebrano na ekranie zewnętrznym — podłączono: %2$s; głośnik tylko, jeśli rozmowa zostanie w słuchawce</string>
     <string name="log_dnd_hidden">%1$s: wyciszone przez Nie przeszkadzać — bez karty, klapka nie odbiera ani nie odrzuca</string>
+    <string name="log_own_popup">%1$s: telefon odblokowany, aplikacja pokazuje własne okienko połączenia (ważność %2$s) — bez karty, żeby połączenie nie było widoczne dwa razy; klapka nadal odbiera i odrzuca</string>
+    <string name="log_waiting_in_app">%1$s: drugie połączenie w trakcie rozmowy — pokazuje je ekran połączenia aplikacji na zewnętrznym ekranie, bez karty</string>
     <string name="section_battery">Komunikatory w oszczędzaniu baterii</string>
     <string name="desc_battery">W trybie oszczędzania baterii Android odcina internet aplikacjom z ograniczonym użyciem baterii i ich połączenia mogą nie dotrzeć. Zezwól tym komunikatorom na nieograniczone użycie baterii (informacje o aplikacji → bateria).</string>
     <string name="battery_unrestricted">Bez ograniczeń</string>

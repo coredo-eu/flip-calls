@@ -17,6 +17,9 @@
     <!-- In the car and on Bluetooth headsets: a ringing WhatsApp / Telegram call is also put in Android's call service as a
          call of this app's own (Bridge), since those apps never tell it and the car shows only what it knows. -->
     <uses-permission android:name="android.permission.MANAGE_OWN_CALLS" />
+    <!-- The closed phone, unlocked: while a call rings in the app's own pop-up (no card of ours then), the cover stays lit
+         as it does under our card, never dark after a few seconds (2026-12-24). Released when it stops ringing. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Usage access (granted by the user in Settings): on a locked phone, whether the calling app's own call screen
          is up before Answer is pressed (InFront). Asks for nothing else. -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />

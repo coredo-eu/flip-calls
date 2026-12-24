@@ -124,6 +124,7 @@
     <string name="log_photo_none">без фото</string>
     <string name="log_icon_type">тип %1$d</string>
     <string name="log_lockscreen_failed">не могу скрыть звонки с экрана блокировки (%1$s): нужна привязка «сопутствующего устройства» — adb shell cmd companiondevice associate 0 eu.coredo.flipcalls 02:00:00:00:F1:1C</string>
+    <string name="log_lockscreen_restore_failed">не удалось вернуть звонки на экран блокировки (%1$s): Android сначала отобрал у Flip Calls доступ — вернутся, когда он снова включится</string>
     <string name="app_tagline">Открыл — ответил · закрыл — завершил</string>
     <string name="status_ready">Работает</string>
     <string name="status_ready_sub">Следит за звонками WhatsApp, Telegram, Signal и Viber</string>
@@ -151,6 +152,8 @@
     <string name="log_note">Хранится только на телефоне: приложение, угол крышки и нажатая кнопка. Без имён и текста.</string>
     <string name="log_speaker_not_needed">%1$s: ответ на внешнем экране — подключено: %2$s; громкая связь, только если звонок останется в динамике</string>
     <string name="log_dnd_hidden">%1$s: заглушён режимом «Не беспокоить» — без карточки, крышка не принимает и не отклоняет</string>
+    <string name="log_own_popup">%1$s: телефон разблокирован, и приложение показывает своё всплывающее окно звонка (важность %2$s) — без карточки, чтобы звонок не был виден дважды; крышка по-прежнему принимает и отклоняет</string>
+    <string name="log_waiting_in_app">%1$s: второй звонок во время разговора — его показывает окно звонка самого приложения на внешнем экране, без карточки</string>
     <string name="section_battery">Мессенджеры в энергосбережении</string>
     <string name="desc_battery">В режиме энергосбережения Android отключает интернет приложениям с ограниченной батареей, и их звонки могут не дойти. Разрешите этим мессенджерам работу батареи без ограничений (сведения о приложении → батарея).</string>
     <string name="battery_unrestricted">Без ограничений</string>

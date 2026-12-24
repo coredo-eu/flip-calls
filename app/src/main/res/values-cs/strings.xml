@@ -124,6 +124,7 @@
     <string name="log_photo_none">bez fotky</string>
     <string name="log_icon_type">typ %1$d</string>
     <string name="log_lockscreen_failed">nelze skrýt hovory na zamčené obrazovce (%1$s): je potřeba spárování „doprovodného zařízení“ — adb shell cmd companiondevice associate 0 eu.coredo.flipcalls 02:00:00:00:F1:1C</string>
+    <string name="log_lockscreen_restore_failed">hovory nelze vrátit na zamykací obrazovku (%1$s): Android Flip Calls nejdřív odebral přístup — vrátí se, až bude znovu zapnutý</string>
     <string name="app_tagline">Otevřít – přijmout · zavřít – zavěsit</string>
     <string name="status_ready">Připraveno</string>
     <string name="status_ready_sub">Sleduje hovory z WhatsAppu, Telegramu, Signalu a Viberu</string>
@@ -151,6 +152,8 @@
     <string name="log_note">Uloženo jen v tomto telefonu: aplikace, úhel víka a stisknuté tlačítko. Žádná jména ani texty zpráv.</string>
     <string name="log_speaker_not_needed">%1$s: přijato na vnějším displeji — připojeno: %2$s; hlasitý odposlech, jen pokud hovor zůstane ve sluchátku</string>
     <string name="log_dnd_hidden">%1$s: ztišeno režimem Nerušit — bez karty, víko hovor nepřijme ani neodmítne</string>
+    <string name="log_own_popup">%1$s: telefon je odemčený a aplikace ukazuje vlastní okno hovoru (důležitost %2$s) — bez karty, aby hovor nebyl vidět dvakrát; víko dál přijímá i odmítá</string>
+    <string name="log_waiting_in_app">%1$s: druhý hovor během hovoru — ukazuje ho vlastní obrazovka hovoru aplikace na vnějším displeji, bez karty</string>
     <string name="section_battery">Messengery při spořiči baterie</string>
     <string name="desc_battery">Při spořiči baterie Android odpojí internet aplikacím s omezenou baterií a jejich hovory nemusí dorazit. Povolte těmto messengerům neomezené využití baterie (informace o aplikaci → baterie).</string>
     <string name="battery_unrestricted">Neomezeno</string>

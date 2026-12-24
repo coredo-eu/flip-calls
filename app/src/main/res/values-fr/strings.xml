@@ -124,6 +124,7 @@
     <string name="log_photo_none">pas de photo</string>
     <string name="log_icon_type">type %1$d</string>
     <string name="log_lockscreen_failed">impossible de masquer les appels sur l\'écran de verrouillage (%1$s)&#160;: une association «&#160;appareil compagnon&#160;» est nécessaire — adb shell cmd companiondevice associate 0 eu.coredo.flipcalls 02:00:00:00:F1:1C</string>
+    <string name="log_lockscreen_restore_failed">impossible de remettre les appels sur l’écran de verrouillage (%1$s)&#160;: Android a d’abord retiré l’accès à Flip Calls — ils reviennent quand il est de nouveau activé</string>
     <string name="app_tagline">Ouvrez pour répondre · fermez pour raccrocher</string>
     <string name="status_ready">Prêt</string>
     <string name="status_ready_sub">Surveille les appels WhatsApp, Telegram, Signal et Viber</string>
@@ -151,6 +152,8 @@
     <string name="log_note">Stocké uniquement sur ce téléphone&#160;: appli, angle du clapet et bouton pressé. Aucun nom, aucun texte de message.</string>
     <string name="log_speaker_not_needed">%1$s&#160;: répondu sur l\'écran externe — %2$s est connecté&#160;; haut-parleur seulement si l\'appel reste dans l\'écouteur</string>
     <string name="log_dnd_hidden">%1$s&#160;: rendu silencieux par Ne pas déranger — pas de carte, le clapet ne répond ni ne refuse</string>
+    <string name="log_own_popup">%1$s&#160;: téléphone déverrouillé, l’app affiche sa propre fenêtre d’appel (importance %2$s) — pas de carte, pour ne pas montrer l’appel deux fois&#160;; le clapet répond et refuse toujours</string>
+    <string name="log_waiting_in_app">%1$s&#160;: deuxième appel pendant un appel — l’écran d’appel de l’app sur l’écran externe l’affiche, pas de carte</string>
     <string name="section_battery">Messageries en économiseur de batterie</string>
     <string name="desc_battery">En économiseur de batterie, Android coupe Internet aux applis dont la batterie est restreinte, et leurs appels peuvent ne pas arriver. Autorisez à ces messageries une utilisation sans restriction de la batterie (infos sur l\'appli → batterie).</string>
     <string name="battery_unrestricted">Sans restriction</string>

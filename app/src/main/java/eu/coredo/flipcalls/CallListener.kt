@@ -85,7 +85,9 @@ class CallListener : NotificationListenerService(), SensorEventListener {
                 private const val REPOST_MS = 8_000L          // after we answered: the app's reposts are not a new call
         private const val ANSWERED_MAX_MS = 6 * 3600_000L
         private const val RING_MAX_MS = 150_000L    // a "ringing" notification older than this is a leftover
+        private const val CARD_STAYS_MS = 120_000L  // a ring lasts a minute or so: a card shown in it stays for it
         private const val GONE_GRACE_MS = 900L      // the shown call's notification may blink out this long
+        private const val CARD_BLINK_MS = 3_000L    // a card's call gone longer than this is over (see cardFor)
         private const val STILL_MS = 700L           // no hinge report this long: the flip stands still
         private const val FLEX_DEG = 45f            // a still flip from here up: its call audio route counts
         private const val STARTUP_ROUTE_MS = 1_500L    // an answered call's first route may be the app's own blip
@@ -118,6 +120,8 @@ class CallListener : NotificationListenerService(), SensorEventListener {
         /** The on-device test messenger (tools/testcaller), followed only while tests are switched on over adb. */
         private const val KEYGUARD_SETTLE_MS = 7_000L
         const val TEST_PKG = "eu.coredo.flipcalls.testcaller"
+        private val TEST_LINE_NUMBER = Regex("^1?55555501\\d{2}$")   // +1 555-555-0100…0199 whole, see [testLine]
+        private const val TEST_LINE_LABEL = "Flip Calls test line"   // the line's name; the dialer adds it ("… via Flip Calls test line")
     }
 
     private var sensors: SensorManager? = null
@@ -163,10 +167,32 @@ class CallListener : NotificationListenerService(), SensorEventListener {
         val onCover: Boolean = false, val rang: Long = at)   // rang: when it began ringing (elapsed)
     private val answered = mutableMapOf<String, Answered>()
     private val ringSince = mutableMapOf<String, Long>()   // key → when first seen ringing (elapsed)
+    private val ringEnded = mutableMapOf<String, Long>()   // key → when it stopped ringing (elapsed): a blink, or a next call
     private fun ringAge(c: Call) = android.os.SystemClock.elapsedRealtime() - (ringSince[c.key] ?: android.os.SystemClock.elapsedRealtime())
     private var goneAt = 0L   // when the shown call's notification went missing (elapsed), 0 if it is there
     private val awake by lazy { KeepAwake(this) }
+    /**
+     * The cover lit while a call rings in the app's own pop-up on the closed phone ([ownPopup]): our card keeps it lit
+     * (FLAG_KEEP_SCREEN_ON), the pop-up does not, and the cover went dark 4-6 s into the ring and locked — no call screen
+     * to see (12-24 13:47:40, 13:48:50, bench). No window of ours there to hold it, so a screen wake lock, for the ring.
+     */
+    @Suppress("DEPRECATION")
+    private val coverLit by lazy {
+        getSystemService(android.os.PowerManager::class.java)?.newWakeLock(android.os.PowerManager.SCREEN_BRIGHT_WAKE_LOCK, "FlipCalls:popup ring")
+            ?.apply { setReferenceCounted(false) }
+    }
+    private fun holdCoverLit(on: Boolean) {
+        val l = coverLit ?: return
+        try {
+            if (on && !l.isHeld) { l.acquire(RING_MAX_MS); android.util.Log.i("FlipCalls", "cover kept lit while the app's pop-up rings") }
+            else if (!on && l.isHeld) { l.release(); android.util.Log.i("FlipCalls", "cover let go") }
+        } catch (_: Exception) {}
+    }
     private val leftovers = mutableSetOf<String>()   // ringing notifications already logged as leftovers
+    // Ringing calls looked at when first seen: whether the app pops up its own call there ([appPopsUp], matrix А2б).
+    private val popupChecked = mutableSetOf<String>()
+    private val ownPopup = mutableMapOf<String, Int>()   // key → the notification's importance
+    private val popupLogged = mutableSetOf<String>()
     private fun age(a: Answered) = android.os.SystemClock.elapsedRealtime() - a.at
     /** An answered call with no notification left, still going: what closing must end (see [Answered]). */
     private var orphan: Pair<String, Answered>? = null
@@ -273,7 +299,7 @@ class CallListener : NotificationListenerService(), SensorEventListener {
         try { getSystemService(AudioManager::class.java)?.removeOnCommunicationDeviceChangedListener(deviceListener) } catch (_: Exception) {}
         try { getSystemService(DisplayManager::class.java)?.unregisterDisplayListener(displays) } catch (_: Exception) {}
         stopSensor()
-        awake.keep(emptySet()); heldForTest.keep(emptySet())
+        awake.keep(emptySet()); heldForTest.keep(emptySet()); holdCoverLit(false)
         CallerCard.hide(this)
         Bridge.end(this, android.telecom.DisconnectCause.LOCAL)
         Accessories.unwatch(this)
@@ -355,6 +381,18 @@ class CallListener : NotificationListenerService(), SensorEventListener {
         }
     }
 
+    /**
+     * A regular call on the bench's test line (testcaller TestLine): the default dialer shows it like a SIM call, with the
+     * line's name ("Příchozí hovor přes Flip Calls test line", 12-23 23:38) and from a fictional number, +1 555-555-01xx
+     * (reserved for fiction, no real line has it). Only while tests are on: then it is a test call, not a real one that
+     * ends the test. Told by each notification itself, never remembered: the dialer posts every call under the same key.
+     */
+    private fun testLine(c: Call): Boolean = c.pkg in PHONE && Prefs.test(this) &&
+        c.sbn.notification.extras.let { x ->
+            listOf(Notification.EXTRA_TITLE, Notification.EXTRA_TEXT, Notification.EXTRA_BIG_TEXT, Notification.EXTRA_SUB_TEXT)
+                .mapNotNull { k -> x.getCharSequence(k)?.toString() }
+                .any { s -> s.contains(TEST_LINE_LABEL) || TEST_LINE_NUMBER.matches(s.filter(Char::isDigit)) } }
+
     private fun watched(pkg: String) = pkg in APPS || (pkg == TEST_PKG && Prefs.test(this))
 
     /** Nothing in here may take the app down: a crash stops the listener for every later call. */
@@ -378,15 +416,37 @@ class CallListener : NotificationListenerService(), SensorEventListener {
         val shownOngoing = raw.filter { it.phase == Phase.ONGOING }.map { it.pkg }.toSet()
         val calls = raw.map { c -> repostAsOngoing(c, audio, shownOngoing) }
         // A real call ends the test: a simulated flip must never answer or end it (12-18 10:54, a call during the bench).
-        if (simulated && calls.any { it.pkg != TEST_PKG }) { Prefs.setTest(this, false); simulate(null); Accessories.testCar = null; EventLog.add(this, R.string.log_test_off) }
+        if (simulated && calls.any { it.pkg != TEST_PKG && !testLine(it) }) { Prefs.setTest(this, false); simulate(null); Accessories.testCar = null; EventLog.add(this, R.string.log_test_off) }
         handled.keys.retainAll(calls.map { it.key }.toSet())
         openToAnswer.retainAll(calls.map(::callId).toSet())
         val ringingBefore = ringingKeys
         ringingKeys = calls.filter { it.phase == Phase.INCOMING }.map { it.key }.toSet()
         if (!ringingBefore.containsAll(ringingKeys)) Accessories.askCar(this)   // a new call: is a car there now?
+        // A key ringing again after more than a blink is a next call on it (the dialer and others post every call under one
+        // key), not the last one back: the last one's card does not stay for it. Told by when the key stopped ringing,
+        // not by when this ran last: with no look between, the card's stay ran on into the next call, and our card came
+        // up beside the app's pop-up (12-24 13:40:20: a call with the card ended at 13:40:04, the next on its key rang).
+        val nowE = android.os.SystemClock.elapsedRealtime()
+        (ringingBefore - ringingKeys).forEach { ringEnded[it] = nowE }
+        ringingKeys.forEach { k -> ringEnded.remove(k)?.let { if (FlipPolicy.nextCallOnKey(it, nowE, CARD_BLINK_MS)) cardFor.remove(k) } }
+        ringEnded.values.removeIf { nowE - it > CARD_STAYS_MS }
         dndLogged.retainAll(ringingKeys)
         calls.filter { it.phase == Phase.INCOMING }.forEach { ringSince.getOrPut(it.key) { android.os.SystemClock.elapsedRealtime() } }
+        // Lit when the call was first seen: dark, Android opens the app's full-screen call screen instead of a pop-up (О16),
+        // even if the screen is lit by the time the ranking is there (our card may have woken it: review 12-23).
+        calls.filter { it.phase == Phase.INCOMING }.forEach { seenLit.getOrPut(it.key) { interactive() } }
         ringSince.keys.retainAll(calls.filter { it.phase == Phase.INCOMING }.map { it.key }.toSet())
+        // After ringSince: a key that stopped ringing loses its "lit" too, so a next call on the same key is seen anew
+        // (review 12-24). The card's stay ends with its call: answered / declined, or gone longer than a blink (the
+        // dialer and others post every call under one key — a next call there must get the pop-up rule again).
+        seenLit.keys.retainAll(ringSince.keys)
+        cardFor.entries.removeIf { (k, at) -> k in handled || (k !in ringSince && nowE - at > CARD_BLINK_MS) }
+        calls.filter { it.phase == Phase.INCOMING && it.key !in popupChecked }.forEach(::appPopsUp)
+        popupChecked.retainAll(ringSince.keys); ownPopup.keys.retainAll(ringSince.keys); popupLogged.retainAll(ringSince.keys)
+        // Closed unless known open: with the cover dark the displays tell nothing (null), and taken for open that dropped the
+        // pop-up's hold at the power key, and our card came up beside it once lit (12-24 13:42:07, bench).
+        if (ownPopup.isNotEmpty() && !FlipPolicy.ownPopupStill(true, closed = lockClosedNow() != false)) ownPopup.clear()
+        holdCoverLit(ownPopup.keys.any { it in ringSince && it !in handled })
         awake.keep(calls.filter { it.phase == Phase.INCOMING && ringAge(it) < RING_MAX_MS }.map { it.pkg }.toSet())
         // Said once: this ringing notification no longer counts as a call (no card, nothing answered by the flip).
         calls.filter { it.phase == Phase.INCOMING && ringAge(it) >= RING_MAX_MS && leftovers.add(it.key) }
@@ -474,6 +534,23 @@ class CallListener : NotificationListenerService(), SensorEventListener {
         val cur = CallerCard.current
         if (!Prefs.get(this, Prefs.CARD) || closed != true || innerLit) { CallerCard.hide(this); return }
         if (ringing == null) { CallerCard.hide(this); return }
+        // The app's own call pop-up is on the cover: one call screen, not two. The flip still answers and declines.
+        // Kept through a lock and a dark cover (the pop-up stays); dropped in [refresh] for good once opened ([FlipPolicy.ownPopupStill]).
+        ownPopup[ringing.key]?.let { importance ->
+            if (popupLogged.add(ringing.key)) EventLog.add(this, R.string.log_own_popup, appRef(ringing.pkg), importance)
+            CallerCard.hide(this); return
+        }
+        // Call waiting on the phone app: it shows the second call in its notification of the call in progress (same key,
+        // ongoing-call channel, no full-screen intent) and brings its own call screen with the waiting call to the front
+        // of the cover — above our card, which lay hidden under it (12-24 00:17, test line through the real dialer).
+        // So no card at all (matrix И14). The flip still acts as for any call.
+        if (phoneCallWaiting(ringing)) {
+            if (popupLogged.add(ringing.key)) EventLog.add(this, R.string.log_waiting_in_app, appRef(ringing.pkg))
+            CallerCard.hide(this); return
+        }
+        // Our card for this call, decided with the app's pop-up rule known: it stays ([appPopsUp]). Not when shown before
+        // that (the ranking not there yet): then the rule may still hand the call to the app's pop-up.
+        if (ringing.key in popupChecked) cardFor[ringing.key] = android.os.SystemClock.elapsedRealtime()
         val cover = true
         // Who and what the card says: an app may post the number first and the name a moment later, under the same key.
         val s = ringing.model.snapshot
@@ -740,7 +817,10 @@ class CallListener : NotificationListenerService(), SensorEventListener {
 
     /**
      * An emergency call: Flip Calls never ends it (matrix В9). Told by its number as the phone app's notification shows
-     * it (the call's person link, title or text); a messenger's call never is one.
+     * it (the call's person link, title or text), or by the name Android gives an emergency number, which is what the
+     * dialer shows instead of the digits ("Číslo tísňové linky", "Emergency number": Android's own string
+     * emergency_call_dialog_number_for_display, 12-24 13:07 — the digits were nowhere, and closing ended a call from 112
+     * on the bench). In the phone's language, Flip Calls' and English. A messenger's call never is one.
      */
     private fun emergency(c: Call): Boolean {
         if (c.pkg !in PHONE) return false
@@ -749,10 +829,33 @@ class CallListener : NotificationListenerService(), SensorEventListener {
         val person = if (Build.VERSION.SDK_INT >= 33) c.sbn.notification.extras.getParcelable(EXTRA_CALL_PERSON, Person::class.java)
             else c.sbn.notification.extras.getParcelable(EXTRA_CALL_PERSON) as? Person
         val s = c.model.snapshot
+        if (FlipPolicy.emergencyByName(listOfNotNull(s.title, s.personName, person?.name?.toString()), emergencyNames())) return true
         return listOfNotNull(person?.uri?.substringAfter(':'), s.title, s.text, s.personName)
             .map { t -> t.filter { it.isDigit() || it == '+' } }.filter { it.length in 2..15 }
             .any { n -> try { tm.isEmergencyNumber(n) } catch (_: Exception) { false } }
     }
+
+    /** Android's name for an emergency number, in the phone's language, Flip Calls' and English (see [emergency]). */
+    @android.annotation.SuppressLint("DiscouragedApi")   // a string of Android itself: no R field for it, nothing of ours to shrink
+    private fun emergencyNames(): Set<String> {
+        val sys = android.content.res.Resources.getSystem()
+        val id = sys.getIdentifier("emergency_call_dialog_number_for_display", "string", "android")
+        if (id == 0) return emptySet()
+        fun inLocale(l: java.util.Locale) = try {
+            createConfigurationContext(android.content.res.Configuration(sys.configuration).apply { setLocale(l) }).resources.getString(id)
+        } catch (_: Exception) { null }
+        return setOfNotNull(try { sys.getString(id) } catch (_: Exception) { null }, try { resources.getString(id) } catch (_: Exception) { null },
+            inLocale(java.util.Locale.ENGLISH))
+    }
+
+    /**
+     * A ringing call of the phone app shown in its notification of the call in progress: call waiting. A new call alone
+     * comes on the incoming-call channel with a full-screen intent; the waiting one on the ongoing-call channel without
+     * (12-24 00:17: "Příchozí hovor…" on phone_ongoing_call, fullscreenIntent=null, ONGOING_EVENT).
+     */
+    private fun phoneCallWaiting(c: Call): Boolean = c.sbn.notification.let { n ->
+        FlipPolicy.phoneCallWaiting(c.pkg in PHONE, c.phase == Phase.INCOMING, n.fullScreenIntent != null,
+            (n.flags and Notification.FLAG_ONGOING_EVENT) != 0, n.channelId) }
 
     /** The flip moved while the only call is one we answered that has no notification (see [Orphan]). */
     private fun orphanOnLid(now: FlipPolicy.Lid, edgeAt: Long) {
@@ -772,6 +875,38 @@ class CallListener : NotificationListenerService(), SensorEventListener {
     }
 
     private val dndLogged = mutableSetOf<String>()   // ringing calls already logged as hidden by Do Not Disturb
+
+    /**
+     * Once per ringing call, when it is first seen: does Android pop up the app's own call notification now
+     * ([FlipPolicy.appPopsUp])? Decided then and kept: a pop-up Android did not show when the call came does not come
+     * later, on an unlock — dropping our card then would leave no call screen at all. The importance is the
+     * notification's ranking, i.e. what Android decided with, not the channel as we last set it: our change to the
+     * default dialer's channel is dropped without an error. Logged when it keeps the card away ([updateCard]).
+     * Looked at again until its ranking is there (a call found by the poll may come before it).
+     */
+    private fun appPopsUp(c: Call) {
+        val r = Ranking()
+        val found = try { currentRanking?.getRanking(c.key, r) == true } catch (_: Exception) { false }
+        if (!found) return   // its ranking not there yet: at the next look (within a second)
+        popupChecked += c.key
+        // Our card was up for this call already: it stays. The app's pop-up may not be there to stand in for it — the
+        // card came up before the ranking did, or after a lock or a dark cover, and the app's notification blinked out
+        // and back since (review 12-23: else the card goes and no call screen is left).
+        cardFor.entries.removeIf { android.os.SystemClock.elapsedRealtime() - it.value > CARD_STAYS_MS }
+        if (c.key in cardFor) return
+        val channel = c.sbn.notification.channelId
+        val loud = c.pkg in PHONE || LockscreenCalls.keptLoud(this, c.pkg, channel)   // read before learn() lowers it
+        LockscreenCalls.learn(this, c.pkg, channel)   // for the next call (Telegram's new channels)
+        val lit = interactive() && seenLit[c.key] != false
+        if (FlipPolicy.appPopsUp(lockClosedNow(), locked(), lit, r.importance, loud)) ownPopup[c.key] = r.importance
+    }
+
+    /** Calls our card was shown for, and when: within [CARD_STAYS_MS] the app's pop-up rule is not taken for them again. */
+    private val cardFor = mutableMapOf<String, Long>()
+    /** Whether the screen was lit when each ringing call was first seen. */
+    private val seenLit = mutableMapOf<String, Boolean>()
+
+    private fun interactive() = getSystemService(android.os.PowerManager::class.java)?.isInteractive != false
 
     /**
      * Do Not Disturb keeps this ringing call quiet and its call screen away (the notification does not match the
@@ -895,7 +1030,8 @@ class CallListener : NotificationListenerService(), SensorEventListener {
         val cover = fromCard && lidClosed() == true
         // On the closed phone always the app's screen first, unlocked too: Android starts nothing on the dark inner
         // display, and an Answer that is a screen needs its app shown (matrix А3а).
-        if ((fromCard && telecomAnswers(c)) || (!locked() && !cover) || answer?.isActivity != true || screen == null) { then(); return }
+        // A regular call needs no screen at all: Android's call service takes it (from the card, and on opening too).
+        if (telecomAnswers(c) || (!locked() && !cover) || answer?.isActivity != true || screen == null) { then(); return }
         showing = c.key
         fun finish() { if (showing == c.key) showing = null; if (valid()) then() else gone() }
         if (InFront.now(this, c.pkg)) { main.postDelayed({ finish() }, SHOWN_MARGIN_MS); return }
@@ -984,8 +1120,11 @@ class CallListener : NotificationListenerService(), SensorEventListener {
             if (ok && !opened && lidClosed() == true) speakerSoon(c)
             return ok
         }
-        // From the card only: opening the flip keeps the dialer's own Answer, which works there.
-        if (!opened && telecomAnswers(c)) return done(telecomAnswer(c, did))
+        // From the card and on opening: the dialer's own Answer is a screen, which on the locked phone did not come up
+        // within 3 s of opening, and the call kept ringing (12-24 08:58:45, test line; Motorola answers on a real
+        // opening, 12-23 23:30:15, but Flip Calls' "Answer on opening" must not rest on it). Answered already by
+        // Motorola: the call is no longer ringing (valid() checks it just before), nothing is pressed.
+        if (telecomAnswers(c)) return done(telecomAnswer(c, did))
         val a = m.answer ?: run { EventLog.add(this, R.string.log_no_answer_button, appRef(c.pkg), buttons(c.sbn.notification)); return false }
         // Shown to the car: ours leaves Android's call service first. While it rang, Telecom held the call audio focus,
         // which no other app can take; the messenger asks for it as it answers. Pressed once Telecom has let it go —
@@ -1060,6 +1199,8 @@ class CallListener : NotificationListenerService(), SensorEventListener {
     private fun telecomAnswers(c: Call) = c.pkg in PHONE && c.phase == Phase.INCOMING &&
         checkSelfPermission(android.Manifest.permission.ANSWER_PHONE_CALLS) == PackageManager.PERMISSION_GRANTED
 
+    // Only after [telecomAnswers] checked ANSWER_PHONE_CALLS; a SecurityException all the same is caught below.
+    @android.annotation.SuppressLint("MissingPermission")
     private fun telecomAnswer(c: Call, what: Msg): Boolean = try {
         @Suppress("DEPRECATION")   // still the call service's way for an app with ANSWER_PHONE_CALLS that is no dialer
         getSystemService(TelecomManager::class.java).acceptRingingCall()
@@ -1129,8 +1270,11 @@ class CallListener : NotificationListenerService(), SensorEventListener {
         val away = elsewhere()
         if (away != null) EventLog.add(this, R.string.log_speaker_not_needed, appRef(c.pkg), Msg(away.label))
         // Once the call is on: a messenger that sets its call mode as the call connects (Signal) would lead again after
-        // a hold taken while it still rang. Tried until the call is on, a few seconds at most.
-        for (delay in listOf(1_500L, 3_500L, 6_000L, 10_000L)) main.postDelayed({
+        // a hold taken while it still rang. Tried from the first moment the call is on, a few seconds at most. Not later
+        // than needed (real Telegram call 12-23 22:09: the first try at 1.5 s left the start of the call — Telegram's
+        // "connecting" tone — on the earpiece inside the closed phone; Telegram sets its call mode ~0.1 s after Answer and
+        // its call is on ~0.2 s after it, so a try at 0.4 s leads before Telegram plays anything).
+        for (delay in listOf(400L, 800L, 1_500L, 3_500L, 6_000L, 10_000L)) main.postDelayed({
             if (instance !== this || lidClosed() != true || audioRoute() != null || audioHold.held != null) return@postDelayed
             if (away != null && delay < 3_500L) return@postDelayed   // still time for the messenger to move it there
             val on = call?.let { it.pkg == c.pkg && it.phase == Phase.ONGOING } ?: (orphan?.first == c.pkg && inCallAudio())
@@ -1144,13 +1288,19 @@ class CallListener : NotificationListenerService(), SensorEventListener {
                 EventLog.add(this, R.string.log_speaker_failed, appRef(c.pkg), Msg(audioRoute()?.label ?: R.string.route_earpiece_near))
                 return@postDelayed
             }
-            // Android makes Flip Calls the call's lead once its call audio plays: a moment later, see where it went.
-            main.postDelayed({
+            // Android makes Flip Calls the call's lead once its call audio plays, and the audio chip switches a moment
+            // later: on this phone ~0.45 s from the request to Android's "communication device changed" (12-23 22:09,
+            // the hardware log: voip_playback -> speaker). Checked a few times, not once at a fixed moment that may come
+            // just before the switch; a Bluetooth call link takes longer to come up.
+            fun check(left: Int) {
+                if (instance !== this || audioHold.held == null || holdFor != c.pkg) return
                 val ok = audioHold.took()
+                if (!ok && left > 0) { main.postDelayed({ check(left - 1) }, 400L); return }
                 if (!ok) releaseHold()
                 EventLog.add(this, when { bt != null && ok -> R.string.log_moved_to; ok -> R.string.log_speaker_on
                     else -> R.string.log_speaker_failed }, appRef(c.pkg), Msg(audioRoute()?.label ?: R.string.route_earpiece_near))
-            }, if (bt != null) 2_000L else 400L)   // a Bluetooth call link takes a moment to come up
+            }
+            main.postDelayed({ check(if (bt != null) 2 else 4) }, if (bt != null) 2_000L else 400L)
         }, delay)
     }
 

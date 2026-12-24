@@ -84,4 +84,53 @@ class FlipPolicyTest {
         assertEquals(false, cover(closed = false, onCover = true))
         assertEquals(false, cover(lit = true, onCover = true, since = 9_000))   // tent: the inner screen is lit
     }
+    // 12-23 16:02, in the car: closed, unlocked (the Phone app left on the cover), screen on, a SIM call. The dialer's
+    // channel is importance-locked by Android, so it stayed HIGH and popped up next to our card (matrix И6, О20).
+    private fun pops(closed: Boolean? = true, locked: Boolean = false, interactive: Boolean = true, importance: Int? = 4,
+                     loud: Boolean = true) = FlipPolicy.appPopsUp(closed, locked, interactive, importance, loud)
+
+    @Test fun dialerOnTheClosedUnlockedLitPhonePopsUpSoNoCard() = assertEquals(true, pops())
+    @Test fun openOrTentAtTheStartKeepsTheCardForLater() {   // review 12-23: closed later from tent, no pop-up on the cover
+        assertEquals(false, pops(closed = false)); assertEquals(false, pops(closed = null)) }
+    @Test fun lockedNeverPopsUpOverTheCard() = assertEquals(false, pops(locked = true, importance = 5))
+    @Test fun screenOffMeansTheFullScreenCallNotAPopUp() = assertEquals(false, pops(interactive = false))
+    @Test fun quietedChannelDoesNotPopUp() = assertEquals(false, pops(importance = 3))
+    @Test fun unknownImportanceKeepsTheCard() = assertEquals(false, pops(importance = null))
+    @Test fun messengerChannelWeQuietKeepsTheCard() = assertEquals(false, pops(loud = false))   // a race, not a sure pop-up
+    @Test fun onlyOpeningGivesTheCardBackForGood() {
+        // Unlocked at the start (the app's pop-up), locked or dark: still the pop-up; opened: the card, for good.
+        var had = true
+        // Locked or dark while it rings: the pop-up stays on the cover, so it still stands in (12-24 13:35:53, О26)
+        had = FlipPolicy.ownPopupStill(had, closed = true); assertEquals(true, had)
+        had = FlipPolicy.ownPopupStill(had, closed = false); assertEquals(false, had)   // a look inside
+        had = FlipPolicy.ownPopupStill(had, closed = true); assertEquals(false, had)    // closed again: the card, for good
+    }
+
+    @Test fun nextCallOnTheSameKey() {   // 12-24 13:40:04 ended, 13:40:20 the next call on its key: a new call
+        assertEquals(true, FlipPolicy.nextCallOnKey(endedAt = 1_000, now = 17_000, blinkMs = 3_000))
+        assertEquals(false, FlipPolicy.nextCallOnKey(endedAt = 1_000, now = 2_500, blinkMs = 3_000))   // a blink: the same call
+        assertEquals(false, FlipPolicy.nextCallOnKey(endedAt = 1_000, now = 4_000, blinkMs = 3_000))
+    }
+
+    @Test fun emergencyByAndroidsName() {   // matrix В9: the dialer shows "Číslo tísňové linky" for 112, no digits (12-24 13:07)
+        val names = setOf("Číslo tísňové linky", "Emergency number")
+        assertEquals(true, FlipPolicy.emergencyByName(listOf("Číslo tísňové linky"), names))
+        assertEquals(true, FlipPolicy.emergencyByName(listOf("x", " emergency number "), names))
+        assertEquals(false, FlipPolicy.emergencyByName(listOf("Probíhající hovor v síti Flip Calls test line"), names))
+        assertEquals(false, FlipPolicy.emergencyByName(listOf("Emergency numbers of the family"), names))   // a contact's name
+        assertEquals(false, FlipPolicy.emergencyByName(listOf("Číslo tísňové linky"), emptySet()))          // Android has no such string
+        assertEquals(false, FlipPolicy.emergencyByName(listOf(""), setOf("")))
+    }
+
+    @Test fun callWaitingOfThePhoneApp() {   // matrix И14, the dialer's notifications 12-24 00:17
+        assertEquals(true, FlipPolicy.phoneCallWaiting(true, true, fullScreen = false, ongoing = true, channel = "phone_ongoing_call"))
+        // a new call alone: incoming-call channel, full-screen intent — our card as ever
+        assertEquals(false, FlipPolicy.phoneCallWaiting(true, true, fullScreen = true, ongoing = true, channel = "phone_incoming_call"))
+        assertEquals(false, FlipPolicy.phoneCallWaiting(true, true, fullScreen = false, ongoing = true, channel = "phone_incoming_call"))
+        // a messenger's call, or the call in progress itself: never
+        assertEquals(false, FlipPolicy.phoneCallWaiting(false, true, fullScreen = false, ongoing = true, channel = "ongoing_calls"))
+        assertEquals(false, FlipPolicy.phoneCallWaiting(true, false, fullScreen = false, ongoing = true, channel = "phone_ongoing_call"))
+        assertEquals(false, FlipPolicy.phoneCallWaiting(true, true, fullScreen = false, ongoing = false, channel = "phone_ongoing_call"))
+        assertEquals(false, FlipPolicy.phoneCallWaiting(true, true, fullScreen = false, ongoing = true, channel = null))
+    }
 }

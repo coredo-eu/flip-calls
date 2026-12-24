@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Flip Calls</string>
+    <string name="app_name" translatable="false">Flip Calls</string>
 
     <!-- main screen -->
     <string name="btn_notification_access">Notification access</string>
@@ -125,6 +125,7 @@
     <string name="log_photo_none">no photo</string>
     <string name="log_icon_type">type %1$d</string>
     <string name="log_lockscreen_failed">cannot hide calls from the lock screen (%1$s): a \"companion device\" association is needed — adb shell cmd companiondevice associate 0 eu.coredo.flipcalls 02:00:00:00:F1:1C</string>
+    <string name="log_lockscreen_restore_failed">cannot give the calls back to the lock screen (%1$s): Android took Flip Calls\' access first — they come back when it is on again</string>
     <string name="app_tagline">Open to answer · close to hang up</string>
     <string name="status_ready">Ready</string>
     <string name="status_ready_sub">Watching calls from WhatsApp, Telegram, Signal and Viber</string>
@@ -152,6 +153,8 @@
     <string name="log_note">Kept on this phone only: app, flip angle and button pressed. No names, no message text.</string>
     <string name="log_speaker_not_needed">%1$s: answered on the cover — %2$s is connected; the speaker only if the call stays on the earpiece</string>
     <string name="log_dnd_hidden">%1$s: kept quiet by Do Not Disturb — no card, the flip neither answers nor declines it</string>
+    <string name="log_own_popup">%1$s: the phone is unlocked and the app shows its own call pop-up (importance %2$s) — no card, so the call is not shown twice; the flip still answers and declines</string>
+    <string name="log_waiting_in_app">%1$s: a second call while a call is in progress — the app\'s own call screen on the cover shows it, no card</string>
     <string name="section_battery">Messengers in battery saver</string>
     <string name="desc_battery">In battery saver Android cuts the internet of apps with restricted battery use, and their calls may not reach the phone. Allow these messengers unrestricted battery use (app info → battery).</string>
     <string name="battery_unrestricted">Unrestricted</string>

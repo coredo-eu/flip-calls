@@ -124,6 +124,7 @@
     <string name="log_photo_none">sin foto</string>
     <string name="log_icon_type">tipo %1$d</string>
     <string name="log_lockscreen_failed">no se pueden ocultar las llamadas de la pantalla de bloqueo (%1$s): hace falta vincular un «dispositivo complementario» — adb shell cmd companiondevice associate 0 eu.coredo.flipcalls 02:00:00:00:F1:1C</string>
+    <string name="log_lockscreen_restore_failed">no se pueden devolver las llamadas a la pantalla de bloqueo (%1$s): Android quitó antes el acceso a Flip Calls — vuelven cuando esté activado otra vez</string>
     <string name="app_tagline">Abre para contestar · cierra para colgar</string>
     <string name="status_ready">Listo</string>
     <string name="status_ready_sub">Vigila las llamadas de WhatsApp, Telegram, Signal y Viber</string>
@@ -151,6 +152,8 @@
     <string name="log_note">Se guarda solo en este teléfono: app, ángulo de la tapa y botón pulsado. Sin nombres ni texto de mensajes.</string>
     <string name="log_speaker_not_needed">%1$s: contestada en la pantalla externa — %2$s está conectado; altavoz solo si la llamada sigue en el auricular</string>
     <string name="log_dnd_hidden">%1$s: silenciada por No molestar — sin tarjeta, la tapa no contesta ni rechaza</string>
+    <string name="log_own_popup">%1$s: teléfono desbloqueado y la app muestra su propia ventana de llamada (importancia %2$s) — sin tarjeta, para no mostrar la llamada dos veces; la tapa sigue contestando y rechazando</string>
+    <string name="log_waiting_in_app">%1$s: segunda llamada durante una llamada — la muestra la propia pantalla de llamada de la app en la pantalla exterior, sin tarjeta</string>
     <string name="section_battery">Mensajeros con ahorro de batería</string>
     <string name="desc_battery">Con el ahorro de batería, Android corta internet a las apps con uso de batería restringido y sus llamadas pueden no llegar. Permite a estos mensajeros un uso de batería sin restricciones (información de la app → batería).</string>
     <string name="battery_unrestricted">Sin restricciones</string>

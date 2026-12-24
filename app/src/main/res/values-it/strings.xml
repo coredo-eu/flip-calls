@@ -124,6 +124,7 @@
     <string name="log_photo_none">nessuna foto</string>
     <string name="log_icon_type">tipo %1$d</string>
     <string name="log_lockscreen_failed">impossibile nascondere le chiamate dalla schermata di blocco (%1$s): serve l\'associazione come «dispositivo companion» — adb shell cmd companiondevice associate 0 eu.coredo.flipcalls 02:00:00:00:F1:1C</string>
+    <string name="log_lockscreen_restore_failed">impossibile rimettere le chiamate sulla schermata di blocco (%1$s): Android ha tolto prima l’accesso a Flip Calls — tornano quando è di nuovo attivo</string>
     <string name="app_tagline">Apri per rispondere · chiudi per riagganciare</string>
     <string name="status_ready">Pronto</string>
     <string name="status_ready_sub">Controlla le chiamate di WhatsApp, Telegram, Signal e Viber</string>
@@ -151,6 +152,8 @@
     <string name="log_note">Salvato solo su questo telefono: app, angolo del flip e pulsante premuto. Nessun nome, nessun testo dei messaggi.</string>
     <string name="log_speaker_not_needed">%1$s: risposto dal display esterno — %2$s è collegato; vivavoce solo se la chiamata resta nell\'auricolare</string>
     <string name="log_dnd_hidden">%1$s: silenziata da Non disturbare — nessuna scheda, il flip non risponde né rifiuta</string>
+    <string name="log_own_popup">%1$s: telefono sbloccato e l’app mostra il proprio avviso di chiamata (importanza %2$s) — nessuna scheda, per non mostrare la chiamata due volte; il flip continua a rispondere e rifiutare</string>
+    <string name="log_waiting_in_app">%1$s: seconda chiamata durante una chiamata — la mostra la schermata di chiamata dell’app sul display esterno, nessuna scheda</string>
     <string name="section_battery">Messaggistica con risparmio energetico</string>
     <string name="desc_battery">Con il risparmio energetico Android toglie internet alle app con batteria limitata e le loro chiamate possono non arrivare. Consenti a queste app un uso della batteria senza limitazioni (info app → batteria).</string>
     <string name="battery_unrestricted">Senza limitazioni</string>

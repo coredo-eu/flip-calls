@@ -26,12 +26,23 @@ import android.util.Log
  *  - fail=N           ignore the first N Answer presses (an app that does not pick up)
  *  - noongoing=true   answered: no "in progress" notification, only call audio (Telegram 15:30); Decline ends it
  *  - repost=true      answered: also a second incoming-shaped notification for 2 s (WhatsApp 15:31)
+ *  - channel=locked   rings on a call channel Flip Calls leaves as it is (a name it does not take for a call channel),
+ *                     HIGH: as the default dialer's, whose importance Android does not let anyone lower (2026-12-23)
  *  - endafter=N       N s into the ring the app itself ends the call, as Telegram does when its server says the call
  *                     was answered on another device or given up (2026-12-22): only if Android lets the app run then
+ *  - who=NAME         who calls, for Android only (legacy EXTRA_PEOPLE "flipcheck:NAME", default "bench"; Flip Calls
+ *                     reads only the people list, so the card does not change). Do Not Disturb lets a repeat caller
+ *                     through: Android records the callers of a call notification when it goes (NMS
+ *                     recordCallerLocked on cancel) and passes a call from one of them within the threshold, 15 min
+ *                     (ZenModeFiltering.RepeatCallers, policy repeatCallers=allow). So under the night mode the bench
+ *                     can still ring: one call to record the caller, then every call passes — real ones stay silenced.
+ *                     A NAME of its own each time: a caller Do Not Disturb silences (s_dnd_quiet).
  */
 object Caller {
     const val TAG = "FakeCaller"
     private const val CH = "fake_calls"
+    private const val LOCKED = "dialer_like_ring"   // see channel=locked
+    private var chan = CH
     private const val RING_ID = 1
     private const val CALL_ID = 2
     private var style = "callstyle"
@@ -47,16 +58,20 @@ object Caller {
     private var video = false
     private var tg = false
     private var mic = false
+    private var who = "flipcheck:bench"   // see who=NAME
     private var avatar = false   // a picture of the caller: CallStyle's person (adaptive, as Telegram), plain: large icon
     private const val RING2_ID = 7
     private const val REPOST_ID = 3
     private const val SILENT = "silent_notifications_9"
+    private const val MSG = "fake_messages"
+    private const val MSG_ID = 8
 
     fun log(msg: String) = Log.i(TAG, msg)
     private val later = android.os.Handler(android.os.Looper.getMainLooper())
 
     fun ring(c: Context, x: Bundle) {
         style = x.getString("style") ?: "callstyle"
+        chan = if (x.getString("channel") == "locked") LOCKED else CH
         newId = x.getBoolean("newid", false)
         answerActivity = x.getString("answer") == "activity"
         tg = x.getString("answer") == "screen"
@@ -69,6 +84,7 @@ object Caller {
         ownScreen = x.getBoolean("ownscreen", false)
         video = x.getBoolean("video", false)
         avatar = x.getBoolean("avatar", false)
+        who = "flipcheck:" + (x.getString("who") ?: "bench")
         audio(c, false)
         later.removeCallbacksAndMessages(null)
         nm(c).cancelAll()
@@ -78,10 +94,32 @@ object Caller {
         log("ring style=$style newid=$newId answer=${if (tg) "screen" else if (answerActivity) "activity" else "broadcast"} mic=$mic fail=$failLeft")
     }
 
+    /** An outgoing call being dialled (matrix В10): the app's call in progress and its call audio, no ringing before it —
+     *  as a messenger shows a call it places. */
+    fun dial(c: Context, x: Bundle) {
+        style = x.getString("style") ?: "callstyle"; name = x.getString("name") ?: "Test Caller"; speaker = false; newId = true
+        later.removeCallbacksAndMessages(null); nm(c).cancelAll()
+        audio(c, true); nm(c).notify(tag(false), CALL_ID, ongoing(c)); log("dialing")
+    }
+
+    /** A message, not a call (matrix Е7): a chat notification of the same app, on its message channel. */
+    fun message(c: Context) {
+        nm(c)
+        val n = c.getSystemService(NotificationManager::class.java)
+        if (n.getNotificationChannel(MSG) == null) n.createNotificationChannel(
+            NotificationChannel(MSG, "Fake messages", NotificationManager.IMPORTANCE_HIGH).apply { setSound(null, null) })
+        n.notify(MSG_ID, Notification.Builder(c, MSG).setSmallIcon(android.R.drawable.sym_action_chat)
+            .setCategory(Notification.CATEGORY_MESSAGE).addExtras(people("flipcheck:bench"))
+            .setStyle(Notification.MessagingStyle(Person.Builder().setName("Me").build())
+                .addMessage("Test message", System.currentTimeMillis(), person())).build())
+        log("message")
+    }
+
     /** Another caller rings at the same time, with buttons of its own. */
     fun ring2(c: Context) {
         nm(c).notify(RING2_ID, Notification.Builder(c, CH).setSmallIcon(android.R.drawable.sym_action_call)
-            .setCategory(Notification.CATEGORY_CALL).setOngoing(true).setFullScreenIntent(screen(c, "noop", 9), true)
+            // a caller Do Not Disturb lets through (the bench's own, not the first call's)
+            .setCategory(Notification.CATEGORY_CALL).addExtras(people("flipcheck:bench")).setOngoing(true).setFullScreenIntent(screen(c, "noop", 9), true)
             .setStyle(Notification.CallStyle.forIncomingCall(Person.Builder().setName("Second Caller").setImportant(true).build(),
                 act(c, "decline2", 12), act(c, "answer2", 11))).build())
         log("ring2")
@@ -114,7 +152,7 @@ object Caller {
         }
         if (repost) {
             nm(c).notify(REPOST_ID, Notification.Builder(c, SILENT).setSmallIcon(android.R.drawable.sym_action_call)
-                .setCategory(Notification.CATEGORY_CALL).setOngoing(true).setFullScreenIntent(screen(c, "noop", 9), true)
+                .setCategory(Notification.CATEGORY_CALL).addExtras(people()).setOngoing(true).setFullScreenIntent(screen(c, "noop", 9), true)
                 .setStyle(Notification.CallStyle.forIncomingCall(person(), act(c, "decline", 4), act(c, "answer", 5))).build())
             android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ nm(c).cancel(REPOST_ID) }, 2000)
         }
@@ -184,6 +222,8 @@ object Caller {
         val nm = c.getSystemService(NotificationManager::class.java)
         if (nm.getNotificationChannel(CH) == null) nm.createNotificationChannel(
             NotificationChannel(CH, "Fake calls", NotificationManager.IMPORTANCE_HIGH).apply { setSound(null, null) })
+        if (nm.getNotificationChannel(LOCKED) == null) nm.createNotificationChannel(
+            NotificationChannel(LOCKED, "Dialer-like calls", NotificationManager.IMPORTANCE_HIGH).apply { setSound(null, null) })
         if (nm.getNotificationChannel(SILENT) == null) nm.createNotificationChannel(
             NotificationChannel(SILENT, "Silent", NotificationManager.IMPORTANCE_HIGH).apply { setSound(null, null) })
         return nm
@@ -209,9 +249,12 @@ object Caller {
         return b
     }
 
-    private fun base(c: Context) = Notification.Builder(c, CH)
+    /** Who calls, for Do Not Disturb (who=NAME). */
+    private fun people(w: String = who) = Bundle().apply { putStringArray(Notification.EXTRA_PEOPLE, arrayOf(w)) }
+
+    private fun base(c: Context) = Notification.Builder(c, chan)
         .setSmallIcon(android.R.drawable.sym_action_call)
-        .setCategory(Notification.CATEGORY_CALL)
+        .setCategory(Notification.CATEGORY_CALL).addExtras(people())
         .setOngoing(true)
         .setFullScreenIntent(if (tg) tgScreen(c, "show", 14) else if (ownScreen) own(c) else screen(c, "noop", 9), true)
         .apply { if (tg) setContentIntent(tgScreen(c, "show", 15)) }   // Telegram: both open its call screen ("voip")
@@ -242,15 +285,49 @@ object Caller {
     }
 }
 
+/**
+ * The bench keeps the cover of the closed, unlocked phone lit between scenarios: its timeout of a few seconds locked the
+ * phone before the next scenario began, and the unlocked ones were skipped (12-24 13:53). At most 30 s; let go at any
+ * call, so that what holds the cover then is the call's own (Flip Calls' card, or its hold for the app's pop-up).
+ */
+object Lit {
+    private var lock: android.os.PowerManager.WakeLock? = null
+    @Suppress("DEPRECATION")
+    fun set(c: Context, on: Boolean) {
+        lock?.let { if (it.isHeld) it.release() }; lock = null
+        if (!on) return
+        lock = c.getSystemService(android.os.PowerManager::class.java)
+            ?.newWakeLock(android.os.PowerManager.SCREEN_BRIGHT_WAKE_LOCK, "testcaller:bench")?.apply { acquire(30_000L) }
+        Caller.log("cover held lit for the bench")
+    }
+}
+
 /** adb: am broadcast -n eu.coredo.flipcalls.testcaller/.Cmd --es do ring|cancel|answered [--es style plain] … */
 class Cmd : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
-        when (i.getStringExtra("do")) {
+        val d = i.getStringExtra("do")
+        if (d in setOf("ring", "ring2", "dial", "blink", "tel_ring")) Lit.set(c, false)
+        if (d != "tel_unregister") TestLine.lease(c)   // the bench is still at work: the line stays (if it is there)
+        when (d) {
+            "lit" -> Lit.set(c, i.getBooleanExtra("on", false))
             "ring" -> Caller.ring(c, i.extras ?: Bundle())
             "cancel" -> Caller.end(c, "caller hung up")
             "answered" -> Caller.answer(c, "elsewhere")
             "blink" -> Caller.blink(c)
             "ring2" -> Caller.ring2(c)
+            "dial" -> Caller.dial(c, i.extras ?: Bundle())
+            "message" -> Caller.message(c)
+            "tel_register" -> TestLine.register(c)
+            "tel_ring" -> TestLine.ring(c, i.getStringExtra("n")?.toIntOrNull() ?: 0, i.getStringExtra("from"))
+            "tel_cancel" -> TestLine.cancel()
+            "tel_earpiece" -> TestLine.earpiece()
+            "tel_answer" -> TestLine.answer()
+            // A string of Android itself, in the phone's language and in English: --es name emergency_call_dialog_number_for_display
+            "sysstr" -> i.getStringExtra("name")?.let { n ->
+                val r = android.content.res.Resources.getSystem(); val id = r.getIdentifier(n, "string", "android")
+                val en = c.createConfigurationContext(android.content.res.Configuration(r.configuration).apply { setLocale(java.util.Locale.ENGLISH) }).resources
+                Caller.log(if (id == 0) "sysstr $n: none" else "sysstr $n: '${r.getString(id)}' / '${en.getString(id)}'") }
+            "tel_unregister" -> TestLine.unregister(c)
             "nochannel" -> Caller.channel(c, false)
             "channel" -> Caller.channel(c, true)
             "rename" -> Caller.rename(c, i.getStringExtra("name") ?: "Renamed")

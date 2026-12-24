@@ -1,0 +1,5 @@
+A call from an emergency number is never ended by closing the phone. The Phone app shows it without the number, and 1.0 could end it when closed at the ear.
+Closed and unlocked, a call in the Phone app's own pop-up stays the only call screen when the phone locks, and the cover stays on while it rings.
+A second call right after the first gets the right screen.
+Call waiting shows only the Phone app's screen.
+Opening the phone answers a regular call even when the Phone app is slow.

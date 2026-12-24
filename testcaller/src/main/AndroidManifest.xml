@@ -6,12 +6,16 @@
     <!-- answer=screen mic=true: the microphone service, as Telegram's VoIPService (RECORD_AUDIO granted by adb). -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- do=lit: the bench keeps the closed, unlocked phone's cover lit between scenarios (Lit). -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <application android:label="Test messenger" android:icon="@android:drawable/sym_action_call">
         <!-- Commands from adb only (DUMP). -->
         <receiver android:name=".Cmd" android:exported="true" android:permission="android.permission.DUMP" />
         <!-- The call's own buttons. -->
         <receiver android:name=".Act" android:exported="false" />
+        <!-- The test line's lease ran out: the line goes by itself (TestLine.lease). -->
+        <receiver android:name=".LineLease" android:exported="false" />
         <activity android:name=".AnswerActivity" android:exported="false" android:showWhenLocked="true"
             android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <!-- Stands for an app's own full-screen call screen (WhatsApp, the dialer): adb only. -->
@@ -33,6 +37,11 @@
         </activity>
         <!-- Bound by Flip Calls while a test call rings, as Telegram's AuthenticatorService is (any app may bind it). -->
         <service android:name=".Awake" android:exported="true" />
+        <!-- The bench's test line (TestLine.kt): a call provider, so the default dialer rings as for a regular call. -->
+        <service android:name=".TestLine" android:exported="true"
+            android:permission="android.permission.BIND_TELECOM_CONNECTION_SERVICE">
+            <intent-filter><action android:name="android.telecom.ConnectionService" /></intent-filter>
+        </service>
         <service android:name=".MicService" android:exported="false" android:foregroundServiceType="microphone" />
     </application>
 </manifest>
