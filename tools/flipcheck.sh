@@ -542,6 +542,14 @@ s_dialer_like_then_locked(){ # (closed, unlocked) the same call, then the phone 
 # mistake with s_dialer_like_locked in 25c10c5, and s_channel_returns failed on the missing helper (12-24 11:23).
 resync(){ $A shell "am broadcast -n eu.coredo.flipcalls/.TestReceiver --ez on true" >/dev/null; sleep 1; }   # syncLockscreen again (out by mistake with vis)
 vis(){ $A shell dumpsys notification | tr -d '\r' | grep -oE "mId='fake_calls'[^}]*mLockscreenVisibility=[-0-9]+" | grep -oE '[-0-9]+$' | sort -u | paste -sd, -; }
+s_test_lease(){ # Test mode ends by itself when the bench stops sending, as when adb is lost in the middle of a run (12-24
+  # 16:14: it stayed on until 21:36). A lease of 6 s here: then a call of the test messenger is no longer followed, and
+  # the alarm turns test mode off — the test messenger's call channel goes back to the lock screen (RESTORE_OK). On after.
+  RESTORE_OK=1
+  $A shell "am broadcast -n eu.coredo.flipcalls/.TestReceiver --ez on true --el lease 6000" >/dev/null && sleep 8 &&
+    fc ring --es style callstyle && never "Test: showed the caller card" 4 &&
+    expect "test: off, no command from the bench in time" 30
+  local r=$?; fc cancel; $A shell "am broadcast -n eu.coredo.flipcalls/.TestReceiver --ez on true" >/dev/null; sleep 1; return $r; }
 s_channel_returns(){ # WhatsApp 12-18 10:54: channel deleted while hidden, made again when nothing is hidden: must not stay hidden
   # On the physically closed phone a simulated "open" keeps the channels hidden (the cover is lit, see syncLockscreen),
   # so hiding is ended here the other way the app ends it — caller card off — through the same sync(on = false).
@@ -702,7 +710,7 @@ s_line_unlocked_then_locked(){ # (closed, unlocked) as s_line_unlocked, then the
     never "Phone: showed the caller card" 5 &&
     fc tel_cancel && expect "Phone: call ended" 8 && nocard; }
 
-ALL="s_unlocked_single s_next_call_same_key s_dialer_like_unlocked s_dialer_like_then_locked s_channel_returns s_line_locked s_line_decline s_line_open_answers s_line_caller_hangs_up s_line_waiting s_line_unlocked s_line_unlocked_then_locked s_dnd_then_allowed s_access_off_closed s_restart_ringing s_restart_in_call s_dial_close s_message_nothing s_card_over_app s_vibrate_card s_second_same_app s_signal_like s_telegram_like s_whatsapp_plain s_close_declines s_open_fail_then_close s_retry s_gives_back s_answer_off s_caller_hangs_up s_answered_elsewhere s_ends_in_app s_card_buttons s_card_decline s_two_calls s_back_to_back s_no_ongoing s_repost_after_answer s_half_open s_wobble_answer s_speaker_call s_blink s_two_ringing_open s_two_ringing_close s_late_name s_video_earpiece s_card_mic s_card_open_hint s_card_in_call s_card_in_call_again s_elsewhere_twice s_card_no_ongoing s_in_call_open s_card_tap_nothing s_photo_app s_photo_plain s_photo_none s_moving_call s_volume_silences s_bridge s_bridge_answer s_bridge_sim s_ghost_ignored"
+ALL="s_unlocked_single s_next_call_same_key s_dialer_like_unlocked s_dialer_like_then_locked s_channel_returns s_test_lease s_line_locked s_line_decline s_line_open_answers s_line_caller_hangs_up s_line_waiting s_line_unlocked s_line_unlocked_then_locked s_dnd_then_allowed s_access_off_closed s_restart_ringing s_restart_in_call s_dial_close s_message_nothing s_card_over_app s_vibrate_card s_second_same_app s_signal_like s_telegram_like s_whatsapp_plain s_close_declines s_open_fail_then_close s_retry s_gives_back s_answer_off s_caller_hangs_up s_answered_elsewhere s_ends_in_app s_card_buttons s_card_decline s_two_calls s_back_to_back s_no_ongoing s_repost_after_answer s_half_open s_wobble_answer s_speaker_call s_blink s_two_ringing_open s_two_ringing_close s_late_name s_video_earpiece s_card_mic s_card_open_hint s_card_in_call s_card_in_call_again s_elsewhere_twice s_card_no_ongoing s_in_call_open s_card_tap_nothing s_photo_app s_photo_plain s_photo_none s_moving_call s_volume_silences s_bridge s_bridge_answer s_bridge_sim s_ghost_ignored"
 # The scenarios move a simulated flip; on a physically open phone they would put the cover screen on the inner one.
 OPEN_ALL="s_open_nothing o_ring_heads_up o_ring_own_screen o_caller_hangs_up o_answered_elsewhere o_ends_in_app o_repost o_close_declines o_close_hangs_up o_simulated_closed o_locked_heads_up o_locked_own_screen o_locked_mic o_wake_mic o_unfold_mic o_line_close_hangs_up o_line_emergency"
 if dnd_on && dnd_repeat_ok && [ -z "$NO_DND_PASS" ]; then DND_PASS=1; ALL="$ALL $DND_ALL"

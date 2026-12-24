@@ -115,6 +115,7 @@
     <string name="log_sensor_failed">impossible de démarrer le capteur de charnière</string>
     <string name="log_test_on">test&#160;: activé</string>
     <string name="log_test_off">test&#160;: désactivé</string>
+    <string name="log_test_lease_over">test&#160;: désactivé, plus de commande des tests</string>
     <string name="log_test_no_service">test&#160;: le service ne tourne pas</string>
     <string name="log_demo_photo">exemple&#160;: photo %1$s</string>
     <string name="log_card_failed">fiche non affichée&#160;: %1$s&#160;: %2$s</string>

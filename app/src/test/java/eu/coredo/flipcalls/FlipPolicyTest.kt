@@ -112,6 +112,13 @@ class FlipPolicyTest {
         assertEquals(false, FlipPolicy.nextCallOnKey(endedAt = 1_000, now = 4_000, blinkMs = 3_000))
     }
 
+    @Test fun testModeLease() {   // 12-24 16:14 adb lost mid-run: test mode must end by itself
+        assertEquals(true, FlipPolicy.leaseLive(bootThen = 7, bootNow = 7, until = 900_000, now = 899_999))
+        assertEquals(false, FlipPolicy.leaseLive(bootThen = 7, bootNow = 7, until = 900_000, now = 900_000))   // ran out
+        assertEquals(false, FlipPolicy.leaseLive(bootThen = 7, bootNow = 8, until = 900_000, now = 10_000))   // restarted since
+        assertEquals(false, FlipPolicy.leaseLive(bootThen = -1, bootNow = 0, until = 0, now = 10_000))   // never taken
+    }
+
     @Test fun emergencyByAndroidsName() {   // matrix В9: the dialer shows "Číslo tísňové linky" for 112, no digits (12-24 13:07)
         val names = setOf("Číslo tísňové linky", "Emergency number")
         assertEquals(true, FlipPolicy.emergencyByName(listOf("Číslo tísňové linky"), names))

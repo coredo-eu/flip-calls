@@ -115,6 +115,7 @@
     <string name="log_sensor_failed">не удалось включить датчик крышки</string>
     <string name="log_test_on">тест: включён</string>
     <string name="log_test_off">тест: выключен</string>
+    <string name="log_test_lease_over">тест: выключен, стенд давно не присылал команд</string>
     <string name="log_test_no_service">тест: служба не запущена</string>
     <string name="log_demo_photo">пример: фото %1$s</string>
     <string name="log_card_failed">карточка не показалась: %1$s: %2$s</string>

@@ -2,6 +2,8 @@ package eu.coredo.flipcalls
 
 import android.content.Context
 import android.content.res.Configuration
+import android.os.SystemClock
+import android.provider.Settings
 import android.util.Log
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -20,9 +22,32 @@ object Prefs {
     fun get(c: Context, key: String) = p(c).getBoolean(key, true)
     fun set(c: Context, key: String, value: Boolean) = p(c).edit().putBoolean(key, value).apply()
 
-    /** On-device tests over adb: follow the test messenger too. */
-    fun test(c: Context) = p(c).getBoolean("test", false)
-    fun setTest(c: Context, on: Boolean) = p(c).edit().putBoolean("test", on).apply()
+    /**
+     * On-device tests over adb: follow the test messenger too. Only while the bench keeps sending commands: test mode
+     * ends by itself [TestLease.MS] after the last one, and at a restart of the phone. The bench turns it off at its end,
+     * but not when adb is lost in the middle of a run (12-24 16:14: the phone left the Wi-Fi, test mode stayed on until
+     * 21:36, and a simulated flip with it until the phone restarted).
+     */
+    fun test(c: Context) = p(c).let { s ->
+        s.getBoolean("test", false) &&
+            FlipPolicy.leaseLive(s.getInt("test_boot", -1), boot(c), s.getLong("test_until", 0), SystemClock.elapsedRealtime())
+    }
+    /** Test mode was turned on and has not been turned off: [test] says whether its lease still holds. */
+    fun testSet(c: Context) = p(c).getBoolean("test", false)
+    fun setTest(c: Context, on: Boolean, leaseMs: Long = TestLease.MS) = p(c).edit().apply {
+        putBoolean("test", on)
+        if (on) putInt("test_boot", boot(c)).putLong("test_lease", leaseMs).putLong("test_until", SystemClock.elapsedRealtime() + leaseMs)
+        else remove("test_boot").remove("test_lease").remove("test_until")
+    }.apply()
+    /** A bench command while test mode holds: its lease starts again. The time it now runs to, or null if not on. */
+    fun renewTest(c: Context): Long? {
+        if (!test(c)) return null
+        val until = SystemClock.elapsedRealtime() + p(c).getLong("test_lease", TestLease.MS)
+        p(c).edit().putLong("test_until", until).apply()
+        return until
+    }
+    /** Which start of the phone this is: a lease from an earlier one has ended. */
+    private fun boot(c: Context) = Settings.Global.getInt(c.contentResolver, Settings.Global.BOOT_COUNT, 0)
 
     /** Last settled hinge angle: the sensor reports only on movement, so after a restart this is the best guess. */
     fun lastAngle(c: Context) = p(c).getFloat("last_angle", Float.NaN)

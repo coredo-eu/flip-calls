@@ -115,6 +115,7 @@
     <string name="log_sensor_failed">nie udało się uruchomić czujnika zawiasu</string>
     <string name="log_test_on">test: włączony</string>
     <string name="log_test_off">test: wyłączony</string>
+    <string name="log_test_lease_over">test: wyłączony, brak poleceń z testów</string>
     <string name="log_test_no_service">test: usługa nie działa</string>
     <string name="log_demo_photo">przykład: zdjęcie %1$s</string>
     <string name="log_card_failed">karta nie została pokazana: %1$s: %2$s</string>

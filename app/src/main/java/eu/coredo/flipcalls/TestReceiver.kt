@@ -1,5 +1,7 @@
 package eu.coredo.flipcalls
 
+import android.app.AlarmManager
+import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -7,6 +9,7 @@ import android.content.Intent
 /**
  * On-device test hooks, only for adb (the sender must hold DUMP, which apps do not get):
  *   am broadcast -n eu.coredo.flipcalls/.TestReceiver --ez on true|false        follow the test messenger
+ *        [--el lease <ms>]   test mode ends by itself this long after the last command (default 15 min, see [TestLease])
  *   am broadcast -n eu.coredo.flipcalls/.TestReceiver --ef angle 0|180           the flip, through the real code path
  *   am broadcast -n eu.coredo.flipcalls/.TestReceiver --ez sensor true           back to the real hinge sensor
  *   am broadcast -n eu.coredo.flipcalls/.TestReceiver --es pref <key> --ez value true|false
@@ -18,11 +21,13 @@ class TestReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         if (i.hasExtra("on")) {
             val on = i.getBooleanExtra("on", false)
-            Prefs.setTest(c, on)
-            CallListener.instance?.syncLockscreen()
-            if (!on) { CallListener.instance?.simulate(null); Accessories.testCar = null }
-            EventLog.add(c, if (on) R.string.log_test_on else R.string.log_test_off)
+            if (on) {
+                Prefs.setTest(c, true, i.getLongExtra("lease", TestLease.MS).coerceIn(1_000, TestLease.MS))
+                CallListener.instance?.syncLockscreen()
+                EventLog.add(c, R.string.log_test_on)
+            } else TestLease.end(c, R.string.log_test_off)
         }
+        TestLease.renew(c)   // every command keeps test mode on
         if (i.hasExtra("bridge")) Accessories.testCar = if (i.getBooleanExtra("bridge", false) && Prefs.test(c)) true else null
         if (i.getBooleanExtra("bridge_answer", false) && Prefs.test(c)) Bridge.live?.onAnswer()
         if (i.hasExtra("pref")) Prefs.set(c, i.getStringExtra("pref") ?: return, i.getBooleanExtra("value", true))
@@ -34,4 +39,37 @@ class TestReceiver : BroadcastReceiver() {
             l.simulate(i.getFloatExtra("angle", 0f))
         }
     }
+}
+
+/**
+ * Test mode's lease (see [Prefs.test]): every bench command renews it; when it runs out, the alarm turns test mode off
+ * here as the bench would — the test messenger is no longer followed and the real hinge drives the flip again.
+ */
+object TestLease {
+    const val MS = 15 * 60_000L
+
+    fun renew(c: Context) {
+        val until = Prefs.renewTest(c) ?: return
+        c.getSystemService(AlarmManager::class.java)?.set(AlarmManager.ELAPSED_REALTIME, until + 500, expiry(c))
+    }
+
+    /** Test mode off, for the bench's command or its lease run out. */
+    fun end(c: Context, why: Int) {
+        Prefs.setTest(c, false)
+        c.getSystemService(AlarmManager::class.java)?.cancel(expiry(c))
+        CallListener.instance?.let { it.simulate(null); it.syncLockscreen() }
+        Accessories.testCar = null
+        EventLog.add(c, why)
+    }
+
+    /** At the service's start: test mode left on from before a restart of the phone, or past its lease, ends now. */
+    fun check(c: Context) { if (Prefs.testSet(c) && !Prefs.test(c)) end(c, R.string.log_test_lease_over) }
+
+    private fun expiry(c: Context) = PendingIntent.getBroadcast(c, 11, Intent(c, TestLeaseOver::class.java),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+}
+
+/** The test mode lease's alarm (see [TestLease]): not exported, only this app's own alarm reaches it. */
+class TestLeaseOver : BroadcastReceiver() {
+    override fun onReceive(c: Context, i: Intent) = TestLease.check(c)
 }

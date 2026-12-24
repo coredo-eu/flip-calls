@@ -115,6 +115,7 @@
     <string name="log_sensor_failed">impossibile avviare il sensore della cerniera</string>
     <string name="log_test_on">test: attivo</string>
     <string name="log_test_off">test: disattivato</string>
+    <string name="log_test_lease_over">test: disattivato, nessun comando dai test</string>
     <string name="log_test_no_service">test: servizio non in esecuzione</string>
     <string name="log_demo_photo">esempio: foto %1$s</string>
     <string name="log_card_failed">scheda non mostrata: %1$s: %2$s</string>

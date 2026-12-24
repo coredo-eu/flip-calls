@@ -181,15 +181,21 @@ APK on every push to `main` from the repository secrets `FLIP_KEYSTORE_B64` and 
 ### On-device test bench
 
 `tools/flipcheck.sh` runs the real code path end to end on a phone. A small companion app, `testcaller` ("Test
-messenger"), posts real call notifications in the style of each messenger. The flip is simulated through a test hook
-that only adb can reach. The bench then checks the log for the right button being pressed.
+messenger"), posts real call notifications in the style of each messenger, and has a test call line that rings
+through the real Phone app (from fictional +1 555-555-01xx numbers, and from 112 for the emergency rule; nothing is
+dialled). The flip is simulated through a test hook that only adb can reach. The bench then checks the log for the
+right button being pressed, and that there is never more than one call screen.
 
 ```sh
 ./gradlew :testcaller:assembleDebug && adb install -r testcaller/build/outputs/apk/debug/testcaller-debug.apk
-tools/flipcheck.sh <adb-serial>                 # phone closed: 44 scenarios on the cover screen
-tools/flipcheck.sh <adb-serial>                 # phone open: 15 scenarios, nothing of ours may appear
+tools/flipcheck.sh <adb-serial>                 # phone closed: 64 scenarios on the cover screen (6 need it unlocked)
+tools/flipcheck.sh <adb-serial>                 # phone open: 17 scenarios, nothing of ours may appear
 SHOTS=/tmp/shots tools/flipcheck.sh <serial>    # also saves screenshots
+tools/flipcheck-selftest.sh                     # checks the bench itself: no command used that is not defined
 ```
+
+Test calls never vibrate. If adb is lost in the middle of a run, the test line and Flip Calls' test mode end by
+themselves 15 minutes after the bench's last command.
 
 </details>
 

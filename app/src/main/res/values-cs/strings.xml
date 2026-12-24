@@ -115,6 +115,7 @@
     <string name="log_sensor_failed">senzor víka se nepodařilo spustit</string>
     <string name="log_test_on">test: zapnut</string>
     <string name="log_test_off">test: vypnut</string>
+    <string name="log_test_lease_over">test: vypnut, testy dlouho neposlaly příkaz</string>
     <string name="log_test_no_service">test: služba neběží</string>
     <string name="log_demo_photo">ukázka: fotka %1$s</string>
     <string name="log_card_failed">karta se nezobrazila: %1$s: %2$s</string>

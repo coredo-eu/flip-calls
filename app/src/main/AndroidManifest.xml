@@ -65,6 +65,7 @@
         </activity>
         <receiver android:name=".CardReceiver" android:exported="false" />
         <receiver android:name=".TestReceiver" android:exported="true" android:permission="android.permission.DUMP" />
+        <receiver android:name=".TestLeaseOver" android:exported="false" />
         <receiver
             android:name=".DemoReceiver"
             android:exported="true"

@@ -84,6 +84,10 @@ object FlipPolicy {
     fun phoneCallWaiting(phoneApp: Boolean, ringing: Boolean, fullScreen: Boolean, ongoing: Boolean, channel: String?): Boolean =
         phoneApp && ringing && !fullScreen && ongoing && channel?.contains("ongoing", ignoreCase = true) == true
 
+    /** A lease taken in start [bootThen] of the phone, running to [until] (elapsed time), still holds at [now] in start
+     *  [bootNow]: elapsed time starts again at each start, so a lease from an earlier one has ended (see Prefs.test). */
+    fun leaseLive(bootThen: Int, bootNow: Int, until: Long, now: Long): Boolean = bootThen == bootNow && now < until
+
     /** A key that stopped ringing at [endedAt] rings again at [now]: a next call on it, not a blink of the last one. */
     fun nextCallOnKey(endedAt: Long, now: Long, blinkMs: Long): Boolean = now - endedAt > blinkMs
 

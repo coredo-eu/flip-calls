@@ -221,6 +221,7 @@ class CallListener : NotificationListenerService(), SensorEventListener {
         hinge = sensors?.getDefaultSensor(Sensor.TYPE_HINGE_ANGLE, true) ?: sensors?.getDefaultSensor(Sensor.TYPE_HINGE_ANGLE)
         angle = Prefs.lastAngle(this)
         settled = if (angle <= CLOSED_DEG) true else if (angle >= OPEN_DEG) false else null
+        TestLease.check(this)
         EventLog.add(this, R.string.log_service_on, hinge?.name ?: Msg(R.string.word_none_caps), fmt(angle))
         CallerCard.hide(this)   // a card left from before a restart
         Bridge.end(this, android.telecom.DisconnectCause.LOCAL)   // and a call shown to the car
@@ -416,7 +417,7 @@ class CallListener : NotificationListenerService(), SensorEventListener {
         val shownOngoing = raw.filter { it.phase == Phase.ONGOING }.map { it.pkg }.toSet()
         val calls = raw.map { c -> repostAsOngoing(c, audio, shownOngoing) }
         // A real call ends the test: a simulated flip must never answer or end it (12-18 10:54, a call during the bench).
-        if (simulated && calls.any { it.pkg != TEST_PKG && !testLine(it) }) { Prefs.setTest(this, false); simulate(null); Accessories.testCar = null; EventLog.add(this, R.string.log_test_off) }
+        if (simulated && calls.any { it.pkg != TEST_PKG && !testLine(it) }) TestLease.end(this, R.string.log_test_off)
         handled.keys.retainAll(calls.map { it.key }.toSet())
         openToAnswer.retainAll(calls.map(::callId).toSet())
         val ringingBefore = ringingKeys
@@ -665,7 +666,8 @@ class CallListener : NotificationListenerService(), SensorEventListener {
     }
 
     override fun onSensorChanged(event: SensorEvent) {
-        if (simulated) return   // a test drives the flip
+        if (simulated && Prefs.test(this)) return   // a test drives the flip
+        if (simulated) TestLease.check(this)   // its lease ran out before its alarm came: the hinge again
         safe { onAngle(event.values[0]) }
     }
 

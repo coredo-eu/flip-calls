@@ -115,6 +115,7 @@
     <string name="log_sensor_failed">не вдалося запустити датчик кришки</string>
     <string name="log_test_on">тест: увімкнено</string>
     <string name="log_test_off">тест: вимкнено</string>
+    <string name="log_test_lease_over">тест: вимкнено, стенд давно не надсилав команд</string>
     <string name="log_test_no_service">тест: службу не запущено</string>
     <string name="log_demo_photo">приклад: фото %1$s</string>
     <string name="log_card_failed">картку не показано: %1$s: %2$s</string>
