@@ -163,7 +163,7 @@
     <string name="card_swipe_hint">Проведіть угору</string>
     <string name="log_moved_to">%1$s: фліп закритий — дзвінок лишився в динаміку всередині, перевів на: %2$s</string>
     <string name="sw_car">Дзвінки в авто й навушниках</string>
-    <string name="desc_car">WhatsApp і Telegram не повідомляють Android про свої дзвінки, тому авто й Bluetooth-навушники на них не дзвонять. Поки вони під\'єднані, вхідний дзвінок показується й там, з кнопками «Відповісти» і «Відхилити».</string>
+    <string name="desc_car">WhatsApp і Telegram не повідомляють Android про свої дзвінки, тому авто й Bluetooth-навушники на них не дзвонять. Поки вони під\'єднані, вхідний дзвінок показується й там, з кнопками «Відповісти» і «Відхилити». На закритому телефоні в авто з Android Auto для звичайного дзвінка на зовнішньому екрані відкривається екран дзвінка «Телефону»: без нього «Відповісти» на екрані авто не спрацьовує.</string>
     <string name="log_bridge_ringing">%1$s: показано в авто / навушниках</string>
     <string name="log_bridge_ended">%1$s: більше не показано в авто / навушниках</string>
     <string name="log_bridge_answer">%1$s: відповідь з авто / навушників</string>
@@ -178,5 +178,6 @@
     <string name="log_emergency_kept">%1$s: екстрений виклик — Flip Calls його ніколи не завершує</string>
     <string name="log_speaker_phone_app">%1$s: звичайний дзвінок — гучний зв\'язок вирішує застосунок «Телефон»</string>
     <string name="log_opened_call_screen_cover">%1$s: розмова на закритому телефоні — його екран дзвінка відкрито на зовнішньому екрані</string>
+    <string name="log_car_ring_screen">%1$s: дзвінок в авто на закритому телефоні — його екран дзвінка відкрито на зовнішньому екрані, щоб «Відповісти» в авто працювало</string>
     <string name="log_audio_retaken">%1$s: месенджер забрав звук розмови — узято знову</string>
 </resources>

@@ -1,0 +1,4 @@
+In a car with Android Auto and the phone closed, Answer on the car's screen now picks up a regular call.
+A Telegram call answered on the phone no longer shows as missed in the car.
+If an app's call screen can't come up on the cover screen, Flip Calls says so under the app's name, with how to allow it.
+The event log keeps the last 400 events.

@@ -163,7 +163,7 @@
     <string name="card_swipe_hint">Balayez vers le haut</string>
     <string name="log_moved_to">%1$s&#160;: clapet fermé — l\'appel est resté dans l\'écouteur intérieur, basculé vers&#160;: %2$s</string>
     <string name="sw_car">Appels en voiture et dans le casque</string>
-    <string name="desc_car">WhatsApp et Telegram ne signalent pas leurs appels à Android, donc la voiture et les casques Bluetooth ne sonnent jamais pour eux. Tant que l\'un est connecté, l\'appel entrant s\'y affiche aussi, avec Répondre et Refuser.</string>
+    <string name="desc_car">WhatsApp et Telegram ne signalent pas leurs appels à Android, donc la voiture et les casques Bluetooth ne sonnent jamais pour eux. Tant que l\'un est connecté, l\'appel entrant s\'y affiche aussi, avec Répondre et Refuser. Téléphone fermé dans une voiture avec Android Auto, un appel normal ouvre l\'écran d\'appel de l\'app Téléphone sur l\'écran externe : sans lui, Répondre sur l\'écran de la voiture ne fait rien.</string>
     <string name="log_bridge_ringing">%1$s&#160;: affiché dans la voiture / le casque</string>
     <string name="log_bridge_ended">%1$s&#160;: n\'est plus affiché dans la voiture / le casque</string>
     <string name="log_bridge_answer">%1$s&#160;: répondu depuis la voiture / le casque</string>
@@ -178,5 +178,6 @@
     <string name="log_emergency_kept">%1$s : appel d\'urgence — Flip Calls ne le termine jamais</string>
     <string name="log_speaker_phone_app">%1$s : appel normal — l\'app Téléphone décide du haut-parleur</string>
     <string name="log_opened_call_screen_cover">%1$s : appel en cours, téléphone fermé — son écran d\'appel ouvert sur l\'écran externe</string>
+    <string name="log_car_ring_screen">%1$s : appel en voiture, téléphone fermé — son écran d\'appel ouvert sur l\'écran externe pour que Répondre dans la voiture fonctionne</string>
     <string name="log_audio_retaken">%1$s : la messagerie a repris le son de l\'appel — repris à nouveau</string>
 </resources>

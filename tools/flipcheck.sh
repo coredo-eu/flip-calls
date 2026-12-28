@@ -665,6 +665,17 @@ s_line_waiting(){ # (closed, locked) a second regular call while the first is on
     expect "Phone: a second call while a call is in progress" 6 && sleep 1 && one_screen 4 &&
     { ! our_screen_up || { echo "    ✗ our card was made for the waiting call (hidden under the dialer's screen or not)"; false; }; } &&
     shot "$COVER_ID" line_waiting; local r=$?; fc tel_cancel; expect "Phone: call ended" 8; return $r; }
+s_line_car(){ # (closed, locked) in the car (simulated): a regular call gets the dialer's own call screen on the cover, [matrix Д9]
+  # not our card — the car's Answer button starts that very screen; not there already, the start goes to the closed inner
+  # display and is dropped (car emulator 12-28 13:45:18; answered at 13:53:00 with it there). The car's own Answer and
+  # steering-wheel key: tools/flipcheck-car.sh with the Android Auto car emulator.
+  if ! keyguard_on; then echo "    (skipped: the phone is unlocked)"; return 0; fi
+  lid 0; $A shell "am broadcast -n eu.coredo.flipcalls/.TestReceiver --ez bridge true" >/dev/null
+  line_ring; expect "Phone: ringing in the car on the closed phone — opened its call screen on the cover" 8 &&
+    never "Phone: showed the caller card" 3 && one_screen 4 && shot "$COVER_ID" line_car &&
+    { dialer_screen_up || { echo "    ✗ the dialer's call screen is not up"; false; }; }
+  local r=$?; $A shell "am broadcast -n eu.coredo.flipcalls/.TestReceiver --ez bridge false" >/dev/null
+  fc tel_cancel; expect "Phone: call ended" 8; nocard; return $r; }
 o_line_close_hangs_up(){ # (physically open phone, flip simulated) a regular call taken at the ear: closing ends it [M2] [matrix В1 А22]
   lid 180; line_ring; expect "Phone: incoming" 8 && fc tel_answer && expect "Phone: in call" 8 && sleep 1 &&
     fc tel_earpiece && expect "call audio: earpiece" 6 && sleep 1.5 && lid 0 && expect "FakeCaller.*line: HANGUP" 8 && nocard; local r=$?
@@ -710,7 +721,7 @@ s_line_unlocked_then_locked(){ # (closed, unlocked) as s_line_unlocked, then the
     never "Phone: showed the caller card" 5 &&
     fc tel_cancel && expect "Phone: call ended" 8 && nocard; }
 
-ALL="s_unlocked_single s_next_call_same_key s_dialer_like_unlocked s_dialer_like_then_locked s_channel_returns s_test_lease s_line_locked s_line_decline s_line_open_answers s_line_caller_hangs_up s_line_waiting s_line_unlocked s_line_unlocked_then_locked s_dnd_then_allowed s_access_off_closed s_restart_ringing s_restart_in_call s_dial_close s_message_nothing s_card_over_app s_vibrate_card s_second_same_app s_signal_like s_telegram_like s_whatsapp_plain s_close_declines s_open_fail_then_close s_retry s_gives_back s_answer_off s_caller_hangs_up s_answered_elsewhere s_ends_in_app s_card_buttons s_card_decline s_two_calls s_back_to_back s_no_ongoing s_repost_after_answer s_half_open s_wobble_answer s_speaker_call s_blink s_two_ringing_open s_two_ringing_close s_late_name s_video_earpiece s_card_mic s_card_open_hint s_card_in_call s_card_in_call_again s_elsewhere_twice s_card_no_ongoing s_in_call_open s_card_tap_nothing s_photo_app s_photo_plain s_photo_none s_moving_call s_volume_silences s_bridge s_bridge_answer s_bridge_sim s_ghost_ignored"
+ALL="s_unlocked_single s_next_call_same_key s_dialer_like_unlocked s_dialer_like_then_locked s_channel_returns s_test_lease s_line_locked s_line_decline s_line_open_answers s_line_caller_hangs_up s_line_waiting s_line_car s_line_unlocked s_line_unlocked_then_locked s_dnd_then_allowed s_access_off_closed s_restart_ringing s_restart_in_call s_dial_close s_message_nothing s_card_over_app s_vibrate_card s_second_same_app s_signal_like s_telegram_like s_whatsapp_plain s_close_declines s_open_fail_then_close s_retry s_gives_back s_answer_off s_caller_hangs_up s_answered_elsewhere s_ends_in_app s_card_buttons s_card_decline s_two_calls s_back_to_back s_no_ongoing s_repost_after_answer s_half_open s_wobble_answer s_speaker_call s_blink s_two_ringing_open s_two_ringing_close s_late_name s_video_earpiece s_card_mic s_card_open_hint s_card_in_call s_card_in_call_again s_elsewhere_twice s_card_no_ongoing s_in_call_open s_card_tap_nothing s_photo_app s_photo_plain s_photo_none s_moving_call s_volume_silences s_bridge s_bridge_answer s_bridge_sim s_ghost_ignored"
 # The scenarios move a simulated flip; on a physically open phone they would put the cover screen on the inner one.
 OPEN_ALL="s_open_nothing o_ring_heads_up o_ring_own_screen o_caller_hangs_up o_answered_elsewhere o_ends_in_app o_repost o_close_declines o_close_hangs_up o_simulated_closed o_locked_heads_up o_locked_own_screen o_locked_mic o_wake_mic o_unfold_mic o_line_close_hangs_up o_line_emergency"
 if dnd_on && dnd_repeat_ok && [ -z "$NO_DND_PASS" ]; then DND_PASS=1; ALL="$ALL $DND_ALL"

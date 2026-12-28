@@ -163,7 +163,7 @@
     <string name="card_swipe_hint">Przesuń w górę</string>
     <string name="log_moved_to">%1$s: klapka zamknięta — rozmowa została w słuchawce w środku, przełączono na: %2$s</string>
     <string name="sw_car">Połączenia w samochodzie i słuchawkach</string>
-    <string name="desc_car">WhatsApp i Telegram nie zgłaszają swoich połączeń Androidowi, więc samochód i słuchawki Bluetooth nigdy dla nich nie dzwonią. Gdy któreś jest podłączone, przychodzące połączenie pokazuje się też tam, z Odbierz i Odrzuć.</string>
+    <string name="desc_car">WhatsApp i Telegram nie zgłaszają swoich połączeń Androidowi, więc samochód i słuchawki Bluetooth nigdy dla nich nie dzwonią. Gdy któreś jest podłączone, przychodzące połączenie pokazuje się też tam, z Odbierz i Odrzuć. Przy zamkniętym telefonie w samochodzie z Android Auto zwykłe połączenie otwiera ekran rozmowy aplikacji Telefon na zewnętrznym ekranie: bez niego Odbierz na ekranie samochodu nic nie robi.</string>
     <string name="log_bridge_ringing">%1$s: pokazano w samochodzie / słuchawkach</string>
     <string name="log_bridge_ended">%1$s: już nie pokazano w samochodzie / słuchawkach</string>
     <string name="log_bridge_answer">%1$s: odebrano z samochodu / słuchawek</string>
@@ -178,5 +178,6 @@
     <string name="log_emergency_kept">%1$s: połączenie alarmowe — Flip Calls nigdy go nie kończy</string>
     <string name="log_speaker_phone_app">%1$s: zwykłe połączenie — o głośniku decyduje aplikacja Telefon</string>
     <string name="log_opened_call_screen_cover">%1$s: rozmowa przy zamkniętym telefonie — otwarto jego ekran rozmowy na zewnętrznym ekranie</string>
+    <string name="log_car_ring_screen">%1$s: połączenie w samochodzie przy zamkniętym telefonie — otwarto jego ekran rozmowy na zewnętrznym ekranie, by Odbierz w samochodzie działało</string>
     <string name="log_audio_retaken">%1$s: komunikator przejął dźwięk rozmowy z powrotem — przejęto ponownie</string>
 </resources>

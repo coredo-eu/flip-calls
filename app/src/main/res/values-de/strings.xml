@@ -163,7 +163,7 @@
     <string name="card_swipe_hint">Nach oben wischen</string>
     <string name="log_moved_to">%1$s: zugeklappt — der Anruf blieb in der Hörmuschel innen, umgeleitet auf: %2$s</string>
     <string name="sw_car">Anrufe im Auto und auf Kopfhörern</string>
-    <string name="desc_car">WhatsApp und Telegram melden ihre Anrufe nicht an Android, deshalb klingeln Auto und Bluetooth-Kopfhörer dafür nie. Solange eines verbunden ist, erscheint ein eingehender Anruf auch dort, mit Annehmen und Ablehnen.</string>
+    <string name="desc_car">WhatsApp und Telegram melden ihre Anrufe nicht an Android, deshalb klingeln Auto und Bluetooth-Kopfhörer dafür nie. Solange eines verbunden ist, erscheint ein eingehender Anruf auch dort, mit Annehmen und Ablehnen. Bei zugeklapptem Telefon im Auto mit Android Auto öffnet sich bei einem normalen Anruf der Anrufbildschirm der Telefon-App auf dem Außendisplay: ohne ihn bewirkt Annehmen auf dem Bildschirm des Autos nichts.</string>
     <string name="log_bridge_ringing">%1$s: im Auto / auf Kopfhörern angezeigt</string>
     <string name="log_bridge_ended">%1$s: nicht mehr im Auto / auf Kopfhörern angezeigt</string>
     <string name="log_bridge_answer">%1$s: vom Auto / Kopfhörer angenommen</string>
@@ -178,5 +178,6 @@
     <string name="log_emergency_kept">%1$s: Notruf — Flip Calls beendet ihn nie</string>
     <string name="log_speaker_phone_app">%1$s: normaler Anruf — über den Lautsprecher entscheidet die Telefon-App</string>
     <string name="log_opened_call_screen_cover">%1$s: Gespräch bei zugeklapptem Telefon — sein Anrufbildschirm auf dem Außendisplay geöffnet</string>
+    <string name="log_car_ring_screen">%1$s: Anruf im Auto bei zugeklapptem Telefon — sein Anrufbildschirm auf dem Außendisplay geöffnet, damit Annehmen im Auto funktioniert</string>
     <string name="log_audio_retaken">%1$s: der Messenger hat das Gesprächsaudio zurückgenommen — erneut übernommen</string>
 </resources>

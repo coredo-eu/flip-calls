@@ -508,6 +508,7 @@ class CallListener : NotificationListenerService(), SensorEventListener {
         if (!talking) talkSince = 0L else if (talkSince == 0L) talkSince = android.os.SystemClock.elapsedRealtime()
         if (talking) sampleRoute()
         followHold(next?.takeIf { it.phase == Phase.ONGOING }?.pkg ?: orphan?.first)
+        if (!cardFrozen) carScreenOnCover(next)
         if (!cardFrozen) updateCard(next, live)
         if (!cardFrozen && talking) appScreenOnCover(next)
         updateBridge(next, live)
@@ -539,12 +540,14 @@ class CallListener : NotificationListenerService(), SensorEventListener {
         // Only on the closed flip, on the cover. The open phone is the apps' own: nothing of ours there, ever (the user,
         // 12-17 13:4x) — their call notifications are on the lock screen again while open ([syncLockscreen]).
         // Between closed and fully open (flex / tent) what is lit counts: opened from closed to 90° is the inner screen.
-        val closed = if (!angle.isNaN() && angle > CLOSED_DEG && angle < OPEN_DEG && !simulated) litClosed() ?: lidClosed() else lidClosed()
+        val closed = coverClosed()
         // Whatever the angle says (a test included): with the inner display lit the phone is open in someone's hands.
         val innerLit = litClosed() == false
         val cur = CallerCard.current
         if (!Prefs.get(this, Prefs.CARD) || closed != true || innerLit) { CallerCard.hide(this); return }
         if (ringing == null) { CallerCard.hide(this); return }
+        // In the car the phone app's own call screen is on the cover instead ([carScreenOnCover]): one call screen, not two.
+        if (carScreenFor == ringing.key) { CallerCard.hide(this); return }
         // The app's own call pop-up is on the cover: one call screen, not two. The flip still answers and declines.
         // Kept through a lock and a dark cover (the pop-up stays); dropped in [refresh] for good once opened ([FlipPolicy.ownPopupStill]).
         ownPopup[ringing.key]?.let { importance ->
@@ -577,6 +580,32 @@ class CallListener : NotificationListenerService(), SensorEventListener {
             EventLog.add(this, when { openOnly -> R.string.log_card_shown_open; cover -> R.string.log_card_shown
                 else -> R.string.log_card_shown_inner }, appRef(ringing.pkg))
         }
+    }
+
+    /** Closed, for what goes on the cover: between closed and fully open (flex / tent) what is lit counts. */
+    private fun coverClosed(): Boolean? =
+        if (!angle.isNaN() && angle > CLOSED_DEG && angle < OPEN_DEG && !simulated) litClosed() ?: lidClosed() else lidClosed()
+
+    /** The ringing call of the phone app whose own call screen went on the cover for the car ([carScreenOnCover]). */
+    private var carScreenFor: String? = null
+
+    /**
+     * In a car on the closed flip the phone app's ringing call gets its own call screen on the cover, so that the car's
+     * Answer button, which starts that very screen, finds it there and answers ([FlipPolicy.carRingScreen]; left alone,
+     * the start goes to the closed inner display and is dropped). Once per call, with "Calls in the car" on, whatever the
+     * card setting: it is about the car's button, not our card, which stays away for that call ([updateCard]). Not for
+     * call waiting: the app's screen is in front already (И14). Not when its screen is in front for this call already.
+     */
+    private fun carScreenOnCover(next: Call?) {
+        val c = next?.takeIf { it.phase == Phase.INCOMING && it.key !in handled }
+        if (c == null) { carScreenFor = null; return }
+        if (carScreenFor == c.key || phoneCallWaiting(c) || !Prefs.get(this, Prefs.CAR)) return
+        if (!FlipPolicy.carRingScreen(c.pkg in PHONE, true, Accessories.car(this), coverClosed(), litClosed() == false)) return
+        val n = c.sbn.notification
+        val intent = n.fullScreenIntent ?: n.contentIntent ?: return
+        carScreenFor = c.key
+        if (InFront.now(this, c.pkg, c.sbn.postTime)) return
+        main.post { if (openScreen(c, intent, onCover = true)) EventLog.add(this, R.string.log_car_ring_screen, appRef(c.pkg)) }
     }
 
     /**

@@ -50,7 +50,11 @@ object TestLease {
 
     fun renew(c: Context) {
         val until = Prefs.renewTest(c) ?: return
-        c.getSystemService(AlarmManager::class.java)?.set(AlarmManager.ELAPSED_REALTIME, until + 500, expiry(c))
+        // Waking the phone, also in Doze: a plain alarm waited for the phone to wake on its own — closed on the table, the
+        // 6 s lease of the bench was not over after 30 s (12-28 14:09). Test mode itself is off at the time anyway
+        // ([Prefs.test]); the alarm puts back what it left (the flip, the lock-screen channels, the car) and says so.
+        // Not exact: no permission needed, and Android may move it by a few minutes on a long lease.
+        c.getSystemService(AlarmManager::class.java)?.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, until + 500, expiry(c))
     }
 
     /** Test mode off, for the bench's command or its lease run out. */

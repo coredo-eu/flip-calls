@@ -38,8 +38,9 @@ object Accessories {
     /** Kinds of call audio device that are not the phone itself. */
     enum class Kind { BLUETOOTH, HEADSET, CAR }
 
-    /** A car is connected: Android Auto (wired or wireless), a car running Android, or car mode set by another app. */
-    fun car(c: Context): Boolean = testCar
+    /** A car is connected: Android Auto (wired or wireless), a car running Android, or car mode set by another app. The
+     *  test hook only while test mode holds: left set when the bench lost the phone, it must not decide real calls. */
+    fun car(c: Context): Boolean = testCar?.takeIf { Prefs.test(c) }
         ?: (c.getSystemService(UiModeManager::class.java)?.currentModeType == Configuration.UI_MODE_TYPE_CAR || carState != 0)
 
     /** Asks the car host again, in the background; [car] has the answer once it comes. */

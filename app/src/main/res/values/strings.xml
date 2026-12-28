@@ -165,7 +165,7 @@
     <string name="card_kind_time" translatable="false">%1$s · %2$s</string>
     <string name="log_moved_to">%1$s: flip closed — the call stayed on the earpiece, moved it to: %2$s</string>
     <string name="sw_car">Calls in the car and headphones</string>
-    <string name="desc_car">WhatsApp and Telegram do not tell Android about their calls, so a car or Bluetooth headphones never ring for them. While one is connected, their ringing calls show there too, with Answer and Decline.</string>
+    <string name="desc_car">WhatsApp and Telegram do not tell Android about their calls, so a car or Bluetooth headphones never ring for them. While one is connected, their ringing calls show there too, with Answer and Decline. With the phone closed in a car with Android Auto, a regular call gets the Phone app\'s own call screen on the cover: without it, Answer on the car\'s screen does nothing.</string>
     <string name="log_bridge_ringing">%1$s: shown to the car / headphones</string>
     <string name="log_bridge_ended">%1$s: no longer shown to the car / headphones</string>
     <string name="log_bridge_answer">%1$s: answered from the car / headphones</string>
@@ -180,5 +180,6 @@
     <string name="log_emergency_kept">%1$s: emergency call — Flip Calls never ends it</string>
     <string name="log_speaker_phone_app">%1$s: a regular call — the phone app decides the speaker</string>
     <string name="log_opened_call_screen_cover">%1$s: call in progress on the closed phone — opened its call screen on the cover</string>
+    <string name="log_car_ring_screen">%1$s: ringing in the car on the closed phone — opened its call screen on the cover, so Answer in the car works</string>
     <string name="log_audio_retaken">%1$s: the messenger took the call audio back — taken again</string>
 </resources>

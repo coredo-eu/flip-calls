@@ -163,7 +163,7 @@
     <string name="card_swipe_hint">Desliza hacia arriba</string>
     <string name="log_moved_to">%1$s: tapa cerrada — la llamada siguió en el auricular interior, pasada a: %2$s</string>
     <string name="sw_car">Llamadas en el coche y los auriculares</string>
-    <string name="desc_car">WhatsApp y Telegram no avisan a Android de sus llamadas, así que el coche y los auriculares Bluetooth nunca suenan con ellas. Mientras uno esté conectado, la llamada entrante también aparece allí, con Contestar y Rechazar.</string>
+    <string name="desc_car">WhatsApp y Telegram no avisan a Android de sus llamadas, así que el coche y los auriculares Bluetooth nunca suenan con ellas. Mientras uno esté conectado, la llamada entrante también aparece allí, con Contestar y Rechazar. Con el teléfono cerrado en un coche con Android Auto, una llamada normal abre la pantalla de llamada de la app Teléfono en la pantalla exterior: sin ella, Responder en la pantalla del coche no hace nada.</string>
     <string name="log_bridge_ringing">%1$s: mostrada en el coche / auriculares</string>
     <string name="log_bridge_ended">%1$s: ya no se muestra en el coche / auriculares</string>
     <string name="log_bridge_answer">%1$s: contestada desde el coche / auriculares</string>
@@ -178,5 +178,6 @@
     <string name="log_emergency_kept">%1$s: llamada de emergencia — Flip Calls nunca la termina</string>
     <string name="log_speaker_phone_app">%1$s: llamada normal — el altavoz lo decide la app Teléfono</string>
     <string name="log_opened_call_screen_cover">%1$s: llamada en curso con el teléfono cerrado — abierta su pantalla de llamada en la pantalla exterior</string>
+    <string name="log_car_ring_screen">%1$s: llamada en el coche con el teléfono cerrado — abierta su pantalla de llamada en la pantalla exterior para que Responder en el coche funcione</string>
     <string name="log_audio_retaken">%1$s: el mensajero recuperó el audio de la llamada — tomado de nuevo</string>
 </resources>

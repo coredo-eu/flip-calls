@@ -163,7 +163,7 @@
     <string name="card_swipe_hint">Scorri verso l\'alto</string>
     <string name="log_moved_to">%1$s: flip chiuso — la chiamata è rimasta nell\'auricolare interno, spostata su: %2$s</string>
     <string name="sw_car">Chiamate in auto e nelle cuffie</string>
-    <string name="desc_car">WhatsApp e Telegram non comunicano le loro chiamate ad Android, quindi auto e cuffie Bluetooth non squillano mai. Finché uno è collegato, la chiamata in arrivo appare anche lì, con Rispondi e Rifiuta.</string>
+    <string name="desc_car">WhatsApp e Telegram non comunicano le loro chiamate ad Android, quindi auto e cuffie Bluetooth non squillano mai. Finché uno è collegato, la chiamata in arrivo appare anche lì, con Rispondi e Rifiuta. A telefono chiuso in un\'auto con Android Auto, una chiamata normale apre la schermata di chiamata dell\'app Telefono sul display esterno: senza, Rispondi sullo schermo dell\'auto non fa nulla.</string>
     <string name="log_bridge_ringing">%1$s: mostrata in auto / nelle cuffie</string>
     <string name="log_bridge_ended">%1$s: non più mostrata in auto / nelle cuffie</string>
     <string name="log_bridge_answer">%1$s: risposto dall\'auto / dalle cuffie</string>
@@ -178,5 +178,6 @@
     <string name="log_emergency_kept">%1$s: chiamata di emergenza — Flip Calls non la chiude mai</string>
     <string name="log_speaker_phone_app">%1$s: chiamata normale — il vivavoce lo decide l\'app Telefono</string>
     <string name="log_opened_call_screen_cover">%1$s: chiamata in corso a telefono chiuso — aperta la sua schermata di chiamata sul display esterno</string>
+    <string name="log_car_ring_screen">%1$s: chiamata in auto a telefono chiuso — aperta la sua schermata di chiamata sul display esterno, così Rispondi in auto funziona</string>
     <string name="log_audio_retaken">%1$s: il messenger ha ripreso l\'audio della chiamata — ripreso di nuovo</string>
 </resources>

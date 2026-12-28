@@ -85,6 +85,17 @@ object FlipPolicy {
     fun phoneCallWaiting(phoneApp: Boolean, ringing: Boolean, fullScreen: Boolean, ongoing: Boolean, channel: String?): Boolean =
         phoneApp && ringing && !fullScreen && ongoing && channel?.contains("ongoing", ignoreCase = true) == true
 
+    /**
+     * The phone app's own call screen goes on the cover while its call rings, in place of our card: in a car (Android
+     * Auto) on the closed flip. The car's Answer button is the phone app's own: Android Auto starts the app's call screen
+     * on the inner display, which is closed, and Android drops that start ("Cannot launch … on default display", result
+     * 102); the call rang on, with Flip Calls off as well (car emulator, 2026-12-28 13:45:18 and 13:45:49). With that
+     * screen already open on the cover the start reaches it and the call is answered (13:53:00). The steering wheel's
+     * call key answers either way (13:44:58). Messengers' calls do not come to the car's screen as calls at all.
+     */
+    fun carRingScreen(phoneApp: Boolean, ringing: Boolean, car: Boolean, closed: Boolean?, innerLit: Boolean): Boolean =
+        phoneApp && ringing && car && closed == true && !innerLit
+
     /** A lease taken in start [bootThen] of the phone, running to [until] (elapsed time), still holds at [now] in start
      *  [bootNow]: elapsed time starts again at each start, so a lease from an earlier one has ended (see Prefs.test). */
     fun leaseLive(bootThen: Int, bootNow: Int, until: Long, now: Long): Boolean = bootThen == bootNow && now < until

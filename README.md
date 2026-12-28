@@ -43,6 +43,9 @@ text, so the messenger's language doesn't matter.
 - WhatsApp and Telegram don't tell Android about their calls, so a car or Bluetooth headphones never ring for them.
   While one is connected, Flip Calls shows their ringing calls there too, with Answer and Decline. Not yet tested in
   a real car.
+- In a car with Android Auto, with the phone closed, a regular call opens the Phone app's own call screen on the cover
+  instead of the caller card. Answer on the car's screen opens that screen, and on the closed phone Android won't open
+  it on the inner screen, so without it Answer in the car does nothing. Tested with Android Auto's car emulator.
 - Do Not Disturb is respected: a call it silences gets no card.
 - While the phone is open, Flip Calls shows nothing, and the messengers work as usual.
 - A half-open flip is ignored. Only a full open or close counts.
@@ -188,10 +191,12 @@ right button being pressed, and that there is never more than one call screen.
 
 ```sh
 ./gradlew :testcaller:assembleDebug && adb install -r testcaller/build/outputs/apk/debug/testcaller-debug.apk
-tools/flipcheck.sh <adb-serial>                 # phone closed: 64 scenarios on the cover screen (6 need it unlocked)
+tools/flipcheck.sh <adb-serial>                 # phone closed: 65 scenarios on the cover screen (6 need it unlocked)
 tools/flipcheck.sh <adb-serial>                 # phone open: 17 scenarios, nothing of ours may appear
 SHOTS=/tmp/shots tools/flipcheck.sh <serial>    # also saves screenshots
 tools/flipcheck-selftest.sh                     # checks the bench itself: no command used that is not defined
+tools/flipcheck-car.sh <adb-serial>             # in the car: Android Auto's car emulator presses Answer on its screen
+                                                # and the steering wheel's call key (setup at the top of the script)
 ```
 
 Test calls never vibrate. If adb is lost in the middle of a run, the test line and Flip Calls' test mode end by

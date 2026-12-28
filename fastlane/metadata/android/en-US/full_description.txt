@@ -11,6 +11,7 @@
 <li>On speaker, Bluetooth, a headset, USB audio, Android Auto or a video call? Closing the phone doesn't hang up.</li>
 <li>Answered on the cover screen? The call goes to the speaker, because the earpiece is inside the flip, or to the headphones, Bluetooth or car connected.</li>
 <li>In the car or with Bluetooth headphones? WhatsApp and Telegram calls ring there too, with Answer and Decline (not yet tested in a real car).</li>
+<li>In a car with Android Auto and the phone closed? Answer on the car's screen picks up a regular call: the Phone app's own call screen waits on the cover screen for it.</li>
 <li>Do Not Disturb is respected.</li>
 <li>Phone open? Flip Calls stays invisible and your messengers work as usual.</li>
 <li>A half-open or wobbling flip is ignored.</li>

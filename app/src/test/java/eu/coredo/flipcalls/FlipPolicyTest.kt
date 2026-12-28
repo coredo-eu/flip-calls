@@ -136,6 +136,18 @@ class FlipPolicyTest {
         assertEquals(false, FlipPolicy.emergencyByName(listOf(""), setOf("")))
     }
 
+    @Test fun carRingScreen() {   // car emulator 2026-12-28: the car's Answer works only with the app's screen on the cover
+        assertEquals(true, FlipPolicy.carRingScreen(phoneApp = true, ringing = true, car = true, closed = true, innerLit = false))
+        // no car, the phone open (or its inner screen lit), the closed state unknown: our card as ever
+        assertEquals(false, FlipPolicy.carRingScreen(phoneApp = true, ringing = true, car = false, closed = true, innerLit = false))
+        assertEquals(false, FlipPolicy.carRingScreen(phoneApp = true, ringing = true, car = true, closed = false, innerLit = false))
+        assertEquals(false, FlipPolicy.carRingScreen(phoneApp = true, ringing = true, car = true, closed = null, innerLit = false))
+        assertEquals(false, FlipPolicy.carRingScreen(phoneApp = true, ringing = true, car = true, closed = true, innerLit = true))
+        // a messenger's call (the car does not show it as a call), the call in progress
+        assertEquals(false, FlipPolicy.carRingScreen(phoneApp = false, ringing = true, car = true, closed = true, innerLit = false))
+        assertEquals(false, FlipPolicy.carRingScreen(phoneApp = true, ringing = false, car = true, closed = true, innerLit = false))
+    }
+
     @Test fun callWaitingOfThePhoneApp() {   // matrix И14, the dialer's notifications 12-24 00:17
         assertEquals(true, FlipPolicy.phoneCallWaiting(true, true, fullScreen = false, ongoing = true, channel = "phone_ongoing_call"))
         // a new call alone: incoming-call channel, full-screen intent — our card as ever
