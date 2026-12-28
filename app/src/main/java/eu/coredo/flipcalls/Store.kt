@@ -49,6 +49,14 @@ object Prefs {
     /** Which start of the phone this is: a lease from an earlier one has ended. */
     private fun boot(c: Context) = Settings.Global.getInt(c.contentResolver, Settings.Global.BOOT_COUNT, 0)
 
+    /** Apps whose call screen did not come up on the cover screen (Motorola lets only allowed apps there): the main
+     *  screen says to allow them. Cleared when one comes up there. */
+    fun coverRefused(c: Context): Set<String> = p(c).getStringSet("cover_refused", emptySet()) ?: emptySet()
+    fun setCoverRefused(c: Context, pkg: String, refused: Boolean) {
+        val now = coverRefused(c)
+        if ((pkg in now) != refused) p(c).edit().putStringSet("cover_refused", if (refused) now + pkg else now - pkg).apply()
+    }
+
     /** Last settled hinge angle: the sensor reports only on movement, so after a restart this is the best guess. */
     fun lastAngle(c: Context) = p(c).getFloat("last_angle", Float.NaN)
     fun setLastAngle(c: Context, a: Float) { if (p(c).getFloat("last_angle", Float.NaN) != a) p(c).edit().putFloat("last_angle", a).apply() }
@@ -80,7 +88,8 @@ class Dyn(private val f: (Context) -> String) : Txt() {
  * test bench (tools/flipcheck.sh) works whatever language the phone's owner picked for the app.
  */
 object EventLog {
-    private const val MAX = 80
+    // A few days of calls: a call in the car is looked at only later, from this log (12-28: 80 lines were not enough).
+    private const val MAX = 400
     private fun p(c: Context) = c.getSharedPreferences("flipcalls_log", Context.MODE_PRIVATE)
 
     fun add(c: Context, id: Int, vararg args: Any?) = add(c, Msg(id, *args))

@@ -340,6 +340,16 @@ class CallListener : NotificationListenerService(), SensorEventListener {
         if (watched(sbn.packageName)) safe { refresh() }
     }
 
+    /**
+     * `adb shell dumpsys activity service eu.coredo.flipcalls/.CallListener`: the state and the event log, for looking at
+     * a call afterwards (a call in the car, 12-28). Android lets only holders of DUMP (adb, the system) call this.
+     */
+    override fun dump(fd: java.io.FileDescriptor?, writer: java.io.PrintWriter, args: Array<out String>?) {
+        writer.println("Flip Calls ${packageManager.getPackageInfo(packageName, 0).versionName}: ${statusLine()}")
+        writer.println("not allowed on the cover screen: ${Prefs.coverRefused(this).joinToString().ifEmpty { "none seen" }}")
+        writer.println(EventLog.read(this))
+    }
+
     fun statusLine(): String {
         val c = call ?: return getString(R.string.now_no_call)
         return getString(R.string.now_call, appName(this, c.pkg), getString(phaseWord(c.phase)), fmt(angle))
@@ -625,10 +635,12 @@ class CallListener : NotificationListenerService(), SensorEventListener {
             if (now - bridgeGoneAt < GONE_GRACE_MS) { main.postDelayed({ refresh() }, GONE_GRACE_MS); return }
         }
         bridgeGoneAt = 0L
-        Bridge.end(this, when {
-            calls.any { it.key == w && it.phase == Phase.ONGOING } -> android.telecom.DisconnectCause.ANSWERED_ELSEWHERE
-            w in handled -> android.telecom.DisconnectCause.LOCAL
-            else -> android.telecom.DisconnectCause.MISSED
+        val app = Bridge.pkg
+        Bridge.end(this, when (FlipPolicy.bridgeEnd(calls.any { it.key == w && it.phase == Phase.ONGOING },
+            calls.any { it.pkg == app && it.phase == Phase.ONGOING }, w in handled)) {
+            FlipPolicy.BridgeEnd.ANSWERED -> android.telecom.DisconnectCause.ANSWERED_ELSEWHERE
+            FlipPolicy.BridgeEnd.LOCAL -> android.telecom.DisconnectCause.LOCAL
+            FlipPolicy.BridgeEnd.MISSED -> android.telecom.DisconnectCause.MISSED
         })
     }
     private var bridgeGoneAt = 0L
@@ -1043,7 +1055,7 @@ class CallListener : NotificationListenerService(), SensorEventListener {
         if (!openScreen(c, screen, onCover = cover)) {
             showing = null
             // Not opened: on the closed phone never pressed blind (Telegram would lose the call), say to open the phone.
-            if (cover) { openToAnswer += callId(c); giveBack(c, Msg(R.string.log_screen_not_on_cover)) } else then()
+            if (cover) { openToAnswer += callId(c); Prefs.setCoverRefused(this, c.pkg, true); giveBack(c, Msg(R.string.log_screen_not_on_cover)) } else then()
             return
         }
         if (!InFront.allowed(this)) {
@@ -1058,6 +1070,7 @@ class CallListener : NotificationListenerService(), SensorEventListener {
                 if (!valid()) { if (showing == c.key) showing = null; gone(); return }
                 val took = android.os.SystemClock.elapsedRealtime() - start
                 if (InFront.now(this@CallListener, c.pkg)) {
+                    if (cover) Prefs.setCoverRefused(this@CallListener, c.pkg, false)
                     EventLog.add(this@CallListener, R.string.log_screen_shown, appRef(c.pkg), took)
                     main.postDelayed({ finish() }, SHOWN_MARGIN_MS)
                 } else if (took < SHOW_WAIT_MS) main.postDelayed(this, SHOW_POLL_MS)
@@ -1065,7 +1078,7 @@ class CallListener : NotificationListenerService(), SensorEventListener {
                     if (showing == c.key) showing = null
                     // On the closed phone the app's screen did not come up on the cover (Motorola keeps apps that are
                     // not allowed there off it): our card comes back, saying that opening the phone answers.
-                    if (cover) { openToAnswer += callId(c); giveBack(c, Msg(R.string.log_screen_not_on_cover)) }
+                    if (cover) { openToAnswer += callId(c); Prefs.setCoverRefused(this@CallListener, c.pkg, true); giveBack(c, Msg(R.string.log_screen_not_on_cover)) }
                     else giveBack(c, Msg(R.string.log_screen_not_shown))
                 }
             }

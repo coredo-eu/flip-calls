@@ -160,6 +160,7 @@
     <string name="desc_battery">In battery saver Android cuts the internet of apps with restricted battery use, and their calls may not reach the phone. Allow these messengers unrestricted battery use (app info → battery).</string>
     <string name="battery_unrestricted">Unrestricted</string>
     <string name="battery_restricted">Optimized or restricted</string>
+    <string name="cover_not_allowed">Its call screen could not come up on the cover screen, so Answer there did not work. Allow %1$s on the external display in the phone\'s settings.</string>
     <string name="card_swipe_hint">Swipe up</string>
     <string name="card_kind_time" translatable="false">%1$s · %2$s</string>
     <string name="log_moved_to">%1$s: flip closed — the call stayed on the earpiece, moved it to: %2$s</string>

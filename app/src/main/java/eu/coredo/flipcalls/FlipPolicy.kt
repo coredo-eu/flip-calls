@@ -14,6 +14,7 @@ import eu.coredo.flipcalls.CallModel.Phase
 object FlipPolicy {
     enum class Lid { OPEN, CLOSED }
     enum class Act { NONE, ANSWER, DECLINE, HANG_UP, KEPT }
+    enum class BridgeEnd { ANSWERED, LOCAL, MISSED }
 
     /** What the flip has done during the current call (and its current phase). */
     data class Seen(val open: Boolean = false, val closed: Boolean = false)
@@ -87,6 +88,17 @@ object FlipPolicy {
     /** A lease taken in start [bootThen] of the phone, running to [until] (elapsed time), still holds at [now] in start
      *  [bootNow]: elapsed time starts again at each start, so a lease from an earlier one has ended (see Prefs.test). */
     fun leaseLive(bootThen: Int, bootNow: Int, until: Long, now: Long): Boolean = bootThen == bootNow && now < until
+
+    /**
+     * How the call shown to the car ends once its messenger call stops ringing: answered if that app's call is now on —
+     * under its key, or under a new one (Telegram posts the answered call anew: 12-28 11:34:17 it went as "missed" in the
+     * car though it was answered on the phone); ours if Flip Calls acted on it; else missed.
+     */
+    fun bridgeEnd(ongoingSameKey: Boolean, ongoingSameApp: Boolean, handled: Boolean): BridgeEnd = when {
+        ongoingSameKey || ongoingSameApp -> BridgeEnd.ANSWERED
+        handled -> BridgeEnd.LOCAL
+        else -> BridgeEnd.MISSED
+    }
 
     /** A key that stopped ringing at [endedAt] rings again at [now]: a next call on it, not a blink of the last one. */
     fun nextCallOnKey(endedAt: Long, now: Long, blinkMs: Long): Boolean = now - endedAt > blinkMs

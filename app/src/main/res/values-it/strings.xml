@@ -159,6 +159,7 @@
     <string name="desc_battery">Con il risparmio energetico Android toglie internet alle app con batteria limitata e le loro chiamate possono non arrivare. Consenti a queste app un uso della batteria senza limitazioni (info app → batteria).</string>
     <string name="battery_unrestricted">Senza limitazioni</string>
     <string name="battery_restricted">Ottimizzata o limitata</string>
+    <string name="cover_not_allowed">La sua schermata di chiamata non è potuta comparire sul display esterno, quindi Rispondi lì non ha funzionato. Consenti %1$s sul display esterno nelle impostazioni del telefono.</string>
     <string name="card_swipe_hint">Scorri verso l\'alto</string>
     <string name="log_moved_to">%1$s: flip chiuso — la chiamata è rimasta nell\'auricolare interno, spostata su: %2$s</string>
     <string name="sw_car">Chiamate in auto e nelle cuffie</string>

@@ -159,6 +159,7 @@
     <string name="desc_battery">Při spořiči baterie Android odpojí internet aplikacím s omezenou baterií a jejich hovory nemusí dorazit. Povolte těmto messengerům neomezené využití baterie (informace o aplikaci → baterie).</string>
     <string name="battery_unrestricted">Neomezeno</string>
     <string name="battery_restricted">Optimalizováno nebo omezeno</string>
+    <string name="cover_not_allowed">Jeho okno hovoru se nemohlo zobrazit na vnějším displeji, a tak tam přijetí nefungovalo. Povolte %1$s vnější displej v nastavení telefonu.</string>
     <string name="card_swipe_hint">Přejeďte nahoru</string>
     <string name="log_moved_to">%1$s: zavřeno — hovor zůstal ve sluchátku uvnitř, přepojen na: %2$s</string>
     <string name="sw_car">Hovory v autě a ve sluchátkách</string>

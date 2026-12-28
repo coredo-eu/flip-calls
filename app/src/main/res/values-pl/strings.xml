@@ -159,6 +159,7 @@
     <string name="desc_battery">W trybie oszczędzania baterii Android odcina internet aplikacjom z ograniczonym użyciem baterii i ich połączenia mogą nie dotrzeć. Zezwól tym komunikatorom na nieograniczone użycie baterii (informacje o aplikacji → bateria).</string>
     <string name="battery_unrestricted">Bez ograniczeń</string>
     <string name="battery_restricted">Zoptymalizowane lub ograniczone</string>
+    <string name="cover_not_allowed">Jego ekran połączenia nie mógł się pojawić na ekranie zewnętrznym, więc Odbierz tam nie zadziałało. Zezwól %1$s na ekran zewnętrzny w ustawieniach telefonu.</string>
     <string name="card_swipe_hint">Przesuń w górę</string>
     <string name="log_moved_to">%1$s: klapka zamknięta — rozmowa została w słuchawce w środku, przełączono na: %2$s</string>
     <string name="sw_car">Połączenia w samochodzie i słuchawkach</string>

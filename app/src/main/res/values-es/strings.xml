@@ -159,6 +159,7 @@
     <string name="desc_battery">Con el ahorro de batería, Android corta internet a las apps con uso de batería restringido y sus llamadas pueden no llegar. Permite a estos mensajeros un uso de batería sin restricciones (información de la app → batería).</string>
     <string name="battery_unrestricted">Sin restricciones</string>
     <string name="battery_restricted">Optimizada o restringida</string>
+    <string name="cover_not_allowed">Su pantalla de llamada no pudo aparecer en la pantalla externa, así que Contestar no funcionó allí. Permite %1$s en la pantalla externa en los ajustes del teléfono.</string>
     <string name="card_swipe_hint">Desliza hacia arriba</string>
     <string name="log_moved_to">%1$s: tapa cerrada — la llamada siguió en el auricular interior, pasada a: %2$s</string>
     <string name="sw_car">Llamadas en el coche y los auriculares</string>

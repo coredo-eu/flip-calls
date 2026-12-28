@@ -159,6 +159,7 @@
     <string name="desc_battery">Im Energiesparmodus kappt Android Apps mit eingeschränkter Akkunutzung das Internet, und ihre Anrufe kommen womöglich nicht an. Erlaube diesen Messengern uneingeschränkte Akkunutzung (App-Info → Akku).</string>
     <string name="battery_unrestricted">Uneingeschränkt</string>
     <string name="battery_restricted">Optimiert oder eingeschränkt</string>
+    <string name="cover_not_allowed">Sein Anrufbildschirm konnte nicht auf dem Außendisplay erscheinen, daher ging Annehmen dort nicht. Erlauben Sie %1$s das Außendisplay in den Einstellungen des Telefons.</string>
     <string name="card_swipe_hint">Nach oben wischen</string>
     <string name="log_moved_to">%1$s: zugeklappt — der Anruf blieb in der Hörmuschel innen, umgeleitet auf: %2$s</string>
     <string name="sw_car">Anrufe im Auto und auf Kopfhörern</string>

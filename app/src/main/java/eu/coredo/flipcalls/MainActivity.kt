@@ -185,6 +185,7 @@ class MainActivity : Activity() {
     private fun renderBattery() {
         val pm = getSystemService(PowerManager::class.java)
         val apps = CallListener.MESSENGERS.filter { installed(it) }
+        val refused = Prefs.coverRefused(this)
         batteryGroup.removeAllViews()
         apps.forEachIndexed { i, pkg ->
             val free = try { pm.isIgnoringBatteryOptimizations(pkg) } catch (_: Exception) { true }
@@ -194,8 +195,16 @@ class MainActivity : Activity() {
                 gravity = Gravity.CENTER_VERTICAL; setPadding(dp(18), dp(14), dp(18), dp(14))
                 try { addView(ImageView(this@MainActivity).apply { setImageDrawable(packageManager.getApplicationIcon(pkg)) },
                     LinearLayout.LayoutParams(dp(28), dp(28)).apply { marginEnd = dp(12) }) } catch (_: Exception) {}
-                addView(TextView(this@MainActivity).apply { text = CallListener.appName(this@MainActivity, pkg); textSize = 16f; setTextColor(text1) },
-                    LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                addView(LinearLayout(this@MainActivity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    addView(TextView(this@MainActivity).apply { text = CallListener.appName(this@MainActivity, pkg); textSize = 16f; setTextColor(text1) })
+                    // Its Answer opens its call screen, which Motorola let on the cover only for allowed apps: say so
+                    // (Signal and Viber on a razr 50 ultra, 12-25: the caller card worked for Telegram only).
+                    if (pkg in refused) addView(TextView(this@MainActivity).apply {
+                        text = getString(R.string.cover_not_allowed, CallListener.appName(this@MainActivity, pkg))
+                        textSize = 13f; setTextColor(amber); setPadding(0, dp(2), dp(8), 0)
+                    })
+                }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                 addView(TextView(this@MainActivity).apply {
                     text = getString(if (free) R.string.battery_unrestricted else R.string.battery_restricted)
                     textSize = 14f; setTextColor(if (free) green else amber); setTypeface(typeface, if (free) Typeface.NORMAL else Typeface.BOLD)

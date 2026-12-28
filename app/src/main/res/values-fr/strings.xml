@@ -159,6 +159,7 @@
     <string name="desc_battery">En économiseur de batterie, Android coupe Internet aux applis dont la batterie est restreinte, et leurs appels peuvent ne pas arriver. Autorisez à ces messageries une utilisation sans restriction de la batterie (infos sur l\'appli → batterie).</string>
     <string name="battery_unrestricted">Sans restriction</string>
     <string name="battery_restricted">Optimisée ou restreinte</string>
+    <string name="cover_not_allowed">Son écran d\'appel n\'a pas pu s\'afficher sur l\'écran externe, donc Répondre n\'a pas marché. Autorisez %1$s sur l\'écran externe dans les paramètres du téléphone.</string>
     <string name="card_swipe_hint">Balayez vers le haut</string>
     <string name="log_moved_to">%1$s&#160;: clapet fermé — l\'appel est resté dans l\'écouteur intérieur, basculé vers&#160;: %2$s</string>
     <string name="sw_car">Appels en voiture et dans le casque</string>

@@ -112,6 +112,13 @@ class FlipPolicyTest {
         assertEquals(false, FlipPolicy.nextCallOnKey(endedAt = 1_000, now = 4_000, blinkMs = 3_000))
     }
 
+    @Test fun carCallEnd() {   // 12-28 11:34:17: Telegram answered on the phone, its call under a new key
+        assertEquals(FlipPolicy.BridgeEnd.ANSWERED, FlipPolicy.bridgeEnd(ongoingSameKey = false, ongoingSameApp = true, handled = false))
+        assertEquals(FlipPolicy.BridgeEnd.ANSWERED, FlipPolicy.bridgeEnd(ongoingSameKey = true, ongoingSameApp = true, handled = true))
+        assertEquals(FlipPolicy.BridgeEnd.LOCAL, FlipPolicy.bridgeEnd(ongoingSameKey = false, ongoingSameApp = false, handled = true))
+        assertEquals(FlipPolicy.BridgeEnd.MISSED, FlipPolicy.bridgeEnd(ongoingSameKey = false, ongoingSameApp = false, handled = false))
+    }
+
     @Test fun testModeLease() {   // 12-24 16:14 adb lost mid-run: test mode must end by itself
         assertEquals(true, FlipPolicy.leaseLive(bootThen = 7, bootNow = 7, until = 900_000, now = 899_999))
         assertEquals(false, FlipPolicy.leaseLive(bootThen = 7, bootNow = 7, until = 900_000, now = 900_000))   // ran out
