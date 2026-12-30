@@ -57,6 +57,8 @@ class CardActivity : Activity() {
     companion object {
         private var open: WeakReference<CardActivity>? = null
         fun closeAll() { open?.get()?.let { a -> a.runOnUiThread { a.finish() } } }
+        /** Whether the card screen is the one on top of its display now. */
+        fun onTop(): Boolean = open?.get()?.let { it.resumed && !it.isFinishing } == true
         // A photo fills the screen only when it is really big (a "poster"); contact photos are usually 96–720 px,
         // and stretched or blurred they look cheap — Apple and Google show those as a round avatar instead.
         private const val POSTER_PX = 900
@@ -141,12 +143,25 @@ class CardActivity : Activity() {
 
     override fun onEnterAnimationComplete() {
         super.onEnterAnimationComplete()
+        seen("enter")
         pending?.invoke()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) window.decorView.postDelayed(fallback, 120)
+        if (hasFocus) { seen("focus"); window.decorView.postDelayed(fallback, 120) }
+    }
+
+    /**
+     * Whether the system has shown this window: its entrance ran, or it took the input focus. Started as the cover turns
+     * on (closed again from half-open while it rings, 12-29 23:20, 3 times in 4), the window manager may draw it and
+     * never show it ("Surface: shown=false mDrawState=READY_TO_SHOW", focus on the inner display's app): the cover shows
+     * what lies under the card until it next goes dark and on again. Then the card is started anew ([notShown]).
+     */
+    private var shownBy: String? = null
+    private fun seen(how: String) { if (shownBy == null) shownBy = how }
+    private val notShown = Runnable {
+        if (resumed && !isFinishing && shownBy == null) CallListener.instance?.cardNotShown(this)
     }
 
     /** One movement in: the background, then the caller, the buttons and the app's name rise in, slightly staggered. */
@@ -174,25 +189,46 @@ class CardActivity : Activity() {
         val info = CallerCard.current ?: run { finish(); return }
         if (info !== shownInfo) show(info)
         resumed = true
-        CallerCard.screenShown = true
+        up(info)
         timer?.removeCallbacks(tick); tick.run()
         if (pending != null) window.decorView.postDelayed(fallback, 900)   // never left invisible
+        window.decorView.removeCallbacks(notShown)
+        if (shownBy == null) window.decorView.postDelayed(notShown, Decide.SHOWN_CHECK_MS)
     }
 
     override fun onPause() {
         resumed = false
+        window.decorView.removeCallbacks(notShown)
         timer?.removeCallbacks(tick)
         super.onPause()
+        lostTop()
+    }
+
+    // Also when another window came before this one was ever resumed: then there is no pause.
+    override fun onStop() {
+        super.onStop()
+        lostTop()
+    }
+
+    /** Not on top any more, and not on our own way out: the listener looks whether another app's window is over the card. */
+    private fun lostTop() {
+        if (!isFinishing && !isChangingConfigurations && shownInfo?.demo == false) CallListener.instance?.cardCovered()
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         val info = CallerCard.current ?: run { finish(); return }
         if (info !== shownInfo) show(info)
-        if (resumed) CallerCard.screenShown = true   // a resumed screen gets no onResume for a new call (audit #6)
+        if (resumed) up(info)   // a resumed screen gets no onResume for a new call (audit #6)
     }
 
     private var resumed = false
+
+    /** The card is on screen: said once per start of it ([CallerCard.show] starts anew). */
+    private fun up(info: CallerCard.Info) {
+        if (!CallerCard.screenShown) Audit.add(this, "card_up", "key" to AuditKey(info.key), "display" to display?.displayId)
+        CallerCard.screenShown = true
+    }
 
     override fun onDestroy() {
         anims.forEach { it.cancel() }
@@ -208,7 +244,11 @@ class CardActivity : Activity() {
         val l = CallListener.instance
         // The listener hides the card first and may show it again at once, saying to open the phone: not hidden here
         // after it (review 2026-12-23: it went for half a second). A null key would mean "any call".
-        if (!demo && key != null && l != null) l.fromCard(key, answer) else CallerCard.hide(this)
+        if (!demo && key != null && l != null) l.fromCard(key, answer) else {
+            Audit.add(this, "card", "key" to AuditKey(key), "action" to "hide",
+                "reason" to if (demo) "demo_button" else "button_no_service", "display" to display?.displayId)
+            CallerCard.hide(this)
+        }
         finish()
     }
 
@@ -216,7 +256,7 @@ class CardActivity : Activity() {
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         val info = shownInfo
         if ((keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) && info != null) {
-            if (!info.demo) Ringer.silence(this, CallListener.appRef(info.pkg))
+            if (!info.demo) Ringer.silence(this, CallListener.appRef(info.pkg), info.key)
             return true
         }
         return super.onKeyDown(keyCode, event)
@@ -407,15 +447,21 @@ class CardActivity : Activity() {
         if (timer != null) { timer?.removeCallbacks(tick); tick.run() }
         val side = info.photo?.let { minOf(it.width, it.height) }
         val newPhoto = side != root.photoSide && !root.poster
+        // Initials follow the name: the name may come a moment after the call (matrix А15; 12-29 21:3x, bench: the name
+        // changed in place and the initials of the first one stayed).
+        val renamed = info.photo == null && !root.poster && nameView?.text?.toString() != info.name
         // The caller block dips out and back in with the new name or photo; the rest of the screen stays still.
         root.caller.animate().cancel()
         root.caller.animate().alpha(0f).setDuration(120).setInterpolator(ease).withEndAction {
             nameView?.text = info.name
             noteView?.apply { text = info.note; visibility = if (info.note == null) View.GONE else View.VISIBLE }
+            if (newPhoto || renamed) {
+                val accent = CallerCard.color(info.pkg)
+                avatarHolder?.let { h -> h.removeAllViews(); fillAvatar(h, info, accent); h.getChildAt(0)?.let { pulse(it, beat) } }
+            }
             if (newPhoto) {
                 root.photoSide = side
                 val accent = CallerCard.color(info.pkg)
-                avatarHolder?.let { h -> h.removeAllViews(); fillAvatar(h, info, accent); h.getChildAt(0)?.let { pulse(it, beat) } }
                 val old = root.background
                 val now = backgroundFor(info.photo, accent)
                 root.background = if (old == null) now else TransitionDrawable(arrayOf<android.graphics.drawable.Drawable>(old, now))

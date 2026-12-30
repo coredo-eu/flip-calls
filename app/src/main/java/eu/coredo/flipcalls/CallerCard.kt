@@ -252,7 +252,8 @@ object CallerCard {
 
     // ---- show / hide --------------------------------------------------------------------------------------------
 
-    fun show(ctx: Context, info: Info) {
+    /** Shows the card; null, or why its screen could not even be started (whether it came up: [CardActivity]). */
+    fun show(ctx: Context, info: Info): String? {
         if (current != null && current?.cover != info.cover) CardActivity.closeAll()   // moving to the other display
         current = info
         screenShown = false
@@ -262,14 +263,15 @@ object CallerCard {
         if (!info.screen) {   // open phone: a regular call notification standing in for the app's hidden one
             post(ctx, nm, info, CHANNEL_ALERT)
             CardActivity.closeAll()
-            return
+            return null
         }
         post(ctx, nm, info, CHANNEL_QUIET)
-        openScreen(ctx)
+        val failed = openScreen(ctx)
         // Backup: if the full-screen screen did not appear, pop the card up as a heads-up notification.
         main.postDelayed({
             if (current === info && !screenShown) post(ctx, nm, info, CHANNEL_ALERT)
         }, BACKUP_AFTER_MS)
+        return failed
     }
 
     private fun post(ctx: Context, nm: NotificationManager, info: Info, channel: String) {
@@ -289,18 +291,23 @@ object CallerCard {
      * A button of our notification was tapped: it never answers or declines by itself — one touch in a pocket must not
      * (matrix А6) — but brings our screen back, where a swipe does it.
      */
-    fun reopen(ctx: Context) { if (current != null) openScreen(ctx) }
+    fun reopen(ctx: Context) {
+        val info = current ?: return
+        val failed = openScreen(ctx)
+        Audit.add(ctx, "card", "key" to AuditKey(info.key), "action" to "show", "reason" to "reopen",
+            "display" to displayId(ctx, info), "result" to (failed?.let { "failed:$it" } ?: "started"))
+    }
+
+    /** The screen of the card up now, on top of its display again (another window came over it); null, or why not. */
+    fun raise(ctx: Context): String? = openScreen(ctx)
 
     /**
      * Starts the incoming-call screen on the cover display. Chosen by what it is (the built-in display that is not the
      * main one), not by whether it is lit yet: on a sleeping closed phone the messenger's wake-up races with us.
      */
-    private fun openScreen(ctx: Context) {
-        try {
-            val dm = ctx.getSystemService(DisplayManager::class.java)
-            val target = if (current?.cover == false) dm.getDisplay(Display.DEFAULT_DISPLAY)
-                else dm.displays.filter { it.displayId != Display.DEFAULT_DISPLAY && it.flags and Display.FLAG_PRESENTATION == 0 }
-                    .minByOrNull { if (it.state != Display.STATE_OFF) 0 else 1 }
+    private fun openScreen(ctx: Context): String? {
+        return try {
+            val target = target(ctx, current?.cover != false)
             // Our own entrance animation runs inside; the window itself just fades in (no system slide or zoom).
             val opts = ActivityOptions.makeCustomAnimation(ctx, R.anim.card_in, 0).apply {
                 target?.let { launchDisplayId = it.displayId }
@@ -311,10 +318,38 @@ object CallerCard {
             ctx.startActivity(Intent(ctx, CardActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NO_USER_ACTION),
                 opts.toBundle())
+            null
         } catch (e: Exception) {
             EventLog.add(ctx, R.string.log_screen_failed, e.javaClass.simpleName)
+            e.javaClass.simpleName
         }
     }
+
+    /** DisplayManager.DISPLAY_CATEGORY_BUILT_IN_DISPLAYS (Android 16 QPR2; older ones list nothing under it). */
+    private const val BUILT_IN_DISPLAYS = "android.hardware.display.category.BUILT_IN_DISPLAYS"
+
+    /** The phone's displays as [Decide] sees them. Built in: as Android says, or all of them where it does not. */
+    private fun screens(dm: DisplayManager): List<Decide.Screen> {
+        val builtIn = dm.getDisplays(BUILT_IN_DISPLAYS).map { it.displayId }.toSet()
+        val told = builtIn.any { it != Display.DEFAULT_DISPLAY }
+        return dm.displays.map { Decide.Screen(it.displayId, it.state, it.flags and Display.FLAG_PRIVATE != 0,
+            builtIn = !told || it.displayId in builtIn) }
+    }
+
+    /** The cover display ([Decide.coverDisplay]): where the card and the apps' call screens go, and whose light counts. */
+    fun cover(ctx: Context): Display? {
+        val dm = ctx.getSystemService(DisplayManager::class.java) ?: return null
+        return Decide.coverDisplay(screens(dm))?.let(dm::getDisplay)
+    }
+
+    private fun target(ctx: Context, cover: Boolean): Display? {
+        val dm = ctx.getSystemService(DisplayManager::class.java)
+        return Decide.cardDisplay(cover, screens(dm))?.let(dm::getDisplay)
+    }
+
+    /** The display the card of [info] is started on, for the audit. */
+    fun displayId(ctx: Context, info: Info): Int? =
+        try { target(ctx, info.cover)?.displayId } catch (_: Exception) { null }
 
     private fun channels(ctx: Context, nm: NotificationManager) {
         if (nm.getNotificationChannel(CHANNEL_ALERT) == null) nm.createNotificationChannel(

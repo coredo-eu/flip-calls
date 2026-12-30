@@ -58,6 +58,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         actionBar?.hide()   // the header below carries the name
+        OldPhoneAccount.remove(this)   // also where notification access is off, so the listener never starts
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(header())
         statusCard = card().also { root.addView(it, margins(top = 20)) }
@@ -72,7 +73,6 @@ class MainActivity : Activity() {
         root.addView(group(
             toggleRow(R.string.sw_card, R.string.desc_card, Prefs.CARD),
             toggleRow(R.string.sw_speaker_when_closed, R.string.desc_speaker, Prefs.SPEAKER_WHEN_CLOSED),
-            toggleRow(R.string.sw_car, R.string.desc_car, Prefs.CAR),
         ))
         root.addView(primaryButton(getString(R.string.btn_demo)) { demo() }, margins(top = 16))
 

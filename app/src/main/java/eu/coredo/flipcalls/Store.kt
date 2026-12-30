@@ -16,7 +16,6 @@ object Prefs {
     const val CARD = "caller_card"                  // closed flip: own lock-screen card with the caller's name
     const val KEEP_ON_SPEAKER = "keep_on_speaker"   // Motorola rule: closing does not end a call on speaker/Bluetooth/headset
     const val SPEAKER_WHEN_CLOSED = "speaker_when_closed"   // answered on the closed flip: put the call on the speaker
-    const val CAR = "show_in_car"   // messengers' ringing calls also in Android's call service, for the car and headsets
 
     private fun p(c: Context) = c.getSharedPreferences("flipcalls", Context.MODE_PRIVATE)
     fun get(c: Context, key: String) = p(c).getBoolean(key, true)
@@ -56,6 +55,10 @@ object Prefs {
         val now = coverRefused(c)
         if ((pkg in now) != refused) p(c).edit().putStringSet("cover_refused", if (refused) now + pkg else now - pkg).apply()
     }
+
+    /** The phone account older versions registered is gone (see [OldPhoneAccount]). */
+    fun oldAccountRemoved(c: Context) = p(c).getBoolean("old_account_removed", false)
+    fun setOldAccountRemoved(c: Context) = p(c).edit().putBoolean("old_account_removed", true).apply()
 
     /** Last settled hinge angle: the sensor reports only on movement, so after a restart this is the best guess. */
     fun lastAngle(c: Context) = p(c).getFloat("last_angle", Float.NaN)

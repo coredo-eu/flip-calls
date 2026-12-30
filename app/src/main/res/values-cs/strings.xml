@@ -162,14 +162,6 @@
     <string name="cover_not_allowed">Jeho okno hovoru se nemohlo zobrazit na vnějším displeji, a tak tam přijetí nefungovalo. Povolte %1$s vnější displej v nastavení telefonu.</string>
     <string name="card_swipe_hint">Přejeďte nahoru</string>
     <string name="log_moved_to">%1$s: zavřeno — hovor zůstal ve sluchátku uvnitř, přepojen na: %2$s</string>
-    <string name="sw_car">Hovory v autě a ve sluchátkách</string>
-    <string name="desc_car">WhatsApp a Telegram Androidu o svých hovorech neříkají, proto na ně auto ani Bluetooth sluchátka nezvoní. Když jsou připojené, příchozí hovor se ukáže i tam, s tlačítky Přijmout a Odmítnout. Na zavřeném telefonu v autě s Android Auto se u běžného hovoru otevře na vnější obrazovce obrazovka hovoru aplikace Telefon: bez ní Přijmout na obrazovce auta nic neudělá.</string>
-    <string name="log_bridge_ringing">%1$s: zobrazeno v autě / sluchátkách</string>
-    <string name="log_bridge_ended">%1$s: už není zobrazeno v autě / sluchátkách</string>
-    <string name="log_bridge_answer">%1$s: přijato z auta / sluchátek</string>
-    <string name="log_bridge_decline">%1$s: odmítnuto z auta / sluchátek</string>
-    <string name="log_bridge_refused">%1$s: Android teď hovor pro auto nepřijímá</string>
-    <string name="log_bridge_failed">%1$s: hovor se v autě nepodařilo zobrazit (%2$s)</string>
     <string name="log_audio_hold_failed">Nepodařilo se převzít zvuk hovoru: %1$s</string>
     <string name="log_audio_released">Zvuk hovoru opět řídí messenger</string>
     <string name="log_ring_silenced">%1$s: vyzvánění ztlumeno tlačítkem na kartě (vibrace, dokud zvoní)</string>
@@ -177,6 +169,7 @@
     <string name="log_came_while_moving">%1$s: hovor přišel během pohybu víka — tímto pohybem se nepřijímá ani neodmítá</string>
     <string name="log_emergency_kept">%1$s: tísňové volání — Flip Calls ho nikdy neukončí</string>
     <string name="log_speaker_phone_app">%1$s: běžný hovor — o reproduktoru rozhoduje aplikace Telefon</string>
+    <string name="log_no_ongoing_calls">Hlasitý odposlech u hovorů, které vede telefonní služba Androidu, je vypnutý: oprávnění MANAGE_ONGOING_CALLS není povoleno. Povolit: %1$s</string>
     <string name="log_opened_call_screen_cover">%1$s: hovor na zavřeném telefonu — otevřena jeho obrazovka hovoru na vnější obrazovce</string>
     <string name="log_car_ring_screen">%1$s: zvoní v autě na zavřeném telefonu — otevřena jeho obrazovka hovoru na vnější obrazovce, aby fungovalo Přijmout v autě</string>
     <string name="log_audio_retaken">%1$s: messenger si vzal zvuk hovoru zpět — převzato znovu</string>

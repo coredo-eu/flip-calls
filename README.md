@@ -40,16 +40,17 @@ text, so the messenger's language doesn't matter.
   or in a video call.
 - If you answer on the cover screen, the call goes to the speaker, because the earpiece is inside the flip. With
   headphones, Bluetooth or a car connected, it goes there instead.
-- WhatsApp and Telegram don't tell Android about their calls, so a car or Bluetooth headphones never ring for them.
-  While one is connected, Flip Calls shows their ringing calls there too, with Answer and Decline. Not yet tested in
-  a real car.
+- WhatsApp and Telegram don't tell Android about their calls, so a car or Bluetooth headphones don't ring for them,
+  and Flip Calls does not show these calls to them. Doing that means putting a call of its own into Android's call
+  service, and a regular call that comes at the same time would then ring silently (seen on the test phone with an
+  earlier version).
 - In a car with Android Auto, with the phone closed, a regular call opens the Phone app's own call screen on the cover
   instead of the caller card. Answer on the car's screen opens that screen, and on the closed phone Android won't open
   it on the inner screen, so without it Answer in the car does nothing. Tested with Android Auto's car emulator.
 - Do Not Disturb is respected: a call it silences gets no card.
 - While the phone is open, Flip Calls shows nothing, and the messengers work as usual.
 - A half-open flip is ignored. Only a full open or close counts.
-- Answering, hanging up, the caller card, the speaker and calls in the car each have their own switch in the app.
+- Answering, hanging up, the caller card and the speaker each have their own switch in the app.
 
 ## Install
 
@@ -80,8 +81,8 @@ Flip Calls has no internet permission, so nothing can leave the phone. No ads, n
 | Usage access | On a locked phone, Telegram can take a call only once its own call screen is up. Flip Calls checks for that screen before it presses Answer; otherwise Android 17 doesn't give Telegram the microphone and the call is lost. |
 | Answer calls | Lets the Answer button on the card pick up a regular phone call. Messenger calls don't need it. |
 | Contacts (optional) | The caller's photo from your contacts: the contact the call points to, or one with the same name and an account of that messenger when the messenger sends no photo. |
-| Manage own calls (no prompt) | Lets a ringing WhatsApp or Telegram call show in the car or Bluetooth headphones, through Android's call service. |
 | Change audio settings (no prompt) | Puts a call answered on the cover screen on the speaker. |
+| Manage ongoing calls (optional, adb only) | Signal can run its calls through Android's call service. Then only that service can put the call on the speaker, and Flip Calls asks it to while the phone is closed. It also learns at once that a ringing call ended, so the card goes away without delay. Android offers no switch for it: `adb shell appops set --uid eu.coredo.flipcalls MANAGE_ONGOING_CALLS allow` (undo: `default`). With it, Android binds Flip Calls during every call, regular calls included; Flip Calls only counts those and never acts on them. |
 | Keep the screen on (no prompt) | On the closed, unlocked phone, while a call rings in the app's own pop-up instead of the caller card, keeps the cover screen on until the call stops ringing. |
 
 The app keeps a short log on the phone: which app called, the flip angle and which button was pressed. It never
@@ -168,7 +169,6 @@ from [Releases](../../releases/latest) or Obtainium.
   buttons work without unlocking. After Answer, the messenger's own call screen is put on the cover.
 - `CallAudio` keeps a call answered on the closed phone audible: the speaker, or the headphones, Bluetooth or car
   connected.
-- `Bridge` shows a ringing WhatsApp or Telegram call to a car or Bluetooth headphones as a self-managed call.
 - `LockscreenCalls` keeps incoming-call channels off the lock screen while the flip is closed.
 
 ### Build
@@ -183,20 +183,28 @@ APK on every push to `main` from the repository secrets `FLIP_KEYSTORE_B64` and 
 
 ### On-device test bench
 
-`tools/flipcheck.sh` runs the real code path end to end on a phone. A small companion app, `testcaller` ("Test
-messenger"), posts real call notifications in the style of each messenger, and has a test call line that rings
-through the real Phone app (from fictional +1 555-555-01xx numbers, and from 112 for the emergency rule; nothing is
-dialled). The flip is simulated through a test hook that only adb can reach. The bench then checks the log for the
-right button being pressed, and that there is never more than one call screen.
+`tools/bench` runs the real code path end to end on a phone: 112 scenarios, each tied to a row of the behaviour
+matrix. A small companion app, `testcaller` ("Test messenger"), posts real call notifications in the style of each
+messenger. It also has a test call line that rings through the real Phone app, from fictional +1 555-555-01xx numbers
+(nothing is dialled). The flip is moved through a test hook that only adb can reach. The hook changes Android's own
+device state, so the screens really switch, light and sleep as they do by hand.
+
+Each scenario judges what a person would see and hear, not only the app's log:
+- which window is on top of which screen, from the window manager;
+- the cover screenshot, read by macOS text recognition;
+- the audio route, sampled on the phone every 100 ms;
+- Telecom's calls;
+- whether Do Not Disturb held the notification back;
+- the vibrator's record.
+
+A run stops by itself if a test call vibrates, if the phone is opened by hand or if a real call comes in.
 
 ```sh
 ./gradlew :testcaller:assembleDebug && adb install -r testcaller/build/outputs/apk/debug/testcaller-debug.apk
-tools/flipcheck.sh <adb-serial>                 # phone closed: 65 scenarios on the cover screen (6 need it unlocked)
-tools/flipcheck.sh <adb-serial>                 # phone open: 17 scenarios, nothing of ours may appear
-SHOTS=/tmp/shots tools/flipcheck.sh <serial>    # also saves screenshots
-tools/flipcheck-selftest.sh                     # checks the bench itself: no command used that is not defined
-tools/flipcheck-car.sh <adb-serial>             # in the car: Android Auto's car emulator presses Answer on its screen
-                                                # and the steering wheel's call key (setup at the top of the script)
+python3 -I tools/bench/run.py <adb-serial>              # phone closed and locked: all scenarios
+python3 -I tools/bench/run.py <adb-serial> А12 Г2       # only these matrix rows (or scenario names)
+python3 -I tools/bench/run.py <adb-serial> --car        # also in the car: Android Auto's car emulator on this computer
+python3 -I tools/bench/run.py --list                    # every scenario and its matrix rows
 ```
 
 Test calls never vibrate. If adb is lost in the middle of a run, the test line and Flip Calls' test mode end by

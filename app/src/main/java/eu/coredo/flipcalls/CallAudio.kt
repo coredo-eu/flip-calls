@@ -26,6 +26,21 @@ import android.os.Looper
  * its own choice (the earpiece at the ear) comes back. If Flip Calls dies meanwhile, Android drops its mode and its
  * stream with the process.
  *
+ * A messenger sets its mode again as the call connects, on a reconnect or with a route change, and leads again; having
+ * asked for no device, it leaves the call on the earpiece (О21, 2026-12-29: connected 0.2 s after the speaker was on).
+ * So the lead is taken back at every change of mode or device that Android reports ([judge], [retake]). AOSP
+ * android-17.0.0_r1:
+ *  - AudioService.setMode renews the requester's time at every call, the same mode too (SetModeDeathHandler.setMode);
+ *    getAudioModeOwnerHandler: a privileged requester first, else the most recent active one;
+ *  - RouteSelectionStack.topClient: the leader's own request, and none at all if the leader made none — then
+ *    AudioDeviceBroker.updateCommunicationRoute applies the default, the earpiece;
+ *  - AudioDeviceBroker.dispatchCommunicationDevice and AudioService.onUpdateAudioMode (MSG_DISPATCH_AUDIO_MODE) tell
+ *    of the change. Setting the mode while already leading changes nothing and tells nothing: no loop of its own. It
+ *    does replace a pending update (SENDMSG_REPLACE), hence the gap between two requests ([Decide.RETAKE_GAP_MS]).
+ * Not helped by any of this: a call in Android's call service (a messenger on Core-Telecom). Telecom is privileged and
+ * leads its mode (CallAudioModeStateMachine.VoipCallFocusState); no app can take that from it. Such a call is put on the
+ * speaker through Telecom instead ([SpeakerInCallService]).
+ *
  * While it holds, a device that comes or goes is followed: Bluetooth or the car connected → there, gone → the speaker; a
  * headset plugged in → let go, the messenger's own routing takes it there. The messenger's own speaker button does not
  * work meanwhile (Android ignores its choice while Flip Calls leads); opening the flip gives it back.
@@ -47,9 +62,10 @@ class CallAudio(private val ctx: Context) {
     var speakerOk: () -> Boolean = { true }
 
     private var heldAt = 0L
-    /** How many times the lead was taken again during this hold ([retake]). */
-    var retakes = 0
-        private set
+    private var taken = false                  // heard on the held device since it was chosen
+    private val retakes = ArrayDeque<Long>()   // when the lead was taken again, lately
+    private var unheardSince = 0L              // the first retake the held device has not been heard since; 0: none
+    private var askedAt = 0L                   // when the mode was last set by us
 
     private val devices = object : AudioDeviceCallback() {
         override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>?) = follow()
@@ -62,9 +78,10 @@ class CallAudio(private val ctx: Context) {
         val am = am ?: return false
         return try {
             am.mode = AudioManager.MODE_IN_COMMUNICATION
+            askedAt = android.os.SystemClock.elapsedRealtime()
             if (track == null) track = silence().also { it.play() }
-            held = to
-            heldAt = android.os.SystemClock.elapsedRealtime()
+            chosen(to)
+            retakes.clear()
             if (!watching) { am.registerAudioDeviceCallback(devices, Handler(Looper.getMainLooper())); watching = true }
             am.setCommunicationDevice(to)
         } catch (e: Exception) {
@@ -76,27 +93,49 @@ class CallAudio(private val ctx: Context) {
     /** Whether the call audio is on the held device now. */
     fun took(): Boolean = held?.let { am?.communicationDevice?.type == it.type } == true
 
-    /** Held, but the call audio has been elsewhere past the first moments: the messenger set its mode again and leads. */
-    fun lost(): Boolean = held != null && !took() && android.os.SystemClock.elapsedRealtime() - heldAt > LOST_AFTER_MS
+    private fun chosen(to: AudioDeviceInfo) {
+        held = to
+        heldAt = android.os.SystemClock.elapsedRealtime()
+        taken = false
+        unheardSince = 0L
+    }
 
     /**
-     * Takes the lead back: a messenger that sets MODE_IN_COMMUNICATION again (Signal as the call connects, any of them on
-     * a reconnect) becomes the most recent and leads again. Setting the same mode again renews ours (AOSP
-     * SetModeDeathHandler.setMode updates its time; the owner is the most recent active one).
+     * What is to be done about the hold now ([Decide.lead]); asked at every change Android reports and at every poll.
+     * [elsewhere]: the call is heard on a real place, not the earpiece; [closed]: the flip.
+     */
+    fun judge(elsewhere: Boolean, closed: Boolean): Decide.Lead {
+        if (held == null) return Decide.Lead.KEEP
+        val now = android.os.SystemClock.elapsedRealtime()
+        val on = took()
+        if (on) { taken = true; unheardSince = 0L }
+        while (retakes.isNotEmpty() && now - retakes.first() >= Decide.RETAKE_WINDOW_MS) retakes.removeFirst()
+        return Decide.lead(Decide.Held(on, onSpeaker(), closed, speakerOk(),
+            am?.mode == AudioManager.MODE_IN_COMMUNICATION, elsewhere, taken, now - heldAt, now - askedAt, retakes.size,
+            if (unheardSince == 0L) 0L else now - unheardSince))
+    }
+
+    /**
+     * Takes the lead back: sets the mode again, which makes ours the most recent, and asks for the device again. true if
+     * the call had been heard there and this is the first try since: a loss to be told of, once.
      */
     fun retake(): Boolean {
         val to = held ?: return false
         val am = am ?: return false
-        retakes++
-        heldAt = android.os.SystemClock.elapsedRealtime()
-        return try { am.mode = AudioManager.MODE_IN_COMMUNICATION; am.setCommunicationDevice(to) } catch (_: Exception) { false }
+        val now = android.os.SystemClock.elapsedRealtime()
+        val news = taken && unheardSince == 0L
+        if (unheardSince == 0L) unheardSince = now
+        retakes.addLast(now)
+        askedAt = now
+        return try { am.mode = AudioManager.MODE_IN_COMMUNICATION; am.setCommunicationDevice(to); news }
+            catch (_: Exception) { false }
     }
 
     /** Lets go: the messenger leads its call audio again. */
     fun release() {
         if (held == null && track == null) return
         held = null
-        retakes = 0
+        retakes.clear()
         if (watching) { try { am?.unregisterAudioDeviceCallback(devices) } catch (_: Exception) {}; watching = false }
         try { am?.clearCommunicationDevice() } catch (_: Exception) {}
         track?.let { t -> try { t.stop() } catch (_: Exception) {}; t.release() }
@@ -117,16 +156,13 @@ class CallAudio(private val ctx: Context) {
             ?: list.firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER } ?: return
         if (to.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER && !speakerOk()) { release(); onChange?.invoke(null); return }
         if (to.id == cur.id) return
-        held = to
-        heldAt = android.os.SystemClock.elapsedRealtime()
+        chosen(to)
         try { am.setCommunicationDevice(to) } catch (_: Exception) {}
         onChange?.invoke(to)
     }
 
     /** Whether the speaker is what is held. */
     fun onSpeaker(): Boolean = held?.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
-
-    private companion object { const val LOST_AFTER_MS = 2_000L }
 
     /** A call-audio stream of silence, looping: "call audio playing" for Android, nothing to hear. */
     private fun silence(): AudioTrack {
@@ -158,14 +194,21 @@ object Ringer {
 
     private fun p(c: Context) = c.getSharedPreferences("flipcalls", Context.MODE_PRIVATE)
 
-    fun silence(c: Context, app: Any) {
+    /** [key]: the ringing call's notification key, for the audit. */
+    fun silence(c: Context, app: Any, key: String?) {
         val am = c.getSystemService(AudioManager::class.java) ?: return
         if (p(c).contains(KEY) || am.ringerMode != AudioManager.RINGER_MODE_NORMAL) return
+        fun audit(result: String) = Audit.add(c, "act", "key" to AuditKey(key), "what" to "silence", "by" to "volume",
+            "result" to result)
         try {
             am.ringerMode = AudioManager.RINGER_MODE_VIBRATE
             p(c).edit().putInt(KEY, AudioManager.RINGER_MODE_NORMAL).apply()
             EventLog.add(c, R.string.log_ring_silenced, app)
-        } catch (e: Exception) { EventLog.add(c, R.string.log_ring_silence_failed, app, e.javaClass.simpleName) }
+            audit("sent")
+        } catch (e: Exception) {
+            EventLog.add(c, R.string.log_ring_silence_failed, app, e.javaClass.simpleName)
+            audit("failed:${e.javaClass.simpleName}")
+        }
     }
 
     fun restore(c: Context) {

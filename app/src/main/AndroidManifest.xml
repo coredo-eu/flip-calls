@@ -14,15 +14,16 @@
     <!-- Regular calls: answered from the card on the closed, locked phone through Android's call service, where the
          dialer's own call screen never comes up (2026-12-19). Only for calls of the phone app, never messengers. -->
     <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
-    <!-- In the car and on Bluetooth headsets: a ringing WhatsApp / Telegram call is also put in Android's call service as a
-         call of this app's own (Bridge), since those apps never tell it and the car shows only what it knows. -->
-    <uses-permission android:name="android.permission.MANAGE_OWN_CALLS" />
     <!-- The closed phone, unlocked: while a call rings in the app's own pop-up (no card of ours then), the cover stays lit
          as it does under our card, never dark after a few seconds (2026-12-24). Released when it stops ringing. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Usage access (granted by the user in Settings): on a locked phone, whether the calling app's own call screen
          is up before Answer is pressed (InFront). Asks for nothing else. -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
+    <!-- A messenger's call that Android's call service runs itself (Signal on Core-Telecom), answered on the closed flip:
+         only the call service can put it on the speaker (SpeakerInCallService). An app-op that no screen grants: allowed
+         over adb (the app's log says the command). Without it the service is not bound and nothing changes. -->
+    <uses-permission android:name="android.permission.MANAGE_ONGOING_CALLS" tools:ignore="ProtectedPermissions" />
     <!-- The messengers' icons on the call screen. -->
     <queries>
         <package android:name="com.whatsapp" />
@@ -70,12 +71,15 @@
             android:name=".DemoReceiver"
             android:exported="true"
             android:permission="android.permission.DUMP" />
+        <!-- No UI (no IN_CALL_SERVICE_UI, no CAR_MODE_UI): bound beside the phone app for its audio route only.
+             INCLUDE_SELF_MANAGED_CALLS: the messengers' own calls in Telecom are what it is there for. -->
         <service
-            android:name=".BridgeService"
+            android:name=".SpeakerInCallService"
             android:exported="true"
-            android:permission="android.permission.BIND_TELECOM_CONNECTION_SERVICE">
+            android:permission="android.permission.BIND_INCALL_SERVICE">
+            <meta-data android:name="android.telecom.INCLUDE_SELF_MANAGED_CALLS" android:value="true" />
             <intent-filter>
-                <action android:name="android.telecom.ConnectionService" />
+                <action android:name="android.telecom.InCallService" />
             </intent-filter>
         </service>
         <service

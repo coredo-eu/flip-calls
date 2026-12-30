@@ -162,14 +162,6 @@
     <string name="cover_not_allowed">Его окно звонка не смогло выйти на внешний экран, и «Принять» там не сработало. Разрешите %1$s внешний экран в настройках телефона.</string>
     <string name="card_swipe_hint">Проведите вверх</string>
     <string name="log_moved_to">%1$s: флип закрыт — звонок остался в динамике внутри, перевёл на: %2$s</string>
-    <string name="sw_car">Звонки в машине и наушниках</string>
-    <string name="desc_car">WhatsApp и Telegram не сообщают Android о своих звонках, поэтому машина и Bluetooth-наушники на них не звонят. Пока они подключены, входящий звонок показывается и там, с кнопками «Ответить» и «Отклонить». На закрытом телефоне в машине с Android Auto для обычного звонка на внешнем экране открывается экран звонка «Телефона»: без него «Ответить» на экране машины не срабатывает.</string>
-    <string name="log_bridge_ringing">%1$s: показан в машине / наушниках</string>
-    <string name="log_bridge_ended">%1$s: больше не показан в машине / наушниках</string>
-    <string name="log_bridge_answer">%1$s: ответ из машины / наушников</string>
-    <string name="log_bridge_decline">%1$s: отклонён из машины / наушников</string>
-    <string name="log_bridge_refused">%1$s: Android сейчас не принимает звонок для машины</string>
-    <string name="log_bridge_failed">%1$s: не удалось показать звонок в машине (%2$s)</string>
     <string name="log_audio_hold_failed">Не удалось взять звук разговора: %1$s</string>
     <string name="log_audio_released">Звуком разговора снова управляет мессенджер</string>
     <string name="log_ring_silenced">%1$s: мелодия заглушена кнопкой на карточке (вибрация, пока звонит)</string>
@@ -177,6 +169,7 @@
     <string name="log_came_while_moving">%1$s: звонок пришёл, когда крышку двигали — это движение его не принимает и не отклоняет</string>
     <string name="log_emergency_kept">%1$s: экстренный вызов — Flip Calls его никогда не завершает</string>
     <string name="log_speaker_phone_app">%1$s: обычный звонок — громкую решает приложение «Телефон»</string>
+    <string name="log_no_ongoing_calls">Громкая связь для звонков, которые ведёт телефонная служба Android, выключена: нет разрешения MANAGE_ONGOING_CALLS. Разрешить: %1$s</string>
     <string name="log_opened_call_screen_cover">%1$s: разговор на закрытом телефоне — его экран звонка открыт на внешнем экране</string>
     <string name="log_car_ring_screen">%1$s: звонок в машине на закрытом телефоне — его экран звонка открыт на внешнем экране, чтобы «Ответить» в машине работало</string>
     <string name="log_audio_retaken">%1$s: мессенджер забрал звук разговора — взят снова</string>

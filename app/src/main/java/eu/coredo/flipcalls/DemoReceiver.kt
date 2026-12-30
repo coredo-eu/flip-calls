@@ -16,7 +16,7 @@ import android.os.Looper
 class DemoReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         val pkg = i.getStringExtra("pkg") ?: "org.thoughtcrime.securesms"
-        if (i.getBooleanExtra("hide", false)) { CallerCard.hide(c); return }
+        if (i.getBooleanExtra("hide", false)) { audit(c, "hide", "demo_hide", CallerCard.current); CallerCard.hide(c); return }
         val name = i.getStringExtra("name") ?: c.getString(R.string.demo_name)
         // Screenshots off the phone (an emulator the size of a cover display): --es cams 495x349 lays the card out
         // around cameras of that size in the bottom-right corner, as on the razr 60 ultra.
@@ -31,8 +31,14 @@ class DemoReceiver : BroadcastReceiver() {
         val info = CallerCard.Info(pkg, CallListener.appName(c, pkg), name, photo,
             video = i.getBooleanExtra("video", false), demo = true,
             note = i.getStringExtra("account")?.let { c.getString(R.string.note_account, it) }, canAnswer = !i.hasExtra("account"))
-        CallerCard.show(c, info)
+        val failed = CallerCard.show(c, info)
+        audit(c, "show", "demo", info, failed?.let { "failed:$it" } ?: "started")
         // This example only: one shown later keeps its own 30 s (12-23: the first one's timer hid the sixth).
-        Handler(Looper.getMainLooper()).postDelayed({ if (CallerCard.current === info) CallerCard.hide(c) }, 30_000)
+        Handler(Looper.getMainLooper()).postDelayed({
+            if (CallerCard.current === info) { audit(c, "hide", "demo_timeout", info); CallerCard.hide(c) } }, 30_000)
     }
+
+    private fun audit(c: Context, action: String, reason: String, info: CallerCard.Info?, result: String? = null) =
+        Audit.add(c, "card", "key" to null, "action" to action, "reason" to reason,
+            "display" to info?.let { CallerCard.displayId(c, it) }, "result" to result)
 }

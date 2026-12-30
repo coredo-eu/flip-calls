@@ -162,14 +162,6 @@
     <string name="cover_not_allowed">Його вікно дзвінка не змогло з\'явитися на зовнішньому екрані, і «Прийняти» там не спрацювало. Дозвольте %1$s зовнішній екран у налаштуваннях телефона.</string>
     <string name="card_swipe_hint">Проведіть угору</string>
     <string name="log_moved_to">%1$s: фліп закритий — дзвінок лишився в динаміку всередині, перевів на: %2$s</string>
-    <string name="sw_car">Дзвінки в авто й навушниках</string>
-    <string name="desc_car">WhatsApp і Telegram не повідомляють Android про свої дзвінки, тому авто й Bluetooth-навушники на них не дзвонять. Поки вони під\'єднані, вхідний дзвінок показується й там, з кнопками «Відповісти» і «Відхилити». На закритому телефоні в авто з Android Auto для звичайного дзвінка на зовнішньому екрані відкривається екран дзвінка «Телефону»: без нього «Відповісти» на екрані авто не спрацьовує.</string>
-    <string name="log_bridge_ringing">%1$s: показано в авто / навушниках</string>
-    <string name="log_bridge_ended">%1$s: більше не показано в авто / навушниках</string>
-    <string name="log_bridge_answer">%1$s: відповідь з авто / навушників</string>
-    <string name="log_bridge_decline">%1$s: відхилено з авто / навушників</string>
-    <string name="log_bridge_refused">%1$s: Android зараз не приймає дзвінок для авто</string>
-    <string name="log_bridge_failed">%1$s: не вдалося показати дзвінок в авто (%2$s)</string>
     <string name="log_audio_hold_failed">Не вдалося взяти звук розмови: %1$s</string>
     <string name="log_audio_released">Звуком розмови знову керує месенджер</string>
     <string name="log_ring_silenced">%1$s: мелодію приглушено кнопкою на картці (вібрація, поки дзвонить)</string>
@@ -177,6 +169,7 @@
     <string name="log_came_while_moving">%1$s: дзвінок прийшов, коли кришку рухали — цей рух його не приймає і не відхиляє</string>
     <string name="log_emergency_kept">%1$s: екстрений виклик — Flip Calls його ніколи не завершує</string>
     <string name="log_speaker_phone_app">%1$s: звичайний дзвінок — гучний зв\'язок вирішує застосунок «Телефон»</string>
+    <string name="log_no_ongoing_calls">Гучний зв\'язок для дзвінків, які веде телефонна служба Android, вимкнено: немає дозволу MANAGE_ONGOING_CALLS. Дозволити: %1$s</string>
     <string name="log_opened_call_screen_cover">%1$s: розмова на закритому телефоні — його екран дзвінка відкрито на зовнішньому екрані</string>
     <string name="log_car_ring_screen">%1$s: дзвінок в авто на закритому телефоні — його екран дзвінка відкрито на зовнішньому екрані, щоб «Відповісти» в авто працювало</string>
     <string name="log_audio_retaken">%1$s: месенджер забрав звук розмови — узято знову</string>

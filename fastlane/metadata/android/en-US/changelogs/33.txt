@@ -1,0 +1,4 @@
+The caller card shows more reliably on the cover screen: Flip Calls starts it again if Android never shows it, and puts it back at once when a messenger's own call screen comes over it.
+The card goes away within a second when the caller gives up or the call ends.
+Signal calls run by Android's call service go on the speaker too (optional permission, see README).
+WhatsApp and Telegram calls are no longer shown in the car or headphones: a regular call arriving meanwhile rang silently.

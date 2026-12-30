@@ -162,14 +162,6 @@
     <string name="cover_not_allowed">Jego ekran połączenia nie mógł się pojawić na ekranie zewnętrznym, więc Odbierz tam nie zadziałało. Zezwól %1$s na ekran zewnętrzny w ustawieniach telefonu.</string>
     <string name="card_swipe_hint">Przesuń w górę</string>
     <string name="log_moved_to">%1$s: klapka zamknięta — rozmowa została w słuchawce w środku, przełączono na: %2$s</string>
-    <string name="sw_car">Połączenia w samochodzie i słuchawkach</string>
-    <string name="desc_car">WhatsApp i Telegram nie zgłaszają swoich połączeń Androidowi, więc samochód i słuchawki Bluetooth nigdy dla nich nie dzwonią. Gdy któreś jest podłączone, przychodzące połączenie pokazuje się też tam, z Odbierz i Odrzuć. Przy zamkniętym telefonie w samochodzie z Android Auto zwykłe połączenie otwiera ekran rozmowy aplikacji Telefon na zewnętrznym ekranie: bez niego Odbierz na ekranie samochodu nic nie robi.</string>
-    <string name="log_bridge_ringing">%1$s: pokazano w samochodzie / słuchawkach</string>
-    <string name="log_bridge_ended">%1$s: już nie pokazano w samochodzie / słuchawkach</string>
-    <string name="log_bridge_answer">%1$s: odebrano z samochodu / słuchawek</string>
-    <string name="log_bridge_decline">%1$s: odrzucono z samochodu / słuchawek</string>
-    <string name="log_bridge_refused">%1$s: Android nie przyjmuje teraz połączenia dla samochodu</string>
-    <string name="log_bridge_failed">%1$s: nie udało się pokazać połączenia w samochodzie (%2$s)</string>
     <string name="log_audio_hold_failed">Nie udało się przejąć dźwięku rozmowy: %1$s</string>
     <string name="log_audio_released">Komunikator znów steruje dźwiękiem swojej rozmowy</string>
     <string name="log_ring_silenced">%1$s: dzwonek wyciszony przyciskiem na karcie (wibracje, dopóki dzwoni)</string>
@@ -177,6 +169,7 @@
     <string name="log_came_while_moving">%1$s: połączenie przyszło, gdy klapka była w ruchu — ten ruch go nie odbiera ani nie odrzuca</string>
     <string name="log_emergency_kept">%1$s: połączenie alarmowe — Flip Calls nigdy go nie kończy</string>
     <string name="log_speaker_phone_app">%1$s: zwykłe połączenie — o głośniku decyduje aplikacja Telefon</string>
+    <string name="log_no_ongoing_calls">Głośnik dla połączeń prowadzonych przez usługę telefoniczną Androida jest wyłączony: brak uprawnienia MANAGE_ONGOING_CALLS. Aby zezwolić: %1$s</string>
     <string name="log_opened_call_screen_cover">%1$s: rozmowa przy zamkniętym telefonie — otwarto jego ekran rozmowy na zewnętrznym ekranie</string>
     <string name="log_car_ring_screen">%1$s: połączenie w samochodzie przy zamkniętym telefonie — otwarto jego ekran rozmowy na zewnętrznym ekranie, by Odbierz w samochodzie działało</string>
     <string name="log_audio_retaken">%1$s: komunikator przejął dźwięk rozmowy z powrotem — przejęto ponownie</string>

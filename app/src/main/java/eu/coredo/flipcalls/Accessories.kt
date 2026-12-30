@@ -67,10 +67,6 @@ object Accessories {
         receiver = null
     }
 
-    /** A car or Bluetooth device that can take calls is connected: where a ringing call should be seen too. */
-    fun carOrBluetooth(c: Context): Boolean = car(c) ||
-        c.getSystemService(AudioManager::class.java)?.let(::callDevice).let { it == Kind.BLUETOOTH || it == Kind.CAR }
-
     /** The device a call should go to instead of the closed phone's earpiece: a car's or Bluetooth device, if any. */
     fun bluetoothDevice(am: AudioManager): AudioDeviceInfo? = try {
         am.availableCommunicationDevices.firstOrNull { kindOf(it.type).let { k -> k == Kind.BLUETOOTH || k == Kind.CAR } }

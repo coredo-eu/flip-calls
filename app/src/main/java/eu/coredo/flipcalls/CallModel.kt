@@ -45,7 +45,12 @@ object CallModel {
         val postTime: Long = 0,
         /** The notification itself says it is a video call (CallStyle). */
         val video: Boolean = false,
-    )
+        /** Set for a test imitation of [pkg], which belongs apart from it ([Identity.owner]). */
+        val apart: String? = null,
+    ) {
+        /** Which notifications belong together: the app's own, a test imitation of it on its own. */
+        val owner get() = apart ?: pkg
+    }
 
     /** Which button does what: [STYLE] = the CallStyle intent, a number = index of the notification button, null = none. */
     data class Call(
@@ -171,7 +176,7 @@ object CallModel {
     /** A plain ringing notification is a leftover once a newer missed-call notice of the app exists, or after a while. */
     fun ringOver(s: Snapshot, all: List<Snapshot>, now: Long): Boolean {
         if (s.postTime > 0 && now - s.postTime > RING_MAX_MS) return true
-        return all.any { it.pkg == s.pkg && it.key != s.key && "missed" in norm(it.tag) && it.postTime >= s.postTime }
+        return all.any { it.owner == s.owner && it.key != s.key && "missed" in norm(it.tag) && it.postTime >= s.postTime }
     }
 
     /**
@@ -199,6 +204,12 @@ object CallModel {
         return text
     }
 
+    /** Who [s] says is calling, to tell a call posted anew from another call; null if it names nobody. */
+    fun caller(s: Snapshot, kind: Kind): String? = norm(callerName(s, kind)).takeIf { it.isNotEmpty() }
+
+    /** Whether two calls may be from one caller ([caller]): the same name, or one of them unnamed. */
+    fun sameCaller(a: String?, b: String?): Boolean = a == null || b == null || a == b
+
     /** The account the call is for, from a title like "[+420 …]". */
     fun accountOf(s: Snapshot) = s.title?.takeIf(::isAccountTitle)?.trim()?.trim('[', ']')?.trim()
 
@@ -220,7 +231,7 @@ object CallModel {
             if (phase == Phase.INCOMING) same = same.filter { it.key !in handled || it.key == acting }.ifEmpty { same }
             // Two calls in progress: the one of the app answered last ([lastAnswered]) is the call the user is on — one
             // answered from the card while another went on (review 2026-12-23). Its screen, speaker and flip follow it.
-            if (phase == Phase.ONGOING) same.filter { it.pkg == lastAnswered }.takeIf { it.isNotEmpty() }?.let { s ->
+            if (phase == Phase.ONGOING) same.filter { it.snapshot.owner == lastAnswered }.takeIf { it.isNotEmpty() }?.let { s ->
                 return s.firstOrNull { it.key == currentKey } ?: s.maxByOrNull { it.snapshot.postTime } }
             if (same.isNotEmpty()) return same.firstOrNull { it.key == currentKey } ?: same.maxByOrNull { it.snapshot.postTime }
         }
@@ -233,5 +244,6 @@ object CallModel {
      */
     fun waiting(calls: List<Call>, current: Call?, handled: Set<String>): Call? =
         if (current?.phase != Phase.ONGOING) null
-        else calls.filter { it.phase == Phase.INCOMING && it.pkg != current.pkg && it.key !in handled }.maxByOrNull { it.snapshot.postTime }
+        else calls.filter { it.phase == Phase.INCOMING && it.snapshot.owner != current.snapshot.owner && it.key !in handled }
+            .maxByOrNull { it.snapshot.postTime }
 }

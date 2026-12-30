@@ -112,13 +112,6 @@ class FlipPolicyTest {
         assertEquals(false, FlipPolicy.nextCallOnKey(endedAt = 1_000, now = 4_000, blinkMs = 3_000))
     }
 
-    @Test fun carCallEnd() {   // 12-28 11:34:17: Telegram answered on the phone, its call under a new key
-        assertEquals(FlipPolicy.BridgeEnd.ANSWERED, FlipPolicy.bridgeEnd(ongoingSameKey = false, ongoingSameApp = true, handled = false))
-        assertEquals(FlipPolicy.BridgeEnd.ANSWERED, FlipPolicy.bridgeEnd(ongoingSameKey = true, ongoingSameApp = true, handled = true))
-        assertEquals(FlipPolicy.BridgeEnd.LOCAL, FlipPolicy.bridgeEnd(ongoingSameKey = false, ongoingSameApp = false, handled = true))
-        assertEquals(FlipPolicy.BridgeEnd.MISSED, FlipPolicy.bridgeEnd(ongoingSameKey = false, ongoingSameApp = false, handled = false))
-    }
-
     @Test fun testModeLease() {   // 12-24 16:14 adb lost mid-run: test mode must end by itself
         assertEquals(true, FlipPolicy.leaseLive(bootThen = 7, bootNow = 7, until = 900_000, now = 899_999))
         assertEquals(false, FlipPolicy.leaseLive(bootThen = 7, bootNow = 7, until = 900_000, now = 900_000))   // ran out
@@ -158,5 +151,12 @@ class FlipPolicyTest {
         assertEquals(false, FlipPolicy.phoneCallWaiting(true, false, fullScreen = false, ongoing = true, channel = "phone_ongoing_call"))
         assertEquals(false, FlipPolicy.phoneCallWaiting(true, true, fullScreen = false, ongoing = false, channel = "phone_ongoing_call"))
         assertEquals(false, FlipPolicy.phoneCallWaiting(true, true, fullScreen = false, ongoing = true, channel = null))
+    }
+
+    @Test fun aTracesAnglesAndTimes() {
+        assertEquals(listOf(0L to 0f, 60L to 12f, 420L to 180f), FlipPolicy.parseTrace("0:0, 60:12 ,420:180"))
+        for (bad in listOf("", "0", "0:", ":5", "a:5", "0:x", "0:-1", "0:361", "0:NaN", "100:0,50:10", "0:0,60001:10", "0:0;1:1",
+                (0..500).joinToString(",") { "$it:0" }))
+            assertEquals(bad.take(40), null, FlipPolicy.parseTrace(bad))
     }
 }

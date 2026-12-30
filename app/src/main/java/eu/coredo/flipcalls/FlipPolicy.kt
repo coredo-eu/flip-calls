@@ -14,7 +14,6 @@ import eu.coredo.flipcalls.CallModel.Phase
 object FlipPolicy {
     enum class Lid { OPEN, CLOSED }
     enum class Act { NONE, ANSWER, DECLINE, HANG_UP, KEPT }
-    enum class BridgeEnd { ANSWERED, LOCAL, MISSED }
 
     /** What the flip has done during the current call (and its current phase). */
     data class Seen(val open: Boolean = false, val closed: Boolean = false)
@@ -100,17 +99,6 @@ object FlipPolicy {
      *  [bootNow]: elapsed time starts again at each start, so a lease from an earlier one has ended (see Prefs.test). */
     fun leaseLive(bootThen: Int, bootNow: Int, until: Long, now: Long): Boolean = bootThen == bootNow && now < until
 
-    /**
-     * How the call shown to the car ends once its messenger call stops ringing: answered if that app's call is now on —
-     * under its key, or under a new one (Telegram posts the answered call anew: 12-28 11:34:17 it went as "missed" in the
-     * car though it was answered on the phone); ours if Flip Calls acted on it; else missed.
-     */
-    fun bridgeEnd(ongoingSameKey: Boolean, ongoingSameApp: Boolean, handled: Boolean): BridgeEnd = when {
-        ongoingSameKey || ongoingSameApp -> BridgeEnd.ANSWERED
-        handled -> BridgeEnd.LOCAL
-        else -> BridgeEnd.MISSED
-    }
-
     /** A key that stopped ringing at [endedAt] rings again at [now]: a next call on it, not a blink of the last one. */
     fun nextCallOnKey(endedAt: Long, now: Long, blinkMs: Long): Boolean = now - endedAt > blinkMs
 
@@ -129,6 +117,24 @@ object FlipPolicy {
      * on), the card stays for that call — opening answers it anyway.
      */
     fun ownPopupStill(had: Boolean, closed: Boolean): Boolean = had && closed
+
+    /**
+     * A test's angle trace, "<ms>:<degrees>,…": times in ms from its start, ascending, up to [TRACE_MAX_MS]; angles 0–360.
+     * null if it is anything else.
+     */
+    fun parseTrace(s: String): List<Pair<Long, Float>>? {
+        var last = 0L
+        val out = s.split(',').map { p ->
+            val ms = p.substringBefore(':', "").trim().toLongOrNull() ?: return null
+            val deg = p.substringAfter(':', "").trim().toFloatOrNull() ?: return null
+            if (ms < last || ms > TRACE_MAX_MS || !(deg >= 0f && deg <= 360f)) return null
+            last = ms
+            ms to deg
+        }
+        return out.takeIf { it.size <= TRACE_MAX_POINTS }
+    }
+    private const val TRACE_MAX_MS = 60_000L
+    private const val TRACE_MAX_POINTS = 500
 
     /** [android.app.NotificationManager.IMPORTANCE_HIGH], here so that the tests run without Android. */
     const val IMPORTANCE_HIGH = 4

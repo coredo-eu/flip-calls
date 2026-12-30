@@ -14,10 +14,79 @@ import android.os.Bundle
 import android.util.Log
 
 /**
- * One fake call at a time. Shapes:
+ * One fake call at a time. Commands come from adb only (receiver .Cmd, permission DUMP); below, CMD stands for
+ *   adb shell am broadcast -n eu.coredo.flipcalls.testcaller/.Cmd
+ * Every button press and state change is logged under the tag FakeCaller.
+ *
+ * COMMANDS (CMD --es do …)
+ *  ring            a call rings; extras below, with or without a profile
+ *  cancel          the caller gives up (ringing) or hangs up (in the call)
+ *  answered        the call is answered elsewhere than by the notification's button: it becomes the call in progress
+ *                  (a profile: the user answering inside the app, injected — no call screen is asked for, and a service
+ *                  Android refuses for that reason alone is said, fgs_refused … injected=true, and does not end the call)
+ *  ring2           another caller rings at the same time (telegram: declined as busy, no notification)
+ *  blink           the ringing notification is withdrawn and posted again 0.4 s later
+ *  rename          --es name NAME: the ringing notification is updated with the caller's name
+ *  dial            an outgoing call: at once in progress (--es style, --es name); no profile
+ *  message         a chat message, not a call; no profile
+ *  nochannel, channel   the plain calls' channel deleted / made again
+ *  lit             --ez on true|false: the cover held lit for the bench (at most 30 s)
+ *  sysstr          --es name NAME: a string of Android itself, in the phone's language and in English
+ *  tel_register, tel_ring (--es n 0|1, --es from 112), tel_cancel, tel_answer, tel_earpiece, tel_unregister
+ *                  the Telecom test line, see [TestLine]
+ *
+ * PROFILES (ring --es profile …): the notification and behaviour of one real app, with its package on every
+ * notification (extra eu.coredo.flipcalls.as). The app plays its own ringtone; nothing ever vibrates.
+ *   adb shell am broadcast -n eu.coredo.flipcalls.testcaller/.Cmd --es do ring --es profile telegram
+ *       203 notify(), not ongoing, no service, CallStyle, channel incoming_calls4N (a new N once someone lowers it below
+ *       HIGH); Answer opens a screen and is taken only with it in front; then 201 without buttons, then 201 "Ongoing
+ *       Telegram call" + "End call" on Other3; no call waiting: a second ring is declined as busy.
+ *   adb shell am broadcast -n eu.coredo.flipcalls.testcaller/.Cmd --es do ring --es profile signal --el connect_ms 3000
+ *       71 CallStyle on calls_v4, lights the default display; Answer opens a screen and is taken only with it in front;
+ *       Answer / Decline stay for connect_ms, then 71 goes and 70 (CallStyle ongoing, call_status) comes; at the end
+ *       "Stopping Signal call service" on 70 for a moment.
+ *   adb shell am broadcast -n eu.coredo.flipcalls.testcaller/.Cmd --es do ring --es profile whatsapp
+ *       23 CallStyle, group summary, channel voip_notification_3 made anew at every call; answered: the same key on
+ *       silent_notifications_3 (LOW); a caller who gives up leaves a missed call, id 4.
+ *   adb shell am broadcast -n eu.coredo.flipcalls.testcaller/.Cmd --es do ring --es profile viber
+ *       CallStyle ringing and ongoing (unverified: little is known of the real one).
+ *  Extras with a profile: name, who, video, speaker, fail, endafter (as below), avatar (telegram: always), and
+ *   --ez wake false           signal: do not light the display at the ring
+ *   --el connect_ms N         from Answer to the media (event=connected), ms, default 1500; the call audio starts there
+ *   --ez telecom true         signal: with Core-Telecom, as on the owner's phone: a self-managed Telecom call, rung once
+ *                             Telecom has it, answered and ended through Telecom (car, headset); id 70 throughout, the
+ *                             call on calls_v4 ([SignalTelecom])
+ *   --ez stopping false       signal: no "Stopping Signal call service" at the end
+ *   --ez ringscreen true      telegram: the call screen Android launches by the full-screen intent stays also off the
+ *                             inner display (by default it goes at once, event=call_screen_dropped, as the real one
+ *                             never comes up on the closed razr; the same intent sent 1.5 s or more into the ring —
+ *                             by Flip Calls, before Answer — brings it up)
+ *   --ez request true         signal: a caller not yet allowed to call (message request): no ring, a missed call
+ *   --ez otheraccount true    whatsapp: for the account not in use: "Ignore" / "Switch accounts" (unverified shape)
+ *   The other extras below do not apply to a profile.
+ *
+ *  Events of a profile (log lines "profile=P event=E …"), besides ring, answer, connecting, connected, decline, hangup,
+ *  ended and the like:
+ *   answer_failed reason=R    the Answer did not take: no_screen, display_off, not_resumed, not_in_front (the call
+ *                             screen was not in front, telegram / signal), mic_permission — the call rings on; fgs — the
+ *                             service was refused and the call is over
+ *   fgs_refused type=T        Android refused the foreground service (microphone, phoneCall, phoneCall+microphone)
+ *   audio_on, audio_off       the call audio (MODE_IN_COMMUNICATION, voice track, microphone) starts / stops
+ *   call_screen_dropped       telegram: the ringing screen did not stay (see ringscreen)
+ *   call_screen_refused       signal, Telecom answer on an unlocked phone: its call screen could not be started
+ *   stopping_posted           signal: the "Stopping …" notification is up
+ *   telecom_added, telecom_add_failed (then it rings as without Telecom), telecom_active (the app's answer taken),
+ *   telecom_on_answer, telecom_on_disconnect, telecom_on_set_active, telecom_on_set_inactive (asked by Telecom),
+ *   telecom_disconnected, telecom_endpoint, telecom_mute, telecom_request_failed
+ *
+ * WITHOUT A PROFILE (the bench's plain calls). Extras of ring:
  *  - style=callstyle  CallStyle (Telegram / Signal / current WhatsApp); same notification turns into the call (Signal)
  *                     or, with newid=true, the call gets a new notification (Telegram)
  *  - style=plain      WhatsApp's older plain notification: tag …ringing_call…, buttons Odmítnout / Přijmout
+ *  - name=NAME        the caller's name (default "Test Caller")
+ *  - video=true       a video call (CallStyle)
+ *  - speaker=true     answered: the call audio on the speaker from the start
+ *  - ownscreen=true   the full-screen intent opens the app's own call screen (as WhatsApp does)
  *  - answer=activity  Answer opens a screen (Signal), else a broadcast
  *  - answer=screen    Telegram (12-18 12:57): Answer goes to the same screen as the call screen ([TgScreen]), which
  *                     answers at once, shown or not; the call screen (full-screen and tap intent) is that screen too
@@ -30,6 +99,7 @@ import android.util.Log
  *                     HIGH: as the default dialer's, whose importance Android does not let anyone lower (2026-12-23)
  *  - endafter=N       N s into the ring the app itself ends the call, as Telegram does when its server says the call
  *                     was answered on another device or given up (2026-12-22): only if Android lets the app run then
+ *  - avatar=true      a picture of the caller
  *  - who=NAME         who calls, for Android only (legacy EXTRA_PEOPLE "flipcheck:NAME", default "bench"; Flip Calls
  *                     reads only the people list, so the card does not change). Do Not Disturb lets a repeat caller
  *                     through: Android records the callers of a call notification when it goes (NMS
@@ -37,6 +107,9 @@ import android.util.Log
  *                     (ZenModeFiltering.RepeatCallers, policy repeatCallers=allow). So under the night mode the bench
  *                     can still ring: one call to record the caller, then every call passes — real ones stay silenced.
  *                     A NAME of its own each time: a caller Do Not Disturb silences (s_dnd_quiet).
+ *
+ * OTHER (am start -n eu.coredo.flipcalls.testcaller/…): .ClipActivity --es text … [--ez sensitive true],
+ *  .CallScreen (a call screen for 6 s), .TgScreen -a idle (that screen stopped in the background).
  */
 object Caller {
     const val TAG = "FakeCaller"
@@ -60,7 +133,7 @@ object Caller {
     private var mic = false
     private var who = "flipcheck:bench"   // see who=NAME
     private var avatar = false   // a picture of the caller: CallStyle's person (adaptive, as Telegram), plain: large icon
-    private const val RING2_ID = 7
+    const val RING2_ID = 7
     private const val REPOST_ID = 3
     private const val SILENT = "silent_notifications_9"
     private const val MSG = "fake_messages"
@@ -70,6 +143,8 @@ object Caller {
     private val later = android.os.Handler(android.os.Looper.getMainLooper())
 
     fun ring(c: Context, x: Bundle) {
+        x.getString("profile")?.let { ProfileCall.ring(c, it, x); return }
+        ProfileCall.reset(c)
         style = x.getString("style") ?: "callstyle"
         chan = if (x.getString("channel") == "locked") LOCKED else CH
         newId = x.getBoolean("newid", false)
@@ -97,6 +172,7 @@ object Caller {
     /** An outgoing call being dialled (matrix В10): the app's call in progress and its call audio, no ringing before it —
      *  as a messenger shows a call it places. */
     fun dial(c: Context, x: Bundle) {
+        ProfileCall.reset(c)
         style = x.getString("style") ?: "callstyle"; name = x.getString("name") ?: "Test Caller"; speaker = false; newId = true
         later.removeCallbacksAndMessages(null); nm(c).cancelAll()
         audio(c, true); nm(c).notify(tag(false), CALL_ID, ongoing(c)); log("dialing")
@@ -117,11 +193,12 @@ object Caller {
 
     /** Another caller rings at the same time, with buttons of its own. */
     fun ring2(c: Context) {
+        if (ProfileCall.busy()) return
         nm(c).notify(RING2_ID, Notification.Builder(c, CH).setSmallIcon(android.R.drawable.sym_action_call)
             // a caller Do Not Disturb lets through (the bench's own, not the first call's)
             .setCategory(Notification.CATEGORY_CALL).addExtras(people("flipcheck:bench")).setOngoing(true).setFullScreenIntent(screen(c, "noop", 9), true)
             .setStyle(Notification.CallStyle.forIncomingCall(Person.Builder().setName("Second Caller").setImportant(true).build(),
-                act(c, "decline2", 12), act(c, "answer2", 11))).build())
+                act(c, "decline2", 12), act(c, "answer2", 11))).apply { ProfileCall.mark(this) }.build())
         log("ring2")
     }
 
@@ -134,9 +211,13 @@ object Caller {
     }
 
     /** The app learns the caller's name a moment later and updates the same notification. */
-    fun rename(c: Context, to: String) { name = to; nm(c).notify(tag(true), RING_ID, incoming(c)); log("renamed") }
+    fun rename(c: Context, to: String) {
+        if (ProfileCall.active) { ProfileCall.rename(c, to); return }
+        name = to; nm(c).notify(tag(true), RING_ID, incoming(c)); log("renamed")
+    }
 
     fun answer(c: Context, how: String) {
+        if (ProfileCall.active) { ProfileCall.answer(c, how, if (how == "elsewhere") Via.ELSEWHERE else Via.BUTTON); return }
         if (failLeft > 0) { failLeft--; log("ANSWER ignored ($how)"); return }
         log("ANSWER ($how)")
         if (mic) MicService.start(c)
@@ -145,11 +226,7 @@ object Caller {
         // Call audio from the answer on, as every real messenger has: it leads the call's audio then (12-23 00:01: it
         // started only without a notification or on the speaker, so the bench never had a messenger that leads).
         audio(c, true)
-        if (speaker) {   // a video call: audio on the speaker from the start and for good
-            val am = c.getSystemService(android.media.AudioManager::class.java)
-            am.availableCommunicationDevices.firstOrNull { it.type == android.media.AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }
-                ?.let { log("speaker: " + am.setCommunicationDevice(it)) }
-        }
+        if (speaker) toSpeaker(c)   // a video call: audio on the speaker from the start and for good
         if (repost) {
             nm(c).notify(REPOST_ID, Notification.Builder(c, SILENT).setSmallIcon(android.R.drawable.sym_action_call)
                 .setCategory(Notification.CATEGORY_CALL).addExtras(people()).setOngoing(true).setFullScreenIntent(screen(c, "noop", 9), true)
@@ -161,15 +238,33 @@ object Caller {
     }
 
     fun end(c: Context, what: String) {
+        if (ProfileCall.active) { ProfileCall.callerEnded(c, what); return }
+        ProfileCall.reset(c)
         log(if (inCall) "$what (in call)" else what)
-        if (speaker) try { c.getSystemService(android.media.AudioManager::class.java).clearCommunicationDevice() } catch (_: Exception) {}
+        if (speaker) offSpeaker(c)
+        clear(c)
+    }
+
+    /** Takes down whatever a plain call has: its timers, call audio, notifications, screens, microphone service. */
+    fun clear(c: Context) {
         later.removeCallbacksAndMessages(null)
         audio(c, false); nm(c).cancelAll(); CallScreen.close(); TgScreen.close()
         c.stopService(Intent(c, MicService::class.java))
     }
 
+    fun toSpeaker(c: Context) {
+        val am = c.getSystemService(android.media.AudioManager::class.java)
+        am.availableCommunicationDevices.firstOrNull { it.type == android.media.AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }
+            ?.let { log("speaker: " + am.setCommunicationDevice(it)) }
+    }
+
+    fun offSpeaker(c: Context) {
+        try { c.getSystemService(android.media.AudioManager::class.java).clearCommunicationDevice() } catch (_: Exception) {}
+    }
+
     /** The ringing notification is withdrawn and posted again a moment later (the dialer, 12-17 10:57). */
     fun blink(c: Context) {
+        if (ProfileCall.active) { ProfileCall.blink(c); return }
         nm(c).cancel(tag(true), RING_ID)
         android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ nm(c).notify(tag(true), RING_ID, incoming(c)); log("blinked") }, 400)
     }
@@ -183,7 +278,7 @@ object Caller {
      */
     private var voice: android.media.AudioTrack? = null
     @Volatile private var callMic: android.media.AudioRecord? = null
-    private fun audio(c: Context, on: Boolean) {
+    fun audio(c: Context, on: Boolean) {
         if (inCall == on) return
         inCall = on
         val am = c.getSystemService(android.media.AudioManager::class.java)
@@ -240,7 +335,7 @@ object Caller {
         .apply { if (avatar) setIcon(android.graphics.drawable.Icon.createWithAdaptiveBitmap(face())) }.build()
 
     /** The caller's picture: a round face of 160 px on transparency, as Telegram makes its callers' (photo_small). */
-    private fun face(): android.graphics.Bitmap {
+    fun face(): android.graphics.Bitmap {
         val b = android.graphics.Bitmap.createBitmap(160, 160, android.graphics.Bitmap.Config.ARGB_8888)
         val cv = android.graphics.Canvas(b)
         val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
@@ -250,7 +345,7 @@ object Caller {
     }
 
     /** Who calls, for Do Not Disturb (who=NAME). */
-    private fun people(w: String = who) = Bundle().apply { putStringArray(Notification.EXTRA_PEOPLE, arrayOf(w)) }
+    fun people(w: String = who) = Bundle().apply { putStringArray(Notification.EXTRA_PEOPLE, arrayOf(w)) }
 
     private fun base(c: Context) = Notification.Builder(c, chan)
         .setSmallIcon(android.R.drawable.sym_action_call)
@@ -343,6 +438,11 @@ class Act : BroadcastReceiver() {
             "answer2" -> Caller.second(c, "SECOND ANSWER")
             "decline2" -> Caller.second(c, "SECOND DECLINE")
             "hangup" -> Caller.end(c, "HANGUP")
+            // a profile's buttons
+            "p_answer" -> ProfileCall.answer(c, "button", Via.BUTTON)
+            "p_decline" -> ProfileCall.decline(c)
+            "p_hangup" -> ProfileCall.hangUp(c)
+            "p_delete" -> ProfileCall.deleted()
         }
     }
 }

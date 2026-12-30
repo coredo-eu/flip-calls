@@ -9,6 +9,10 @@
     <!-- do=lit: the bench keeps the closed, unlocked phone's cover lit between scenarios (Lit). -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <!-- Profiles: the call's foreground service (phoneCall wants MANAGE_OWN_CALLS), and Signal's wake of the display. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_PHONE_CALL" />
+    <uses-permission android:name="android.permission.MANAGE_OWN_CALLS" />
+    <uses-permission android:name="android.permission.TURN_SCREEN_ON" />
     <application android:label="Test messenger" android:icon="@android:drawable/sym_action_call">
         <!-- Commands from adb only (DUMP). -->
         <receiver android:name=".Cmd" android:exported="true" android:permission="android.permission.DUMP" />
@@ -23,6 +27,9 @@
             android:showWhenLocked="true" android:turnScreenOn="true" android:excludeFromRecents="true" />
         <!-- As Telegram's LaunchActivity: not over the lock screen by itself, only when it shows the call screen. -->
         <activity android:name=".TgScreen" android:exported="true" android:permission="android.permission.DUMP" android:launchMode="singleTask"
+            android:excludeFromRecents="true" />
+        <!-- Profiles: the imitated app's own call screen (over the lock screen, set by the activity). -->
+        <activity android:name=".ProfileCallActivity" android:exported="false" android:launchMode="singleTask"
             android:excludeFromRecents="true" />
         <!-- AirSync clipboard tests: copies from the app in front (adb only). -->
         <activity android:name=".ClipActivity" android:exported="true" android:permission="android.permission.DUMP"
@@ -43,5 +50,7 @@
             <intent-filter><action android:name="android.telecom.ConnectionService" /></intent-filter>
         </service>
         <service android:name=".MicService" android:exported="false" android:foregroundServiceType="microphone" />
+        <!-- Profiles: the call in progress, as the real apps run it. -->
+        <service android:name=".CallService" android:exported="false" android:foregroundServiceType="phoneCall|microphone" />
     </application>
 </manifest>

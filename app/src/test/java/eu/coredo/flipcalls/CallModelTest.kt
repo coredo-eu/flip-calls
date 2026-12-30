@@ -170,6 +170,16 @@ class CallModelTest {
         assertNull(CallModel.waiting(listOf(ring, same), same, emptySet()))     // same app: may be the answered call's leftover
     }
 
+    @Test fun oneCallerOrAnother() {   // В8: a call posted anew says the same caller
+        val named = telegramRinging.copy(personName = "Jana Nováková")
+        assertEquals("jana nováková", CallModel.caller(named, Kind.NORMAL))
+        assertNull(CallModel.caller(telegramRinging.copy(personName = null, title = null, text = null), Kind.NORMAL))
+        assertEquals(true, CallModel.sameCaller("jana", "jana"))
+        assertEquals(false, CallModel.sameCaller("jana", "petr"))
+        assertEquals(true, CallModel.sameCaller(null, "petr"))
+        assertEquals(true, CallModel.sameCaller("jana", null))
+    }
+
     @Test fun videoCalls() {
         assertEquals(true, CallModel.isVideo(telegramRinging.copy(video = true)))
         for (t in listOf("Incoming video call", "Appel vidéo entrant", "Rozmowa wideo", "Видеозвонок", "Відеодзвінок", "Videollamada"))

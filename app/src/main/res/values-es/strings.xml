@@ -162,14 +162,6 @@
     <string name="cover_not_allowed">Su pantalla de llamada no pudo aparecer en la pantalla externa, así que Contestar no funcionó allí. Permite %1$s en la pantalla externa en los ajustes del teléfono.</string>
     <string name="card_swipe_hint">Desliza hacia arriba</string>
     <string name="log_moved_to">%1$s: tapa cerrada — la llamada siguió en el auricular interior, pasada a: %2$s</string>
-    <string name="sw_car">Llamadas en el coche y los auriculares</string>
-    <string name="desc_car">WhatsApp y Telegram no avisan a Android de sus llamadas, así que el coche y los auriculares Bluetooth nunca suenan con ellas. Mientras uno esté conectado, la llamada entrante también aparece allí, con Contestar y Rechazar. Con el teléfono cerrado en un coche con Android Auto, una llamada normal abre la pantalla de llamada de la app Teléfono en la pantalla exterior: sin ella, Responder en la pantalla del coche no hace nada.</string>
-    <string name="log_bridge_ringing">%1$s: mostrada en el coche / auriculares</string>
-    <string name="log_bridge_ended">%1$s: ya no se muestra en el coche / auriculares</string>
-    <string name="log_bridge_answer">%1$s: contestada desde el coche / auriculares</string>
-    <string name="log_bridge_decline">%1$s: rechazada desde el coche / auriculares</string>
-    <string name="log_bridge_refused">%1$s: Android no acepta ahora una llamada para el coche</string>
-    <string name="log_bridge_failed">%1$s: no se pudo mostrar la llamada en el coche (%2$s)</string>
     <string name="log_audio_hold_failed">No se pudo tomar el audio de la llamada: %1$s</string>
     <string name="log_audio_released">El mensajero vuelve a dirigir el audio de su llamada</string>
     <string name="log_ring_silenced">%1$s: timbre silenciado con un botón en la tarjeta (vibración mientras suene)</string>
@@ -177,6 +169,7 @@
     <string name="log_came_while_moving">%1$s: la llamada llegó mientras se movía la tapa — este movimiento no la contesta ni la rechaza</string>
     <string name="log_emergency_kept">%1$s: llamada de emergencia — Flip Calls nunca la termina</string>
     <string name="log_speaker_phone_app">%1$s: llamada normal — el altavoz lo decide la app Teléfono</string>
+    <string name="log_no_ongoing_calls">El altavoz para las llamadas que gestiona el servicio de llamadas de Android está desactivado: MANAGE_ONGOING_CALLS no está permitido. Para permitirlo: %1$s</string>
     <string name="log_opened_call_screen_cover">%1$s: llamada en curso con el teléfono cerrado — abierta su pantalla de llamada en la pantalla exterior</string>
     <string name="log_car_ring_screen">%1$s: llamada en el coche con el teléfono cerrado — abierta su pantalla de llamada en la pantalla exterior para que Responder en el coche funcione</string>
     <string name="log_audio_retaken">%1$s: el mensajero recuperó el audio de la llamada — tomado de nuevo</string>

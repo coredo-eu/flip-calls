@@ -162,14 +162,6 @@
     <string name="cover_not_allowed">Son écran d\'appel n\'a pas pu s\'afficher sur l\'écran externe, donc Répondre n\'a pas marché. Autorisez %1$s sur l\'écran externe dans les paramètres du téléphone.</string>
     <string name="card_swipe_hint">Balayez vers le haut</string>
     <string name="log_moved_to">%1$s&#160;: clapet fermé — l\'appel est resté dans l\'écouteur intérieur, basculé vers&#160;: %2$s</string>
-    <string name="sw_car">Appels en voiture et dans le casque</string>
-    <string name="desc_car">WhatsApp et Telegram ne signalent pas leurs appels à Android, donc la voiture et les casques Bluetooth ne sonnent jamais pour eux. Tant que l\'un est connecté, l\'appel entrant s\'y affiche aussi, avec Répondre et Refuser. Téléphone fermé dans une voiture avec Android Auto, un appel normal ouvre l\'écran d\'appel de l\'app Téléphone sur l\'écran externe : sans lui, Répondre sur l\'écran de la voiture ne fait rien.</string>
-    <string name="log_bridge_ringing">%1$s&#160;: affiché dans la voiture / le casque</string>
-    <string name="log_bridge_ended">%1$s&#160;: n\'est plus affiché dans la voiture / le casque</string>
-    <string name="log_bridge_answer">%1$s&#160;: répondu depuis la voiture / le casque</string>
-    <string name="log_bridge_decline">%1$s&#160;: refusé depuis la voiture / le casque</string>
-    <string name="log_bridge_refused">%1$s&#160;: Android n\'accepte pas d\'appel pour la voiture maintenant</string>
-    <string name="log_bridge_failed">%1$s&#160;: impossible d\'afficher l\'appel dans la voiture (%2$s)</string>
     <string name="log_audio_hold_failed">Impossible de prendre le son de l\'appel : %1$s</string>
     <string name="log_audio_released">La messagerie gère à nouveau le son de son appel</string>
     <string name="log_ring_silenced">%1$s : sonnerie coupée par une touche sur la carte (vibreur tant que ça sonne)</string>
@@ -177,6 +169,7 @@
     <string name="log_came_while_moving">%1$s : l\'appel est arrivé pendant que le rabat bougeait — ce mouvement ne le prend ni ne le refuse</string>
     <string name="log_emergency_kept">%1$s : appel d\'urgence — Flip Calls ne le termine jamais</string>
     <string name="log_speaker_phone_app">%1$s : appel normal — l\'app Téléphone décide du haut-parleur</string>
+    <string name="log_no_ongoing_calls">Haut-parleur désactivé pour les appels gérés par le service d\'appels d\'Android : MANAGE_ONGOING_CALLS n\'est pas autorisé. Pour l\'autoriser : %1$s</string>
     <string name="log_opened_call_screen_cover">%1$s : appel en cours, téléphone fermé — son écran d\'appel ouvert sur l\'écran externe</string>
     <string name="log_car_ring_screen">%1$s : appel en voiture, téléphone fermé — son écran d\'appel ouvert sur l\'écran externe pour que Répondre dans la voiture fonctionne</string>
     <string name="log_audio_retaken">%1$s : la messagerie a repris le son de l\'appel — repris à nouveau</string>

@@ -36,10 +36,14 @@ object LockscreenCalls {
     private const val ON = "hiding_call_channels"
     private const val KEY_QUIET = "quiet_call_channels"   // pkg/channel/importance before
     private const val KEY_LOUD = "loud_call_channels"     // pkg/channel Android does not let us quiet
-    private val INCOMING = Regex("(?i)incoming_call|calls_v\\d|voip_notification|fake_calls")
+    private val INCOMING = Regex("(?i)incoming_call|calls_v\\d|voip_notification")
     private val NEVER = Regex("(?i)emergency|missed|ongoing|status")
 
+    /** A real app's incoming-call channel, by its id. */
     fun isIncomingCallChannel(id: String) = INCOMING.containsMatchIn(id) && !NEVER.containsMatchIn(id)
+
+    /** As [isIncomingCallChannel], for a channel of [pkg]: also the test messenger's own ([PlainTest]). */
+    fun isCallChannel(pkg: String, id: String) = isIncomingCallChannel(id) || PlainTest.callChannel(pkg, id)
 
     private fun prefs(c: Context) = c.getSharedPreferences("flipcalls", Context.MODE_PRIVATE)
     private fun recorded(c: Context) = prefs(c).getStringSet(KEY, emptySet())!!.toMutableSet()
@@ -51,7 +55,7 @@ object LockscreenCalls {
      * critical device function, the change dropped without an error; 12-23 16:02).
      */
     fun keptLoud(c: Context, pkg: String, channelId: String?): Boolean =
-        channelId == null || !isIncomingCallChannel(channelId) ||
+        channelId == null || !isCallChannel(pkg, channelId) ||
             "$pkg/$channelId" in prefs(c).getStringSet(KEY_LOUD, emptySet())!!
 
     /** Whether incoming-call channels are being kept off the lock screen now (the flip is closed). */
@@ -61,11 +65,11 @@ object LockscreenCalls {
     fun sync(l: NotificationListenerService, pkgs: Collection<String>, on: Boolean) {
         prefs(l).edit().putBoolean(ON, on).apply()
         if (!on) { giving = true; givingWarned = false; try { loud(l); restore(l) } finally { giving = false }; return }
-        restore(l) { !isIncomingCallChannel(it.substringAfter('/')) }   // recorded by mistake earlier
+        restore(l) { !isCallChannel(it.substringBefore('/'), it.substringAfter('/')) }   // recorded by mistake earlier
         // Closed while unlocked: their pop-ups off at once too, as [onKeyguard] does. Not first at the ring ([learn]):
         // by then the app's pop-up is up beside our card (12-24 11:31:14, unlocked at 11:31:06, two call screens).
         val quiet = unlocked(l)
-        for (pkg in pkgs) for (ch in channels(l, pkg) ?: continue) if (isIncomingCallChannel(ch.id)) hide(l, pkg, ch, quiet)
+        for (pkg in pkgs) for (ch in channels(l, pkg) ?: continue) if (isCallChannel(pkg, ch.id)) hide(l, pkg, ch, quiet)
         if (!quiet) loud(l)
     }
 
@@ -75,7 +79,7 @@ object LockscreenCalls {
     fun onKeyguard(l: NotificationListenerService, pkgs: Collection<String>) {
         if (!hiding(l)) return
         if (!unlocked(l)) { loud(l); return }
-        for (pkg in pkgs) for (ch in channels(l, pkg) ?: continue) if (isIncomingCallChannel(ch.id)) hide(l, pkg, ch, true)
+        for (pkg in pkgs) for (ch in channels(l, pkg) ?: continue) if (isCallChannel(pkg, ch.id)) hide(l, pkg, ch, true)
     }
 
     /**
@@ -83,13 +87,13 @@ object LockscreenCalls {
      * "silent_notifications_3" — a channel for other notifications too — and that got hidden.
      */
     fun learn(l: NotificationListenerService, pkg: String, channelId: String?) {
-        if (!hiding(l) || channelId == null || !isIncomingCallChannel(channelId) || ("$pkg/$channelId" in recorded(l) && !unlocked(l))) return
+        if (!hiding(l) || channelId == null || !isCallChannel(pkg, channelId) || ("$pkg/$channelId" in recorded(l) && !unlocked(l))) return
         channels(l, pkg)?.firstOrNull { it.id == channelId }?.let { hide(l, pkg, it, unlocked(l)) }
     }
 
     /** A channel of a watched app was [added] (or came back after being deleted) or changed. */
     fun onChannel(l: NotificationListenerService, pkg: String, id: String, added: Boolean) {
-        if (!isIncomingCallChannel(id)) return
+        if (!isCallChannel(pkg, id)) return
         val ch = channels(l, pkg)?.firstOrNull { it.id == id } ?: return   // as it is now, not as the event saw it
         // Back already hidden: our doing before it was deleted (up to 0.12 the record was dropped then).
         if (added && ch.lockscreenVisibility == Notification.VISIBILITY_SECRET) record(l, KEY, "$pkg/$id")
