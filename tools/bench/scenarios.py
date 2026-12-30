@@ -181,18 +181,34 @@ def blink_keeps_card(c, profile):
     """Closed: the call's notification is withdrawn and posted again 0.4 s later: the card stays on top, not re-opened."""
     t = c.ring()
     c.card_up(t, within=1.0)
+    before = c.p.card_above()
     t2 = c.p.now()
     c.p.tc("blink")
     c.setup_event("blink", t2, timeout=3)
     time.sleep(2.0)
     ev = c.p.log(t2, "events")
     again = [l for l in ev if l.tag in ("wm_on_resume_called", "wm_on_destroy_called") and CARD in l.msg]
+    # The card drawn above other apps' windows ("display over other apps"): a window that comes over the card's own
+    # screen comes up under it, and the user sees the card throughout - if that window was there before and after the
+    # blink, on the cover, and Android never hid it in between (the app says so, and moves the card into its own screen).
+    after = c.p.card_above()
+    fc = [l.msg for l in c.p.log(t, "main") if l.tag == "FlipCalls"]
+    above = (before is not None and after is not None and before["display"] == after["display"] == 1 and
+             before["visible"] and after["visible"] and after["on_screen"] and
+             any("card drawn above other apps" in m for m in fc) and
+             not any("card above other apps not shown by the system" in m for m in fc))
     if again:
         # How long another window was over it: from the card's pause to its being on top again
         off = next((l.t for l in ev if l.tag == "wm_on_paused_called" and CARD in l.msg), None)
         back = next((l.t for l in again if l.tag == "wm_on_resume_called" and (off is None or l.t > off)), None)
         took = f"; covered {back - off:.2f} s" if off and back else ""
-        c.fail(f"the card was closed or opened again by the blink ({again[0].tag} at +{again[0].t - t2:.2f} s{took})")
+        if above and not any(l.tag == "wm_on_destroy_called" for l in again):
+            c.note(f"the messenger's screen came up under the card above other apps (its own screen{took or ' covered'})")
+        else:
+            c.fail(f"the card was closed or opened again by the blink ({again[0].tag} at +{again[0].t - t2:.2f} s{took}"
+                   f"{'' if above else '; not drawn above other apps'})")
+    elif above:
+        c.note("drawn above other apps")
     acts = c.p.activities()
     if not any(a[2] == CARD and a[1] and a[0] == 1 for a in acts):
         top = next((a for a in acts if a[0] == 1 and a[1]), None)

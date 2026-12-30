@@ -1612,10 +1612,19 @@ class CallListener : NotificationListenerService(), SensorEventListener {
             // later: on this phone ~0.45 s from the request to Android's "communication device changed" (12-23 22:09,
             // the hardware log: voip_playback -> speaker). Checked a few times, not once at a fixed moment that may come
             // just before the switch; a Bluetooth call link takes longer to come up.
-            fun check(left: Int) {
+            // Not taken after all the looks: asked once more, as a lost lead is ([CallAudio.retake]: the mode again, which
+            // makes ours the latest, and the device again). 12-30 12:54, bench, once in 7: Signal's call kept the earpiece
+            // for the whole 2 s after its call was reposted, and the speaker was given up.
+            fun check(left: Int, again: Boolean = false) {
                 if (instance !== this || audioHold.held == null || holdFor != c.owner) return
                 val ok = audioHold.took()
-                if (!ok && left > 0) { main.postDelayed({ check(left - 1) }, 400L); return }
+                if (!ok && left > 0) { main.postDelayed({ check(left - 1, again) }, 400L); return }
+                if (!ok && !again) {
+                    audioHold.retake()
+                    actAudit(c.key, "speaker", by, "asked_again", AuditJson.route(audioHold.held?.type))
+                    main.postDelayed({ check(if (bt != null) 2 else 4, true) }, 400L)
+                    return
+                }
                 actAudit(c.key, "speaker", by, if (ok) "sent" else "failed:did_not_take",
                     AuditJson.route(audioHold.held?.type))
                 if (!ok) releaseHold()

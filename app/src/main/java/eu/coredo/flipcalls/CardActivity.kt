@@ -63,6 +63,9 @@ class CardActivity : Activity() {
         // and stretched or blurred they look cheap — Apple and Google show those as a round avatar instead.
         private const val POSTER_PX = 900
         private const val BEAT_MS = 2_400L   // one rhythm for everything that moves while it rings
+        private const val ABOVE_CHECK_MS = 400L
+        /** The card's view in its window above other apps' ([place]): one at a time, whichever screen added it. */
+        private var above: WeakReference<View>? = null
         /** Test hook (DemoReceiver, adb only): camera cut-out of this size (px) in the bottom-right corner. */
         @Volatile var testCams: Point? = null
     }
@@ -111,6 +114,7 @@ class CardActivity : Activity() {
     }
 
     override fun finish() {
+        removeAbove()   // goes with this screen, at once: never left above everything
         super.finish()
         @Suppress("DEPRECATION") if (Build.VERSION.SDK_INT < 34) overridePendingTransition(0, android.R.anim.fade_out)
     }
@@ -132,8 +136,64 @@ class CardActivity : Activity() {
         fired = false
         val root = build(info)
         card = root
-        setContentView(root)
+        place(root, info)
         entrance(root, was == null)
+    }
+
+    /**
+     * Where the card is drawn. With "display over other apps" allowed (the card asks for it anyway, to come up from the
+     * background; Android then lists Flip Calls as displaying over other apps while the card is up), in a window above every app's
+     * window of its display; this screen stays under it, black: it keeps the lock screen occluded, the display on and the
+     * key presses. The point: a messenger that posts its ringing call anew gets its own call screen started by Android
+     * (the card occludes the lock screen, so the full-screen intent opens, on the display its task last was: the cover),
+     * and it came over the card for the 0.06–0.1 s this screen took to come back (matrix А14, 12-30). Now it comes up
+     * under the card. Without the permission, for an example card, or if Android does not show that window: the card is
+     * drawn in this screen, as before ([checkAbove]).
+     */
+    private fun place(root: View, info: CallerCard.Info) {
+        removeAbove()
+        if (info.demo || !android.provider.Settings.canDrawOverlays(this)) { setContentView(root); return }
+        @Suppress("DEPRECATION")   // for a window that is not an activity's, still what lets it show over the lock screen
+        val flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+            WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
+        // Exactly where this screen is. Motorola gives a window of another app only the cover above the cameras (923 of
+        // 1272 px, 12-30): this screen gets all of it by its manifest key; a window above other apps by its own size, with
+        // no limits (MATCH_PARENT stays 923 px; measured).
+        val b = windowManager.currentWindowMetrics.bounds
+        val p = WindowManager.LayoutParams(b.width(), b.height(),
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, flags, android.graphics.PixelFormat.OPAQUE).apply {
+            gravity = android.view.Gravity.TOP or android.view.Gravity.START
+            x = b.left; y = b.top
+            layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            fitInsetsTypes = 0   // the card places itself around the bars and the cut-out ([CardLayout])
+            title = "Flip Calls card"
+        }
+        try {
+            setContentView(View(this))   // the card's view is the other window's: this screen shows its black background
+            windowManager.addView(root, p)
+            above = WeakReference(root)
+            android.util.Log.i("FlipCalls", "card drawn above other apps")
+            root.postDelayed({ checkAbove(root) }, ABOVE_CHECK_MS)
+        } catch (e: Exception) {
+            android.util.Log.w("FlipCalls", "card above other apps: ${e.javaClass.simpleName}")
+            above = null
+            setContentView(root)
+        }
+    }
+
+    /** Android shows that window: else the card comes into this screen, so it is never left with no card at all. */
+    private fun checkAbove(root: View) {
+        if (above?.get() !== root || isFinishing) return
+        if (root.windowVisibility == View.VISIBLE && root.isShown) return
+        android.util.Log.i("FlipCalls", "card above other apps not shown by the system: drawn in its own screen")
+        removeAbove()
+        setContentView(root)
+    }
+
+    private fun removeAbove() {
+        val v = above?.get() ?: return
+        above = null
+        try { windowManager.removeViewImmediate(v) } catch (_: Exception) {}
     }
 
     // On the locked cover the window becomes visible only when the keyguard "occlude" transition ends — an entrance
@@ -231,6 +291,7 @@ class CardActivity : Activity() {
     }
 
     override fun onDestroy() {
+        if (above?.get()?.context === this) removeAbove()
         anims.forEach { it.cancel() }
         if (open?.get() === this) open = null
         super.onDestroy()
@@ -289,6 +350,13 @@ class CardActivity : Activity() {
         private var plan: CardGeometry.Plan? = null
 
         init { clipChildren = false; clipToPadding = false }
+
+        // Above other apps, the window may be hidden later: any app can have Android hide such windows while one of its
+        // own shows (HIDE_OVERLAY_WINDOWS, on any display). The card then comes into its own screen at once.
+        override fun onWindowVisibilityChanged(visibility: Int) {
+            super.onWindowVisibilityChanged(visibility)
+            if (visibility != View.VISIBLE && above?.get() === this) post { checkAbove(this) }
+        }
 
         override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
             val bars = insets.getInsets(WindowInsets.Type.systemBars())
@@ -440,7 +508,7 @@ class CardActivity : Activity() {
     private fun update(root: CardLayout, info: CallerCard.Info) {
         if (root.poster != (info.photo != null && minOf(info.photo.width, info.photo.height) >= POSTER_PX)) {
             anims.forEach { it.cancel() }; anims.clear()
-            val fresh = build(info); card = fresh; setContentView(fresh); entrance(fresh, false); return
+            val fresh = build(info); card = fresh; place(fresh, info); entrance(fresh, false); return
         }
         kindText = kindOf(info)
         kindView?.text = kindText

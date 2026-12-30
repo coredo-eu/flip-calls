@@ -1,0 +1,2 @@
+The caller card is now drawn above other apps' windows on the cover screen. When WhatsApp or Viber post their call again, their own call screen opens under the card instead of flashing over it. While the card is up, Android lists Flip Calls as displaying over other apps.
+If Android does not switch a call to the speaker right after answering on the cover screen, Flip Calls asks once more instead of giving up.

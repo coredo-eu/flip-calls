@@ -181,6 +181,17 @@ class Phone:
         """{power group: 0 asleep, 1 awake, 2 dreaming, 3 dozing}; group 0 is the inner display, 1 the cover."""
         return {int(g): int(w) for g, w in re.findall(r"powerGroupId: (\d+)\s+current wakefulness: (\d+)", self.sh("dumpsys power"))}
 
+    def card_above(self):
+        """The card's window above other apps (title "Flip Calls card"), or None: {display, on_screen, visible}."""
+        d = self.sh("dumpsys window windows")
+        m = re.search(r"Window #\d+ Window\{[0-9a-f]+ u\d+ Flip Calls card\}:(.*?)(?=\n  Window #|\Z)", d, re.S)
+        if not m:
+            return None
+        b = m.group(1)
+        disp = re.search(r"mDisplayId=(\d+)", b)
+        return {"display": int(disp.group(1)) if disp else None, "on_screen": "isOnScreen=true" in b,
+                "visible": re.search(r"mViewVisibility=0x0\b", b) is not None and "mHasSurface=true" in b}
+
     def activities(self):
         """[(display, task_visible, component, package)] from top to bottom of each display."""
         res, disp, vis = [], None, None

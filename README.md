@@ -77,7 +77,7 @@ Flip Calls has no internet permission, so nothing can leave the phone. No ads, n
 |---|---|
 | Notification access | To see a call ringing and press the Answer, Decline or Hang up button in the messenger's notification. Notifications from other apps are ignored. |
 | Notifications | Without it, the caller card may not appear on the closed phone. |
-| Display over other apps | Lets the caller card open on the closed phone. |
+| Display over other apps | Lets the caller card open on the closed phone, and keeps it above a messenger's own call screen that Android opens when the messenger posts its call again. While the card is up, Android lists Flip Calls as displaying over other apps. |
 | Usage access | On a locked phone, Telegram can take a call only once its own call screen is up. Flip Calls checks for that screen before it presses Answer; otherwise Android 17 doesn't give Telegram the microphone and the call is lost. |
 | Answer calls | Lets the Answer button on the card pick up a regular phone call. Messenger calls don't need it. |
 | Contacts (optional) | The caller's photo from your contacts: the contact the call points to, or one with the same name and an account of that messenger when the messenger sends no photo. |
