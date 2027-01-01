@@ -216,6 +216,34 @@ def blink_keeps_card(c, profile):
     c.cancel()
 
 
+@scenario("А25", profiles=("telegram", "whatsapp"), needs=("locked",))
+def back_keeps_card(c, profile):
+    """Closed, locked: a back gesture from either edge of the cover, and the back key, while it rings: the card stays
+    (12-31 08:45, a real call: picking the phone up, a thumb on the cover's edge made a back gesture, which closed the
+    card; the call rang on behind the lock screen). Android's own call screen does nothing on back while a call rings."""
+    t = c.ring()
+    c.card_up(t, within=1.0)
+    t2 = c.p.now()
+    c.p.sh("input -d 1 swipe 2 636 420 636 160; sleep 0.6; input -d 1 swipe 1077 636 660 636 160; sleep 0.6; "
+           "input -d 1 keyevent KEYCODE_BACK")
+    time.sleep(1.5)
+    ev = c.p.log(t2, "events")
+    left = [l for l in ev if l.tag in ("wm_finish_activity", "wm_on_destroy_called") and CARD in l.msg]
+    if left:
+        c.fail(f"back closed the card ({left[0].tag} at +{left[0].t - t2:.2f} s)")
+    acts = c.p.activities()
+    if not any(a[2] == CARD and a[1] and a[0] == 1 for a in acts):
+        top = next((a for a in acts if a[0] == 1 and a[1]), None)
+        c.fail(f"the card is not on top of the cover after back (on top: {top[2] if top and top[3].startswith(APP) else 'another app'})")
+    bright, colours = c.p.stats(c.p.screen(1))
+    if bright < 25 or colours < 4:
+        c.fail(f"the cover shows no card after back (brightness {bright:.0f}, {colours} colours)")
+    c.no_fc_event("answer", t2, 0.1)
+    c.no_fc_event("decline", t2, 0.1)
+    c.note("back gestures and the back key left the card as it was")
+    c.cancel()
+
+
 @scenario("А21", profiles=("whatsapp",), needs=("locked",))
 def other_account_no_answer(c, profile):
     """Closed: WhatsApp rings for the account not in use: the card offers no Answer, and a swipe there neither answers

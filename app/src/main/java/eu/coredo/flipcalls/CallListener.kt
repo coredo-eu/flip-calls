@@ -508,6 +508,19 @@ class CallListener : NotificationListenerService(), SensorEventListener {
         cardAudit(key, "hide", reason, display, null, *more)
     }
 
+    /**
+     * Why the hold on a call's audio is let go or given up, with what [Decide.lead] was told: 01-01 00:56, bench, a
+     * WhatsApp call answered on the closed phone went back to the earpiece 1 s after it was on the speaker, and nothing
+     * said which rule let it go.
+     */
+    private fun leadAudit(why: String, h: Decide.Held? = null) = audit {
+        Audit.add(this, "lead", "key" to AuditKey(holdKey), "why" to why,
+            *(if (h == null) emptyArray() else arrayOf("onHeld" to h.onHeld, "speaker" to h.speaker, "closed" to h.closed,
+                "speakerOk" to h.speakerOk, "voip" to h.voip, "elsewhere" to h.elsewhere, "taken" to h.taken,
+                "sinceMs" to h.sinceMs, "askedMs" to h.askedMs, "recent" to h.recent, "unheardMs" to h.unheardMs,
+                "lid" to lidClosed(), "lit" to litClosed(), "route" to AuditJson.route(getSystemService(AudioManager::class.java)?.communicationDevice?.type))))
+    }
+
     private fun actAudit(key: String?, what: String, by: String, result: String = "sent", to: String? = null,
                          via: String? = null) = audit {
         Audit.add(this, "act", "key" to AuditKey(key), "what" to what, "by" to by, "result" to result,
@@ -646,7 +659,10 @@ class CallListener : NotificationListenerService(), SensorEventListener {
         if (next == null && prev != null && orphan?.first == prev.owner) seen = FlipPolicy.answered(seen, lid())
         // The call is over: so is the mark of its screen on the cover — the next call, even one not answered by us (from
         // the car), gets its own (review 2026-12-23).
-        if (next == null && orphan == null) { seen = FlipPolicy.Seen(); routes.clear(); releaseHold(); coverScreenFor = null }
+        if (next == null && orphan == null) {
+            if (audioHold.held != null) leadAudit("call_over")
+            seen = FlipPolicy.Seen(); routes.clear(); releaseHold(); coverScreenFor = null
+        }
         val talking = next?.phase == Phase.ONGOING || (next == null && orphan != null)
         if (!talking) talkSince = 0L else if (talkSince == 0L) talkSince = android.os.SystemClock.elapsedRealtime()
         if (talking) sampleRoute()
@@ -1030,7 +1046,7 @@ class CallListener : NotificationListenerService(), SensorEventListener {
         showing = null
         // Open: the speaker is let go, the messenger leads its call audio again (the earpiece at the ear). The car or
         // Bluetooth stays: let go, the call would drop to the earpiece and closing again would end a call of the car.
-        if (now == FlipPolicy.Lid.OPEN && audioHold.onSpeaker()) releaseHold()
+        if (now == FlipPolicy.Lid.OPEN && audioHold.onSpeaker()) { leadAudit("opened"); releaseHold() }
         if (now == FlipPolicy.Lid.OPEN) followTelecom()   // the same for a call Telecom routes: its speaker let go
         // Decide on the call as it is now, but act before any card changes.
         cardFrozen = true
@@ -1644,7 +1660,8 @@ class CallListener : NotificationListenerService(), SensorEventListener {
         // Another call is the one going on now: Telecom's route is not steered any longer.
         routed?.let { if (talking != null && talking != it.c.owner) dropTelecom("other_call") else followTelecom() }
         if (audioHold.held == null) return
-        if (talking == null || talking != holdFor) releaseHold() else followLead()
+        if (talking == null || talking != holdFor) { leadAudit(if (talking == null) "no_call" else "other_call"); releaseHold() }
+        else followLead()
     }
 
     /**
@@ -1658,7 +1675,7 @@ class CallListener : NotificationListenerService(), SensorEventListener {
         val app = appRef(holdFor?.let(Identity::appIn) ?: return)
         when (audioHold.judge(audioRoute() != null, lidClosed() == true)) {
             Decide.Lead.KEEP -> {}
-            Decide.Lead.LET_GO -> releaseHold()
+            Decide.Lead.LET_GO -> { leadAudit("let_go", audioHold.judged); releaseHold() }
             Decide.Lead.RETAKE -> {
                 if (audioHold.retake()) {
                     actAudit(holdKey, "speaker", "other", to = AuditJson.route(audioHold.held?.type))
@@ -1667,6 +1684,7 @@ class CallListener : NotificationListenerService(), SensorEventListener {
                 lookAgain()
             }
             Decide.Lead.GIVE_UP -> {
+                leadAudit("give_up", audioHold.judged)
                 actAudit(holdKey, "speaker", "other", "failed:lost")
                 EventLog.add(this, R.string.log_speaker_failed, app, Msg(audioRoute()?.label ?: R.string.route_earpiece_near))
                 releaseHold()

@@ -163,6 +163,10 @@ class Phone:
                 continue   # refused by the system (e.g. ignored_app_ops, 0 ms): it never vibrated
             pkg = pkg or caller
             when = calendar.timegm((year, int(mo), int(d), int(h), int(mi), int(s))) - off + int(ms) / 10 ** len(ms)
+            # The list gives no year: one from before New Year is last year's (01-01 00:51: a real call of 12-31,
+            # read as this year's, lay in the future and stopped the run as a test that vibrated).
+            if when > since + 2 * 86400:
+                when = calendar.timegm((year - 1, int(mo), int(d), int(h), int(mi), int(s))) - off + int(ms) / 10 ** len(ms)
             if when >= since and usage in ("RINGTONE", "NOTIFICATION", "COMMUNICATION_REQUEST", "ALARM"):
                 out.append((when, usage, pkg or why))
         return out

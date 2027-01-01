@@ -108,10 +108,31 @@ class CardActivity : Activity() {
         window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.BLACK))   // no light flash first
         // Leaves with a fade, not the system's slide.
         if (Build.VERSION.SDK_INT >= 34) overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, android.R.anim.fade_out)
+        if (Build.VERSION.SDK_INT >= 33)
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                back as android.window.OnBackInvokedCallback)
         val info = CallerCard.current ?: run { finish(); return }
         open = WeakReference(this)
         show(info)
     }
+
+    /**
+     * Back — the gesture from a screen edge or the key — while the call rings: nothing, as Android's own call screen
+     * does (AOSP Dialer, `InCallActivity.onBackPressed`: ignored while a call rings). 12-31 08:45, a real call on the
+     * closed phone: picking it up, a thumb on the cover's edge made a back gesture, Android's default for it closed the
+     * card, and the call rang on behind the lock screen with none. An example card, or one whose call is over, goes.
+     */
+    private val back: Any? = if (Build.VERSION.SDK_INT >= 33) android.window.OnBackInvokedCallback { onBack() } else null
+
+    private fun onBack() {
+        val info = shownInfo
+        if (info == null || !keepOnBack()) { finish(); return }
+        Audit.add(this, "card", "key" to AuditKey(info.key), "action" to "back_ignored", "display" to display?.displayId)
+        android.util.Log.i("FlipCalls", "back on the card while it rings: ignored")
+    }
+
+    /** Whether a back key is ignored now ([onBack]); before predictive back (Android 16) back comes as this key. */
+    private fun keepOnBack(): Boolean = shownInfo?.let { !it.demo && CallerCard.current?.key == it.key } == true
 
     override fun finish() {
         removeAbove()   // goes with this screen, at once: never left above everything
@@ -291,6 +312,7 @@ class CardActivity : Activity() {
     }
 
     override fun onDestroy() {
+        if (Build.VERSION.SDK_INT >= 33) (back as? android.window.OnBackInvokedCallback)?.let { onBackInvokedDispatcher.unregisterOnBackInvokedCallback(it) }
         if (above?.get()?.context === this) removeAbove()
         anims.forEach { it.cancel() }
         if (open?.get() === this) open = null
@@ -315,6 +337,7 @@ class CardActivity : Activity() {
 
     /** A volume key while the call rings: the ring goes quiet, the volume stays as it was (matrix А11). */
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        if (keyCode == KeyEvent.KEYCODE_BACK && keepOnBack()) return true
         val info = shownInfo
         if ((keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) && info != null) {
             if (!info.demo) Ringer.silence(this, CallListener.appRef(info.pkg), info.key)
@@ -325,7 +348,8 @@ class CardActivity : Activity() {
 
     /** Its key-up too: else the volume panel or a volume change could still follow. */
     override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean =
-        if ((keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) && shownInfo != null) true
+        if (keyCode == KeyEvent.KEYCODE_BACK && keepOnBack()) { onBack(); true }
+        else if ((keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) && shownInfo != null) true
         else super.onKeyUp(keyCode, event)
 
     /** One of the card's buttons has acted: the other one no longer can (two fingers, one on each). */

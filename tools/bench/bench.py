@@ -17,6 +17,7 @@ import json
 import os
 import re
 import shlex
+import struct
 import time
 import traceback
 import unicodedata
@@ -89,9 +90,26 @@ def shown(act):
 class Ctx:
     """What a scenario works with."""
 
-    def __init__(self, phone: Phone, profile):
+    def __init__(self, phone: Phone, profile, keep=None):
         self.p, self.profile, self.notes = phone, profile, []
         self.flipped = False
+        self.keep = keep   # where a picture the verdict came from is kept (PNG), or None
+
+    def keep_picture(self, img, name):
+        """The cover as the check saw it, as a PNG beside the results: a failure can be looked at afterwards (01-01 13:30:
+        "it reads 1 texts", and nothing to look at). Only the bench's own test caller is on it."""
+        if not self.keep:
+            return None
+        import zlib
+        w, h, px = img
+        rows = b"".join(b"\0" + px[y * w * 4:(y + 1) * w * 4] for y in range(h))
+        def chunk(k, d):
+            return struct.pack(">I", len(d)) + k + d + struct.pack(">I", zlib.crc32(k + d) & 0xffffffff)
+        path = os.path.join(self.keep, name + ".png")
+        with open(path, "wb") as f:
+            f.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)) +
+                    chunk(b"IDAT", zlib.compress(rows, 6)) + chunk(b"IEND", b""))
+        return path
 
     # --- notes ---------------------------------------------------------------------------------------------------
     def note(self, s):
@@ -320,7 +338,9 @@ class Ctx:
         if not buttons and any(have_buttons):
             self.fail("the card offers a button it must not have")
         if missing:
-            self.fail("the cover does not show " + ", ".join(missing) + f" (it reads {len(texts)} texts)")
+            kept = self.keep_picture(img, f"cover-{self.profile}-{int(time.time())}")
+            self.fail("the cover does not show " + ", ".join(missing) + f" (it reads {len(texts)} texts"
+                      + (f"; picture {os.path.basename(kept)}" if kept else "") + ")")
         share = self.p.colour_share(img, FACE)
         if photo is True and share < 0.01:
             self.fail(f"no caller picture on the card (its colour on {share:.1%} of the cover)")
@@ -442,7 +462,7 @@ class Run:
             self.p.sh("am force-stop eu.coredo.flipcalls.testcaller")
             self.p.app(on=True, lease=180000)
             self.precheck(meta)
-            ctx = Ctx(self.p, meta["profile"])
+            ctx = Ctx(self.p, meta["profile"], keep=self.out)
             ctx.car = self.car
             ctx.last_cover = None
             self.p.app(angle=0.0)
@@ -476,6 +496,19 @@ class Run:
             self.record(sid, meta, "ERROR", f"bench: the phone vibrated during the test ({buzz[0][1]} by {buzz[0][2]}): "
                         "the run stops (test calls must never vibrate)", ctx.notes if ctx else [], time.time() - t0)
             raise Stop("a test vibrated")
+        # Opened by hand while the test ran, and closed again before its end (Motorola logs "lid state changed: CLOSED ->
+        # OPEN"). What the test saw was the owner's doing, not the app's: not counted (01-01 15:33: reopened mid-ring, two
+        # false failures). Only in a test that never flips the phone itself: the bench's own flips log the same line.
+        moved = []
+        if ctx is not None and not ctx.flipped:
+            try:
+                moved = [l for l in self.p.log(buzz_from, "system") if "lid state changed: CLOSED -> OPEN" in l.msg]
+            except AdbError:
+                pass
+        if moved:
+            self.record(sid, meta, "ERROR", f"bench: the phone was opened by hand during the test (+{moved[0].t - buzz_from:.1f} s):"
+                        f" not counted ({verdict.lower()}: {why[:80]})", ctx.notes if ctx else [], time.time() - t0)
+            raise Stop("the phone was opened during the test")
         return self.record(sid, meta, verdict, why, ctx.notes if ctx else [], time.time() - t0)
 
     def record(self, sid, meta, verdict, why, notes=(), secs=0.0):

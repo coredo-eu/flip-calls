@@ -9,8 +9,8 @@ android {
         applicationId = "eu.coredo.flipcalls"
         minSdk = 31          // Notification.CallStyle extras, AudioManager.getCommunicationDevice
         targetSdk = 36
-        versionCode = 34
-        versionName = "1.0.4"
+        versionCode = 35
+        versionName = "1.0.5"
     }
     // Signed only when the keystore is provided (GitHub Actions secrets); no key in the repository.
     val keystore = System.getenv("FLIP_KEYSTORE")

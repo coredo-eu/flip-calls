@@ -1,0 +1,1 @@
+Back on the caller card (a swipe from the edge of the cover screen, or the back key) no longer closes it while the call rings. Picking up the closed phone, a thumb on the edge could close the card, and the call rang on behind the lock screen.

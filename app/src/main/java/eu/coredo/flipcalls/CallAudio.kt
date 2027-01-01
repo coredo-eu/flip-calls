@@ -110,10 +110,16 @@ class CallAudio(private val ctx: Context) {
         val on = took()
         if (on) { taken = true; unheardSince = 0L }
         while (retakes.isNotEmpty() && now - retakes.first() >= Decide.RETAKE_WINDOW_MS) retakes.removeFirst()
-        return Decide.lead(Decide.Held(on, onSpeaker(), closed, speakerOk(),
+        val h = Decide.Held(on, onSpeaker(), closed, speakerOk(),
             am?.mode == AudioManager.MODE_IN_COMMUNICATION, elsewhere, taken, now - heldAt, now - askedAt, retakes.size,
-            if (unheardSince == 0L) 0L else now - unheardSince))
+            if (unheardSince == 0L) 0L else now - unheardSince)
+        judged = h
+        return Decide.lead(h)
     }
+
+    /** What the last [judge] was made of: for the audit record of a hold let go or given up. */
+    var judged: Decide.Held? = null
+        private set
 
     /**
      * Takes the lead back: sets the mode again, which makes ours the most recent, and asks for the device again. true if
