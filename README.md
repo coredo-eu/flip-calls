@@ -48,6 +48,9 @@ text, so the messenger's language doesn't matter.
   instead of the caller card. Answer on the car's screen opens that screen, and on the closed phone Android won't open
   it on the inner screen, so without it Answer in the car does nothing. Tested with Android Auto's car emulator.
 - Do Not Disturb is respected: a call it silences gets no card.
+- While a call rings, back on the caller card does nothing, whether it's a swipe from the screen's edge or the back
+  key. Android's own call screen works the same way. Picking up the closed phone with a thumb on the edge used to close
+  the card.
 - While the phone is open, Flip Calls shows nothing, and the messengers work as usual.
 - A half-open flip is ignored. Only a full open or close counts.
 - Answering, hanging up, the caller card and the speaker each have their own switch in the app.
@@ -183,7 +186,7 @@ APK on every push to `main` from the repository secrets `FLIP_KEYSTORE_B64` and 
 
 ### On-device test bench
 
-`tools/bench` runs the real code path end to end on a phone: 112 scenarios, each tied to a row of the behaviour
+`tools/bench` runs the real code path end to end on a phone: 114 scenarios, each tied to a row of the behaviour
 matrix. A small companion app, `testcaller` ("Test messenger"), posts real call notifications in the style of each
 messenger. It also has a test call line that rings through the real Phone app, from fictional +1 555-555-01xx numbers
 (nothing is dialled). The flip is moved through a test hook that only adb can reach. The hook changes Android's own
@@ -197,7 +200,9 @@ Each scenario judges what a person would see and hear, not only the app's log:
 - whether Do Not Disturb held the notification back;
 - the vibrator's record.
 
-A run stops by itself if a test call vibrates, if the phone is opened by hand or if a real call comes in.
+A run stops by itself if a test call vibrates, if the phone is opened by hand or if a real call comes in. A scenario
+during which the phone was opened and closed again by hand is not counted. When the card's texts are missing, the
+cover screenshot is kept beside the results.
 
 ```sh
 ./gradlew :testcaller:assembleDebug && adb install -r testcaller/build/outputs/apk/debug/testcaller-debug.apk
@@ -205,7 +210,14 @@ python3 -I tools/bench/run.py <adb-serial>              # phone closed and locke
 python3 -I tools/bench/run.py <adb-serial> А12 Г2       # only these matrix rows (or scenario names)
 python3 -I tools/bench/run.py <adb-serial> --car        # also in the car: Android Auto's car emulator on this computer
 python3 -I tools/bench/run.py --list                    # every scenario and its matrix rows
+python3 -I tools/bench/car_server.py <adb-serial>       # before --car: starts Android Auto's head unit server
+python3 -I tools/bench/unlocked_watch.py <adb-serial>   # the 5 scenarios that need the closed phone unlocked
 ```
+
+`--car` needs Android Auto's head unit server running on the phone. It can't be started over adb, only from Android
+Auto's developer menu. `car_server.py` waits until you open and unlock the phone, then taps that menu item by its exact
+label. Five scenarios need the closed phone unlocked, which only a fingerprint can do. `unlocked_watch.py` waits until
+the phone has been closed, unlocked and left alone for 15 s, then runs them.
 
 Test calls never vibrate. If adb is lost in the middle of a run, the test line and Flip Calls' test mode end by
 themselves 15 minutes after the bench's last command.
