@@ -49,6 +49,7 @@ import javax.crypto.spec.SecretKeySpec
  *    call: put back on top; `times` this ring), demo. `result` started|failed:<exception> (only that the start was asked
  *    for: `card_up` says it came up);
  *  - keep: unchanged, blink_grace (the ringing notification is gone for a moment), demo_card;
+ *  - back_ignored: back (an edge swipe or the back key) on the card of a ringing call, which does nothing; `display`;
  *  - hide (also: not shown):
  *    card_off (setting), lid_open, lid_unknown, inner_lit (the inner display is lit on a flip that does not say open);
  *    with these `closed` (for the cover) and `innerLit`;
@@ -65,7 +66,13 @@ import javax.crypto.spec.SecretKeySpec
  * `act` — something Flip Calls did, or tried: `key`, `what` answer|decline|end|speaker|earpiece|open_screen|silence|
  * switch_account, `by` open|close|card|volume|car|other, `result` sent|failed:<why>; `to` (speaker / earpiece: the audio
  * device, `app` when the call audio is given back to the app); `via` telecom (only then present): a call Android's call
- * service runs, routed through [SpeakerInCallService] (to then: speaker / bluetooth / earpiece).
+ * service runs, routed through [SpeakerInCallService] (to then: speaker / bluetooth / earpiece). `result` asked_again:
+ * the speaker after answering on the closed phone was still not heard after every look, and was asked for once more.
+ *
+ * `lead` — Flip Calls stops holding the call audio on the device it chose (after answering on the closed phone): `key`,
+ * `why` no_call|other_call|let_go|give_up|call_over|opened. With let_go and give_up, what the rule was told
+ * ([Decide.Held]: `onHeld`, `speaker`, `closed`, `speakerOk`, `voip`, `elsewhere`, `taken`, `sinceMs`, `askedMs`,
+ * `recent`, `unheardMs`) and `lid`, `lit`, `route`. Not written when the hold ends because a device came or went.
  *
  * `flip` — the flip moved during a call: `key`, `edge` open|closed, `phase`, `policy` (what [FlipPolicy] says), `act`
  * NONE|ANSWER|DECLINE|HANG_UP|KEPT (what is done), `why` (null, or dnd_hidden, came_while_moving, emergency,
